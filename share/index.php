@@ -332,7 +332,10 @@ if ($theme != 'dark' && $theme != 'light') {
 				var w = main.offsetWidth;
 				var old = doc.getElementById('__rscale');
 				if (old) old.remove();
-				if (w > 0 && w < NATIVE_WIDTH) {
+				// Live Overview has its own responsive layout; legacy CGI zoom
+				// makes its dials tiny and triggers WebKit text autosizing on phones.
+				var responsiveLive = doc.body && doc.body.classList.contains('live-overview');
+				if (!responsiveLive && w > 0 && w < NATIVE_WIDTH) {
 					var s = doc.createElement('style');
 					s.id = '__rscale';
 					s.textContent = 'html { zoom: ' + (w / NATIVE_WIDTH).toFixed(4) + '; }';

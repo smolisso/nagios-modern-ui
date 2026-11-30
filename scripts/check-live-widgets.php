@@ -26,7 +26,7 @@ $data = modernUiLiveWidgetData($hosts, $services, $incidents, $now);
 foreach (['ok', 'pending', 'unknown', 'warning', 'critical', 'unreachable', 'down'] as $state) check($data['counts'][$state], 1, $state . ' host count');
 check($data['ages'], [10, 2, 2, 2], 'all incidents counted with half-open age boundaries');
 check($data['unknownAge'], 2, 'missing and future ages excluded from bars');
-check($data['total'], 18, 'aggregation does not stop at the 12 visible incidents');
+check($data['total'], 18, 'aggregation includes the complete incident snapshot');
 check($data['handled'], 5, 'acknowledgement/downtime union counted once');
 check(count($data['hosts']), 7, 'one tile per host');
 $orphan = modernUiLiveWidgetData([], [['host_name' => 'missing-host', 'current_state' => 0]], [], $now);
@@ -35,4 +35,15 @@ $empty = modernUiLiveWidgetData([], [], [], $now);
 check($empty['total'], 0, 'empty total');
 check($empty['handled'], 0, 'empty handled');
 check($empty['ages'], [0, 0, 0, 0], 'empty histogram');
+$ordered = [
+    ['host_name' => 'idrac', 'service_description' => 'Info iDRAC'],
+    ['host_name' => 'web', 'service_description' => 'HTTP'],
+    ['host_name' => 'idrac', 'service_description' => 'BATTERY'],
+];
+for ($i = 0; $i < 13; $i++) $ordered[] = ['host_name' => 'idrac', 'service_description' => 'Check ' . $i];
+$groups = modernUiGroupLiveIncidents($ordered);
+check(array_column($groups, 'host_name'), ['idrac', 'web'], 'host priority follows the sorted incidents');
+check(count($groups[0]['incidents']), 15, 'complete groups include problems beyond the old 12-incident cap');
+check(array_column(array_slice($groups[0]['incidents'], 0, 2), 'service_description'), ['Info iDRAC', 'BATTERY'], 'service priority preserved inside host');
+check(modernUiGroupLiveIncidents([]), [], 'empty grouping');
 echo "Live widget aggregation checks passed\n";

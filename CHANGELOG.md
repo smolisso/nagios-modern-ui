@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.10.4] - 2026-11-30
+
+### Changed
+- Grouped Live Overview active incidents by host, showing each host once and keeping all its problems together in severity order
+- Removed the unhandled badge from active incident cards
+- Tightened spacing between incident host groups and increased padding inside severity cards
+- Removed Problems Overview from the sidebar and pointed health-map host links to classic host service details
+- Replaced acknowledgement and hard/soft counters in the operational summary with a prominent total and six theme-aware metric cards for affected hosts/services, Warning, Critical, Unknown and service flapping
+- Counted all flapping services, including those currently OK, and muted zero-value summary cards
+- Linked Live summary numbers to classic Service/Host Problems and severity/flapping filters in `status.cgi`, replacing links to Problems Overview, and added a diagnostic tooltip naming services actually marked as flapping
+- Updated the default widget order: cockpit, incidents/impacted hosts, host map/summary, oldest problems/ownership/incident age
+- Made the host map reflow compact square tiles across the full widget width, including after resizing or moving it
+- Reduced the height of both the host map and operational summary with tighter summary cards
+
+### Fixed
+- Fixed tiny Live Overview dials and overflowing text on mobile WebKit by skipping legacy CGI scaling for the responsive Live page and normalizing mobile text sizing
+- Kept the mobile Live Overview heading clear of the floating sidebar toggle
+
+---
+
 ## [0.10.3] - 2026-11-28
 
 ### Added

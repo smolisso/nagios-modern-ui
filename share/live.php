@@ -374,8 +374,15 @@ $summary = [
 $incidents = [];
 $oldestProblems = [];
 $noisyHosts = [];
+$flappingServices = [];
 
 foreach ($services as $service) {
+    if (is_flapping($service)) {
+        $summary['service_flapping']++;
+        $flappingServices[] = value_string($service, 'host_name') . ' / ' . value_string($service, 'service_description')
+            . ' (' . ((isset($service['has_been_checked']) && value_int($service, 'has_been_checked') === 0) ? 'PENDING' : state_label(value_int($service, 'current_state'), 'service')) . ')';
+    }
+
     $state = value_int($service, 'current_state');
     if ((isset($service['has_been_checked']) && value_int($service, 'has_been_checked') === 0) || $state < 0 || $state > 3) {
         $summary['services_pending']++;
@@ -409,10 +416,6 @@ foreach ($services as $service) {
 
     if (is_in_downtime($service)) {
         $summary['service_downtime']++;
-    }
-
-    if (is_flapping($service)) {
-        $summary['service_flapping']++;
     }
 
     if (is_hard_state($service)) {
@@ -536,7 +539,7 @@ foreach ($hosts as $host) {
 }
 
 usort($incidents, 'compare_by_severity_then_recency');
-$activeIncidents = array_slice($incidents, 0, 12);
+$activeIncidentGroups = modernUiGroupLiveIncidents($incidents);
 
 usort($oldestProblems, static function (array $left, array $right): int {
     return $right['age_seconds'] <=> $left['age_seconds'];
@@ -558,6 +561,21 @@ usort($noisyHosts, static function (array $left, array $right): int {
 $noisyHosts = array_slice($noisyHosts, 0, 5);
 
 $totalProblems = $summary['service_problems'] + $summary['hosts_down'] + $summary['hosts_unreachable'];
+$serviceStatusUrl = '/nagios/cgi-bin/status.cgi?host=all&servicestatustypes=';
+$hostProblemsUrl = '/nagios/cgi-bin/status.cgi?hostgroup=all&style=hostdetail&hoststatustypes=12';
+$flappingTitle = 'View services marked as flapping by Nagios, including services currently OK';
+if ($flappingServices !== []) {
+    $flappingTitle .= ': ' . implode('; ', array_slice($flappingServices, 0, 5));
+    if (count($flappingServices) > 5) $flappingTitle .= '; +' . (count($flappingServices) - 5) . ' more';
+}
+$problemSummary = [
+    ['label' => 'Hosts with problems', 'value' => count($activeIncidentGroups), 'state' => 'hosts', 'url' => $hostProblemsUrl, 'title' => 'View Down and Unreachable hosts in classic Host Problems'],
+    ['label' => 'Services with problems', 'value' => $summary['service_problems'], 'state' => 'services', 'url' => $serviceStatusUrl . '28', 'title' => 'View Warning, Critical and Unknown services'],
+    ['label' => 'Warning services', 'value' => $summary['services_warning'], 'state' => 'warning', 'url' => $serviceStatusUrl . '4', 'title' => 'View Warning services'],
+    ['label' => 'Critical services', 'value' => $summary['services_critical'], 'state' => 'critical', 'url' => $serviceStatusUrl . '16', 'title' => 'View Critical services'],
+    ['label' => 'Unknown services', 'value' => $summary['services_unknown'], 'state' => 'unknown', 'url' => $serviceStatusUrl . '8', 'title' => 'View Unknown services'],
+    ['label' => 'Services flapping', 'value' => $summary['service_flapping'], 'state' => 'flapping', 'url' => $serviceStatusUrl . '31&serviceprops=1024', 'title' => $flappingTitle],
+];
 $unhandledTotal = $summary['service_unhandled'] + $summary['host_unhandled'];
 $statusFileMtime = is_readable($statusFile) ? @filemtime($statusFile) : false;
 $lastUpdateLabel = $statusFileMtime ? timestamp_html((int) $statusFileMtime, 'd M Y H:i:s') : 'Unavailable';
@@ -650,108 +668,101 @@ $liveDashboard = [
                     <div class="panel-head">
                         <div>
                             <h2>Active incidents</h2>
-                            <p>Host and service problems, ordered by severity and latest change.</p>
+                            <p>Problems grouped by host, prioritized by severity and latest change.</p>
                         </div>
-                        <div class="range">Top <?= count($activeIncidents) ?></div>
+                        <div class="range"><?= count($activeIncidentGroups) ?> <?= count($activeIncidentGroups) === 1 ? 'host' : 'hosts' ?> · <?= count($incidents) ?> <?= count($incidents) === 1 ? 'problem' : 'problems' ?></div>
                     </div>
 
-                    <?php if ($activeIncidents === []): ?>
+                    <?php if ($activeIncidentGroups === []): ?>
                         <div class="empty-state"><?= $statusFileMtime === false ? 'Live data is unavailable.' : 'No active host or service incidents right now.' ?></div>
                     <?php else: ?>
                         <div class="list" tabindex="0" role="region" aria-label="Active incidents list">
-                            <?php foreach ($activeIncidents as $incident): ?>
-                                <?php
-                                $incidentSeverityClass = '';
-                                if (($incident['type'] === 'host' && in_array($incident['state'], [1, 2], true)) || ($incident['type'] === 'service' && $incident['state'] === 2)) {
-                                    $incidentSeverityClass = 'critical';
-                                } elseif ($incident['state'] === 1) {
-                                    $incidentSeverityClass = 'warning';
-                                } elseif ($incident['state'] === 3) {
-                                    $incidentSeverityClass = 'unknown';
-                                }
-                                ?>
-                                <article
-                                    class="incident-row is-clickable <?= htmlspecialchars($incidentSeverityClass, ENT_QUOTES, 'UTF-8') ?>"
-                                    data-card-url="<?= htmlspecialchars(host_services_detail_url($hostServicesDetailBaseUrl, $incident['host_name']), ENT_QUOTES, 'UTF-8') ?>"
-                                >
-                                    <div>
-                                        <?php if ($incident['type'] === 'service'): ?>
-                                            <div class="incident-title-row">
-                                                <h3 class="incident-title">
-                                                    <span class="host-link-wrap">
-                                                        <?php $incidentHostIcon = host_icon_url($hostIconMap, $hostIconBaseUrl, $incident['host_name']); ?>
-                                                        <?php if ($incidentHostIcon !== null): ?>
-                                                            <img class="host-icon" src="<?= htmlspecialchars($incidentHostIcon, ENT_QUOTES, 'UTF-8') ?>" alt="">
-                                                        <?php endif; ?>
-                                                        <a class="host-link" href="<?= htmlspecialchars(host_detail_url($hostDetailBaseUrl, $incident['host_name']), ENT_QUOTES, 'UTF-8') ?>">
-                                                            <?= htmlspecialchars($incident['host_name'], ENT_QUOTES, 'UTF-8') ?>
-                                                        </a>
-                                                    </span>
-                                                    /
-                                                    <a class="host-link" href="<?= htmlspecialchars(service_detail_url($serviceDetailBaseUrl, $incident['host_name'], $incident['service_description']), ENT_QUOTES, 'UTF-8') ?>">
-                                                        <?= htmlspecialchars($incident['service_description'], ENT_QUOTES, 'UTF-8') ?>
-                                                    </a>
-                                                </h3>
-                                                <?php if (modernUiServiceHasGraph($objectCacheFile, $incident['host_name'], $incident['service_description'])): ?>
-                                                    <a
-                                                        class="graph-action"
-                                                        href="<?= htmlspecialchars(graph_show_url($graphShowBaseUrl, $incident['host_name'], $incident['service_description']), ENT_QUOTES, 'UTF-8') ?>"
-                                                        target="main"
-                                                        onClick="if(parent.hideModernGraphPopup){parent.hideModernGraphPopup();}"
-                                                        onMouseOver="if(parent.showModernGraphPopup){parent.showModernGraphPopup(this,event);}"
-                                                        onMouseMove="if(parent.moveModernGraphPopup){parent.moveModernGraphPopup(event,this);}"
-                                                        onMouseOut="if(parent.hideModernGraphPopup){parent.hideModernGraphPopup();}"
-                                                        rel="<?= htmlspecialchars(graph_show_url($graphShowBaseUrl, $incident['host_name'], $incident['service_description'], true), ENT_QUOTES, 'UTF-8') ?>"
-                                                        title="Open performance graph"
-                                                    >
-                                                        <img src="<?= htmlspecialchars($graphActionIconUrl, ENT_QUOTES, 'UTF-8') ?>" alt="Open performance graph">
-                                                    </a>
+                            <?php foreach ($activeIncidentGroups as $groupIndex => $group): ?>
+                                <section class="incident-host-group" aria-labelledby="incident-host-<?= $groupIndex ?>">
+                                    <header class="incident-host-heading">
+                                        <h3 id="incident-host-<?= $groupIndex ?>" class="incident-host-title">
+                                            <span class="host-link-wrap">
+                                                <?php $incidentHostIcon = host_icon_url($hostIconMap, $hostIconBaseUrl, $group['host_name']); ?>
+                                                <?php if ($incidentHostIcon !== null): ?>
+                                                    <img class="host-icon" src="<?= htmlspecialchars($incidentHostIcon, ENT_QUOTES, 'UTF-8') ?>" alt="">
                                                 <?php endif; ?>
-                                            </div>
-                                        <?php else: ?>
-                                            <h3 class="incident-title">
-                                                <span class="host-link-wrap">
-                                                    <?php $incidentHostIcon = host_icon_url($hostIconMap, $hostIconBaseUrl, $incident['host_name']); ?>
-                                                    <?php if ($incidentHostIcon !== null): ?>
-                                                        <img class="host-icon" src="<?= htmlspecialchars($incidentHostIcon, ENT_QUOTES, 'UTF-8') ?>" alt="">
+                                                <a class="host-link" href="<?= htmlspecialchars(host_detail_url($hostDetailBaseUrl, $group['host_name']), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($group['host_name'], ENT_QUOTES, 'UTF-8') ?></a>
+                                            </span>
+                                        </h3>
+                                        <span class="range"><?= count($group['incidents']) ?> <?= count($group['incidents']) === 1 ? 'problem' : 'problems' ?></span>
+                                    </header>
+                                    <?php foreach ($group['incidents'] as $incident): ?>
+                                        <?php
+                                        $incidentSeverityClass = '';
+                                        if (($incident['type'] === 'host' && in_array($incident['state'], [1, 2], true)) || ($incident['type'] === 'service' && $incident['state'] === 2)) {
+                                            $incidentSeverityClass = 'critical';
+                                        } elseif ($incident['state'] === 1) {
+                                            $incidentSeverityClass = 'warning';
+                                        } elseif ($incident['state'] === 3) {
+                                            $incidentSeverityClass = 'unknown';
+                                        }
+                                        ?>
+                                        <article
+                                            class="incident-row is-clickable <?= htmlspecialchars($incidentSeverityClass, ENT_QUOTES, 'UTF-8') ?>"
+                                            data-card-url="<?= htmlspecialchars(host_services_detail_url($hostServicesDetailBaseUrl, $incident['host_name']), ENT_QUOTES, 'UTF-8') ?>"
+                                        >
+                                            <div>
+                                                <?php if ($incident['type'] === 'service'): ?>
+                                                    <div class="incident-title-row">
+                                                        <h4 class="incident-title">
+                                                            <a class="host-link" href="<?= htmlspecialchars(service_detail_url($serviceDetailBaseUrl, $incident['host_name'], $incident['service_description']), ENT_QUOTES, 'UTF-8') ?>">
+                                                                <?= htmlspecialchars($incident['service_description'], ENT_QUOTES, 'UTF-8') ?>
+                                                            </a>
+                                                        </h4>
+                                                        <?php if (modernUiServiceHasGraph($objectCacheFile, $incident['host_name'], $incident['service_description'])): ?>
+                                                            <a
+                                                                class="graph-action"
+                                                                href="<?= htmlspecialchars(graph_show_url($graphShowBaseUrl, $incident['host_name'], $incident['service_description']), ENT_QUOTES, 'UTF-8') ?>"
+                                                                target="main"
+                                                                onClick="if(parent.hideModernGraphPopup){parent.hideModernGraphPopup();}"
+                                                                onMouseOver="if(parent.showModernGraphPopup){parent.showModernGraphPopup(this,event);}"
+                                                                onMouseMove="if(parent.moveModernGraphPopup){parent.moveModernGraphPopup(event,this);}"
+                                                                onMouseOut="if(parent.hideModernGraphPopup){parent.hideModernGraphPopup();}"
+                                                                rel="<?= htmlspecialchars(graph_show_url($graphShowBaseUrl, $incident['host_name'], $incident['service_description'], true), ENT_QUOTES, 'UTF-8') ?>"
+                                                                title="Open performance graph"
+                                                            >
+                                                                <img src="<?= htmlspecialchars($graphActionIconUrl, ENT_QUOTES, 'UTF-8') ?>" alt="Open performance graph">
+                                                            </a>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                <?php else: ?>
+                                                    <h4 class="incident-title">Host status</h4>
+                                                <?php endif; ?>
+                                                <div class="incident-meta">
+                                                    Changed <?= htmlspecialchars($incident['age_label'], ENT_QUOTES, 'UTF-8') ?> ago
+                                                    • at <?= $incident['changed_at'] ?>
+                                                    • attempt <?= htmlspecialchars($incident['attempt'], ENT_QUOTES, 'UTF-8') ?>
+                                                    • <?= $incident['hard_state'] ? 'hard state' : 'soft state' ?>
+                                                </div>
+                                                <?php if ($incident['plugin_output'] !== ''): ?>
+                                                    <div class="incident-meta"><?= htmlspecialchars($incident['plugin_output'], ENT_QUOTES, 'UTF-8') ?></div>
+                                                <?php endif; ?>
+                                                <div class="incident-flags">
+                                                    <?php if ($incident['acknowledged']): ?>
+                                                        <span class="chip">acknowledged</span>
                                                     <?php endif; ?>
-                                                    <a class="host-link" href="<?= htmlspecialchars(host_detail_url($hostDetailBaseUrl, $incident['host_name']), ENT_QUOTES, 'UTF-8') ?>">
-                                                        <?= htmlspecialchars($incident['host_name'], ENT_QUOTES, 'UTF-8') ?>
-                                                    </a>
+                                                    <?php if ($incident['downtime']): ?>
+                                                        <span class="chip">downtime</span>
+                                                    <?php endif; ?>
+                                                    <?php if ($incident['flapping']): ?>
+                                                        <span class="chip">flapping</span>
+                                                    <?php endif; ?>
+                                                    <span class="chip"><?= htmlspecialchars(strtoupper($incident['type']), ENT_QUOTES, 'UTF-8') ?></span>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="<?= htmlspecialchars($incident['badge_class'], ENT_QUOTES, 'UTF-8') ?>">
+                                                    <?= htmlspecialchars($incident['state_label'], ENT_QUOTES, 'UTF-8') ?>
                                                 </span>
-                                            </h3>
-                                        <?php endif; ?>
-                                        <div class="incident-meta">
-                                            Changed <?= htmlspecialchars($incident['age_label'], ENT_QUOTES, 'UTF-8') ?> ago
-                                            • at <?= $incident['changed_at'] ?>
-                                            • attempt <?= htmlspecialchars($incident['attempt'], ENT_QUOTES, 'UTF-8') ?>
-                                            • <?= $incident['hard_state'] ? 'hard state' : 'soft state' ?>
-                                        </div>
-                                        <?php if ($incident['plugin_output'] !== ''): ?>
-                                            <div class="incident-meta"><?= htmlspecialchars($incident['plugin_output'], ENT_QUOTES, 'UTF-8') ?></div>
-                                        <?php endif; ?>
-                                        <div class="incident-flags">
-                                            <?php if ($incident['unhandled']): ?>
-                                                <span class="chip unhandled">unhandled</span>
-                                            <?php endif; ?>
-                                            <?php if ($incident['acknowledged']): ?>
-                                                <span class="chip">acknowledged</span>
-                                            <?php endif; ?>
-                                            <?php if ($incident['downtime']): ?>
-                                                <span class="chip">downtime</span>
-                                            <?php endif; ?>
-                                            <?php if ($incident['flapping']): ?>
-                                                <span class="chip">flapping</span>
-                                            <?php endif; ?>
-                                            <span class="chip"><?= htmlspecialchars(strtoupper($incident['type']), ENT_QUOTES, 'UTF-8') ?></span>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <span class="<?= htmlspecialchars($incident['badge_class'], ENT_QUOTES, 'UTF-8') ?>">
-                                            <?= htmlspecialchars($incident['state_label'], ENT_QUOTES, 'UTF-8') ?>
-                                        </span>
-                                    </div>
-                                </article>
+                                            </div>
+                                        </article>
+                                    <?php endforeach; ?>
+                                </section>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
@@ -807,43 +818,29 @@ $liveDashboard = [
                     <div class="panel-head">
                         <div>
                             <h2>Operational summary</h2>
-                            <p>Acknowledgements, suppression and check states.</p>
+                            <p><?= $statusFileMtime === false ? 'Live data is unavailable.' : 'Active problems and service stability.' ?></p>
                         </div>
                     </div>
 
                     <div class="summary-grid">
-                        <div class="summary-item live-unhandled">
-                            <strong><?= $unhandledTotal ?></strong>
-                            <span>Unhandled problems</span>
+                        <div class="summary-total <?= $totalProblems === 0 || $statusFileMtime === false ? 'is-zero' : '' ?>">
+                            <span>Total active problems<small>Host and service incidents</small></span>
+                            <strong>
+                                <?php if ($statusFileMtime === false): ?>—<?php else: ?>
+                                    <a class="summary-count-link" href="<?= htmlspecialchars($serviceStatusUrl . '28', ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= $totalProblems ?> total active problems: view service problems" title="View Warning, Critical and Unknown services in classic Service Problems"><?= $totalProblems ?></a>
+                                <?php endif; ?>
+                            </strong>
                         </div>
-                        <div class="summary-item critical">
-                            <strong><?= $totalProblems ?></strong>
-                            <span>Total active problems</span>
-                        </div>
-                        <div class="summary-item">
-                            <strong><?= $summary['service_acknowledged'] ?></strong>
-                            <span>Acknowledged services</span>
-                        </div>
-                        <div class="summary-item">
-                            <strong><?= $summary['service_downtime'] ?></strong>
-                            <span>Services in downtime</span>
-                        </div>
-                        <div class="summary-item">
-                            <strong><?= $summary['service_flapping'] ?></strong>
-                            <span>Flapping services</span>
-                        </div>
-                        <div class="summary-item">
-                            <strong><?= $summary['hard_problems'] ?></strong>
-                            <span>Hard service problems</span>
-                        </div>
-                        <div class="summary-item">
-                            <strong><?= $summary['soft_problems'] ?></strong>
-                            <span>Soft service problems</span>
-                        </div>
-                        <div class="summary-item">
-                            <strong><?= $summary['host_unhandled'] ?></strong>
-                            <span>Unhandled host problems</span>
-                        </div>
+                        <?php foreach ($problemSummary as $metric): ?>
+                            <div class="summary-item <?= $metric['state'] ?> <?= $metric['value'] === 0 || $statusFileMtime === false ? 'is-zero' : '' ?>">
+                                <strong>
+                                    <?php if ($statusFileMtime === false): ?>—<?php else: ?>
+                                        <a class="summary-count-link" href="<?= htmlspecialchars($metric['url'], ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars($metric['value'] . ' ' . $metric['label'] . ': view details', ENT_QUOTES, 'UTF-8') ?>" title="<?= htmlspecialchars($metric['title'], ENT_QUOTES, 'UTF-8') ?>"><?= $metric['value'] ?></a>
+                                    <?php endif; ?>
+                                </strong>
+                                <span><?= $metric['label'] ?></span>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
                 </section>
 
@@ -902,7 +899,7 @@ $liveDashboard = [
                 <?php else: $mapColumns = 24; $mapRows = (int) ceil(count($widgetData['hosts']) / $mapColumns); ?>
                     <svg class="lw-host-map" viewBox="0 0 264 <?= $mapRows * 11 ?>" role="img" aria-label="Host health map. Use the host selector below to inspect each tile.">
                         <?php foreach ($widgetData['hosts'] as $index => $item): ?>
-                            <rect data-host-index="<?= $index ?>" class="lw-state-<?= $item['state'] ?>" x="<?= ($index % $mapColumns) * 11 + 1 ?>" y="<?= intdiv($index, $mapColumns) * 11 + 1 ?>" width="8" height="8" rx="2"><title><?= htmlspecialchars($item['name'] . ' · ' . $healthLabels[$item['state']], ENT_QUOTES, 'UTF-8') ?></title></rect>
+                            <rect data-host-index="<?= $index ?>" class="lw-state-<?= $item['state'] ?>" x="<?= ($index % $mapColumns) * 11 + 1 ?>" y="<?= intdiv($index, $mapColumns) * 11 + 1 ?>" width="7" height="7" rx="2"><title><?= htmlspecialchars($item['name'] . ' · ' . $healthLabels[$item['state']], ENT_QUOTES, 'UTF-8') ?></title></rect>
                         <?php endforeach; ?>
                     </svg>
                     <div class="lw-map-legend">
@@ -913,11 +910,11 @@ $liveDashboard = [
                     <label class="lw-host-label">Inspect host
                         <select class="lw-host-select">
                             <?php foreach ($widgetData['hosts'] as $index => $item): ?>
-                                <option value="<?= $index ?>" data-url="<?= htmlspecialchars(host_services_detail_url($hostServicesDetailBaseUrl, $item['name']), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($item['name'] . ' · ' . $healthLabels[$item['state']] . ' · ' . $item['problems'] . ' service problems', ENT_QUOTES, 'UTF-8') ?></option>
+                                <option value="<?= $index ?>" data-url="<?= htmlspecialchars(host_detail_url($hostDetailBaseUrl, $item['name']), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($item['name'] . ' · ' . $healthLabels[$item['state']] . ' · ' . $item['problems'] . ' service problems', ENT_QUOTES, 'UTF-8') ?></option>
                             <?php endforeach; ?>
                         </select>
                     </label>
-                    <div class="lw-host-detail" aria-live="polite"><a href="<?= htmlspecialchars(host_services_detail_url($hostServicesDetailBaseUrl, $widgetData['hosts'][0]['name']), ENT_QUOTES, 'UTF-8') ?>">Open host details ↗</a></div>
+                    <div class="lw-host-detail" aria-live="polite"><a href="<?= htmlspecialchars(host_detail_url($hostDetailBaseUrl, $widgetData['hosts'][0]['name']), ENT_QUOTES, 'UTF-8') ?>">Open host details ↗</a></div>
                 <?php endif; ?>
             </section>
             <section class="panel" data-widget="ownership" aria-label="Problem ownership">

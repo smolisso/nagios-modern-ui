@@ -1,5 +1,18 @@
 <?php
 
+/** Preserve severity/recency order while collecting complete host groups. */
+function modernUiGroupLiveIncidents(array $incidents): array
+{
+    $groups = [];
+    foreach ($incidents as $incident) {
+        $host = $incident['host_name'];
+        $key = 'host:' . $host;
+        if (!isset($groups[$key])) $groups[$key] = ['host_name' => $host, 'incidents' => []];
+        $groups[$key]['incidents'][] = $incident;
+    }
+    return array_values($groups);
+}
+
 /** Aggregate the full snapshot, independently of the truncated incident lists. */
 function modernUiLiveWidgetData(array $hosts, array $services, array $incidents, int $now): array
 {

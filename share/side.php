@@ -990,7 +990,6 @@ html.light .update-status.is-error,
 			<li class="navgroup">
 				<button class="navgroup-label" data-icon="!" type="button" aria-expanded="true" title="Problems"><span class="label-main">Problems</span><span class="navgroup-caret">▾</span></button>
 				<ul>
-					<li><a class="navlink" href="problems.php" target="<?php echo $link_target;?>"><span class="navlink-text">Overview</span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
 					<li>
 						<div class="nav-inline-links">
 							<a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all&amp;servicestatustypes=28&hostprops=42" target="<?php echo $link_target;?>"><span class="navlink-text">Services</span></a>

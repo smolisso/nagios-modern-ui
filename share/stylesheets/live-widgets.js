@@ -9,7 +9,7 @@
   if (instruments.some(node => !node)) return;
   grid.className = 'status-cockpit lw-grid';
   instruments.forEach((node,index) => { node.dataset.widget = ['network','hosts','services','clock'][index]; grid.append(node); });
-  ['incidents','summary','oldest','impacted','host-map','ownership','incident-age'].forEach(id => grid.append(root.querySelector('[data-widget="'+id+'"]')));
+  ['incidents','impacted','host-map','summary','oldest','ownership','incident-age'].forEach(id => grid.append(root.querySelector('[data-widget="'+id+'"]')));
   cockpit.remove();
   root.querySelectorAll('.layout,.live-section-heading').forEach(node => node.remove());
   root.querySelector('.lw-toolbar').hidden = false;
@@ -201,6 +201,24 @@
   });
   const map = root.querySelector('.lw-host-map'), select = root.querySelector('.lw-host-select');
   if (map && select) {
+    const tiles = [...map.querySelectorAll('[data-host-index]')];
+    let mapColumns = 0;
+    function layoutHostMap() {
+      const width = map.clientWidth;
+      if (!width) return;
+      // Add columns instead of enlarging the squares in a wide widget.
+      const columns = Math.max(1,Math.ceil(width / (width < 480 ? 18 : 29)));
+      if (columns === mapColumns) return;
+      mapColumns = columns;
+      map.setAttribute('viewBox','0 0 '+columns*11+' '+Math.ceil(tiles.length/columns)*11);
+      tiles.forEach((tile,index) => {
+        tile.setAttribute('x',index%columns*11+1);
+        tile.setAttribute('y',Math.floor(index/columns)*11+1);
+      });
+    }
+    layoutHostMap();
+    if (window.ResizeObserver) new ResizeObserver(layoutHostMap).observe(map);
+    else window.addEventListener('resize',layoutHostMap);
     function inspectHost() {
       map.querySelector('.lw-host-selected')?.classList.remove('lw-host-selected');
       map.querySelector('[data-host-index="'+select.value+'"]')?.classList.add('lw-host-selected');

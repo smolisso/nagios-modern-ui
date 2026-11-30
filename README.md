@@ -1,6 +1,6 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.10.3-blue)
+![Version](https://img.shields.io/badge/version-0.10.4-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
@@ -165,9 +165,11 @@ If you want the historical availability trend in `live.php`, add this cron job:
 
 This populates the JSON snapshot data used by the compact availability trend in the clock widget.
 
-Live Overview includes the shared Status cockpit, active and oldest incidents, an operational summary, impacted hosts, a host health map, problem ownership and an incident age histogram. Use **Widgets** to choose visible panels and **Edit layout** to move them by dragging the handles, selecting a source and destination, or using arrow keys and Enter (Escape cancels). **Reset layout** restores the defaults. Layout preferences are stored in this browser for this installation path. Automatic refresh pauses while the layout editor or widget picker is open and resumes when both are closed.
+Live Overview includes the shared Status cockpit, active incidents grouped by host, oldest incidents, an operational summary with a prominent total and colored cards for affected hosts/services, service severity and flapping, impacted hosts, a host health map, problem ownership and an incident age histogram. Use **Widgets** to choose visible panels and **Edit layout** to move them by dragging the handles, selecting a source and destination, or using arrow keys and Enter (Escape cancels). **Reset layout** restores the defaults. Layout preferences are stored in this browser for this installation path. Automatic refresh pauses while the layout editor or widget picker is open and resumes when both are closed.
 
-The health map shows the worst host or service state for each host. Handled problems are acknowledged or in scheduled downtime, counted once even when both apply. The age histogram includes all active host and service problems; missing or future state-change timestamps are reported as unknown age.
+The default layout places the cockpit first, then active incidents beside impacted hosts, the host health map beside the operational summary, and oldest problems beside ownership and incident age. Saved custom layouts are preserved; use **Reset layout** to apply the new default. The host map adapts its column count to the widget width, keeping its square tiles compact when resized or moved. Live Overview uses its responsive layout without the shell scaling applied to legacy CGI pages.
+
+Summary numbers link to classic Service/Host Problems and severity filters in `status.cgi`. The affected-host count also includes UP hosts with service problems, while classic Host Problems lists DOWN and UNREACHABLE hosts. Health-map detail links open the classic service status view for the selected host. The service flapping counter includes services currently OK and is independent of the active-problem total; its link filters the actual Nagios flapping flag across all service states, and its tooltip identifies up to five counted services. The health map shows the worst host or service state for each host. Handled problems are acknowledged or in scheduled downtime, counted once even when both apply. The age histogram includes all active host and service problems; missing or future state-change timestamps are reported as unknown age.
 
 ## Status cockpit
 
