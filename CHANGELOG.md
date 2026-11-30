@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.10.5] - 2026-11-30
+
+### Fixed
+- Kept the movable Live Overview network-status widget vertically stacked at tablet and foldable widths, preventing its controls and refresh countdown from overflowing beneath adjacent widgets
+
+---
+
 ## [0.10.4] - 2026-11-30
 
 ### Changed

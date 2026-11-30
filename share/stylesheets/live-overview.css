@@ -166,6 +166,8 @@ body.live-overview .live-bottom-note { color: var(--detail-muted); font-size: 11
 }
 
 /* Movable Live Overview widgets; the native CGI cockpit keeps its own layout. */
+/* A movable network card can occupy half a tablet row: keep its contents stacked. */
+body.live-overview .lw-grid > .status-cockpit-ops { display:flex; flex-direction:column; }
 body.live-overview .lw-picker { background:var(--detail-panel); border:1px solid var(--detail-border); border-radius:10px; padding:14px; margin:12px 0; }
 body.live-overview .lw-picker>header { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
 body.live-overview .lw-picker>header>div { display:flex; gap:6px; }
