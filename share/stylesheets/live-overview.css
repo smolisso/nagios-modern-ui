@@ -191,7 +191,13 @@ body.live-overview .lw-ghost { position:absolute; z-index:50; pointer-events:non
 body.live-overview .lw-host-map { display:block; width:100%; height:auto; margin:8px 0 10px; }
 
 
-body.live-overview .lw-host-map rect.lw-host-selected { stroke:var(--detail-text); stroke-width:1.2px; }
+body.live-overview .lw-host-map .lw-host-selected .lw-host-dot { stroke:var(--detail-text); stroke-width:1.2px; }
+body.live-overview .lw-host-map [data-host-index] { cursor:pointer; outline:none; }
+body.live-overview .lw-host-map .lw-host-hit { fill:transparent; pointer-events:all; }
+body.live-overview .lw-host-map .lw-host-hovered .lw-host-dot, body.live-overview .lw-host-map [data-host-index]:focus-visible .lw-host-dot { stroke:var(--detail-link); stroke-width:1.2px; }
+body.live-overview .lw-host-tooltip { position:fixed; z-index:1000; box-sizing:border-box; width:max-content; max-width:min(380px,calc(100vw - 16px)); max-height: min(360px,calc(100vh - 16px)); overflow:auto; padding:12px 14px; border:1px solid var(--detail-border); border-radius:8px; background:var(--detail-panel); color:var(--detail-text); box-shadow:0 8px 24px #0004; font:12px/1.6 system-ui,sans-serif; overflow-wrap:anywhere; }
+body.live-overview .lw-host-tooltip strong { display:block; margin-bottom:5px; font-size:13px; }
+body.live-overview .lw-host-tooltip div { white-space:pre-line; }
 body.live-overview .lw-map-legend { display:flex; flex-wrap:wrap; gap:8px 16px; margin-bottom:12px; color:var(--detail-muted); font-size:11px; }
 body.live-overview .lw-map-legend>span { display:flex; align-items:center; gap:5px; }
 body.live-overview .lw-map-legend strong { color:var(--detail-text); font-weight:600; }

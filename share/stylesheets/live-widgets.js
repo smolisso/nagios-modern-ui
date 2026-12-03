@@ -202,6 +202,94 @@
   const map = root.querySelector('.lw-host-map'), select = root.querySelector('.lw-host-select');
   if (map && select) {
     const tiles = [...map.querySelectorAll('[data-host-index]')];
+    const tooltip = document.createElement('div');
+    tooltip.id = 'lw-host-tooltip';
+    tooltip.className = 'lw-host-tooltip';
+    tooltip.setAttribute('role','tooltip');
+    tooltip.hidden = true;
+    root.append(tooltip);
+    const summaries = new Map(tiles.map(tile => {
+      const title = tile.querySelector('title'), summary = title.textContent;
+      title.remove(); // The custom box replaces the browser's delayed tooltip.
+      return [tile,summary];
+    }));
+    let activeTile = null, pinnedTile = null, hideTimer;
+    function hideTooltip() {
+      clearTimeout(hideTimer);
+      activeTile?.removeAttribute('aria-describedby');
+      activeTile?.classList.remove('lw-host-hovered');
+      activeTile = null;
+      pinnedTile = null;
+      tooltip.hidden = true;
+    }
+    function deferHide() {
+      clearTimeout(hideTimer);
+      if (!pinnedTile) hideTimer = setTimeout(hideTooltip,200);
+    }
+    function showTooltip(tile) {
+      clearTimeout(hideTimer);
+      if (activeTile !== tile) {
+        activeTile?.removeAttribute('aria-describedby');
+        activeTile?.classList.remove('lw-host-hovered');
+        activeTile = tile;
+        tile.classList.add('lw-host-hovered');
+        const [name,...lines] = summaries.get(tile).split('\n');
+        const heading = document.createElement('strong'), detail = document.createElement('div');
+        heading.textContent = name;
+        detail.textContent = lines.join('\n');
+        tooltip.replaceChildren(heading,detail);
+        tooltip.scrollTop = 0;
+        tile.setAttribute('aria-describedby',tooltip.id);
+      }
+      tooltip.hidden = false;
+      // Measure viewport geometry, then convert back to CSS coordinates: the
+      // desktop body uses zoom:.85, so viewport pixels cannot be assigned directly.
+      tooltip.style.left = '0px';
+      tooltip.style.top = '0px';
+      const box = tooltip.getBoundingClientRect(), dot = tile.querySelector('.lw-host-dot').getBoundingClientRect();
+      tooltip.style.left = '100px';
+      tooltip.style.top = '100px';
+      const probe = tooltip.getBoundingClientRect();
+      const scaleX = (probe.left-box.left)/100, scaleY = (probe.top-box.top)/100;
+      const left = Math.max(8,Math.min(dot.left,window.innerWidth-box.width-8));
+      const top = Math.max(8,dot.bottom+box.height+6 <= window.innerHeight ? dot.bottom+6 : dot.top-box.height-6);
+      tooltip.style.left = (left-box.left)/scaleX+'px';
+      tooltip.style.top = (top-box.top)/scaleY+'px';
+    }
+    function tileAtPointer(event) {
+      // Resolve the complete cell from viewport coordinates. SVG hit testing
+      // around transformed groups can disagree with their bounds under CSS zoom.
+      const rect = map.getBoundingClientRect();
+      const column = Math.floor((event.clientX-rect.left)/rect.width*mapColumns);
+      const row = Math.floor((event.clientY-rect.top)/rect.height*Math.ceil(tiles.length/mapColumns));
+      if (column < 0 || column >= mapColumns || row < 0) return null;
+      return tiles[row*mapColumns+column] || null;
+    }
+    map.addEventListener('pointermove',event => {
+      if (pinnedTile || event.pointerType === 'touch') return;
+      const tile = tileAtPointer(event);
+      if (tile) {
+        clearTimeout(hideTimer);
+        if (tile !== activeTile || tooltip.hidden) showTooltip(tile);
+      } else deferHide();
+    });
+    map.addEventListener('pointerleave',deferHide);
+    map.addEventListener('focusin',event => {
+      const tile = event.target.closest('[data-host-index]');
+      if (tile) {
+        if (pinnedTile !== tile) pinnedTile = null;
+        showTooltip(tile);
+      }
+    });
+    map.addEventListener('focusout',deferHide);
+    tooltip.addEventListener('pointerenter',() => clearTimeout(hideTimer));
+    tooltip.addEventListener('pointerleave',deferHide);
+    document.addEventListener('keydown',event => { if (event.key === 'Escape') hideTooltip(); });
+    document.addEventListener('pointerdown',event => {
+      if (!map.contains(event.target) && !tooltip.contains(event.target)) hideTooltip();
+    });
+    window.addEventListener('resize',hideTooltip);
+    document.addEventListener('scroll',event => { if (event.target !== tooltip) hideTooltip(); },true);
     let mapColumns = 0;
     function layoutHostMap() {
       const width = map.clientWidth;
@@ -212,8 +300,7 @@
       mapColumns = columns;
       map.setAttribute('viewBox','0 0 '+columns*11+' '+Math.ceil(tiles.length/columns)*11);
       tiles.forEach((tile,index) => {
-        tile.setAttribute('x',index%columns*11+1);
-        tile.setAttribute('y',Math.floor(index/columns)*11+1);
+        tile.setAttribute('transform','translate('+index%columns*11+' '+Math.floor(index/columns)*11+')');
       });
     }
     layoutHostMap();
@@ -226,12 +313,22 @@
       link.href = option.dataset.url;
       link.textContent = option.textContent+' ↗';
     }
-    map.addEventListener('click',event => {
-      const tile = event.target.closest('[data-host-index]');
-      if (!tile) return;
+    function selectHost(tile) {
       select.value = tile.dataset.hostIndex; inspectHost();
+      pinnedTile = tile;
+      tile.focus({preventScroll:true});
+      showTooltip(tile);
+    }
+    map.addEventListener('click',event => {
+      const tile = event.detail === 0 ? event.target.closest('[data-host-index]') : tileAtPointer(event);
+      if (tile) selectHost(tile);
     });
-    select.addEventListener('change',inspectHost);
+    map.addEventListener('keydown',event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const tile = event.target.closest('[data-host-index]');
+      if (tile) { event.preventDefault(); selectHost(tile); }
+    });
+    select.addEventListener('change',() => { hideTooltip(); inspectHost(); });
     inspectHost();
   }
 })();

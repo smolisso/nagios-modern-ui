@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.10.6] - 2026-12-03
+
+### Added
+- Host health map detail box on hover, keyboard focus or tap, showing the host state and the names and states of all non-OK or pending services from the complete snapshot
+- Persistent host inspection after a click, dismissible with Escape or a click outside the map
+
+### Fixed
+- Positioned the host detail box close to its tile with CSS zoom taken into account, keeping it within the viewport
+- Expanded host-map hit areas to cover the gaps between tiles and resolved pointer selection from cell coordinates for reliable clicks under CSS zoom
+
+---
+
 ## [0.10.5] - 2026-11-30
 
 ### Fixed

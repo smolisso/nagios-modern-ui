@@ -897,9 +897,18 @@ $liveDashboard = [
                 <?php if ($widgetData['hosts'] === []): ?>
                     <div class="empty-state"><?= $statusFileMtime === false ? 'Live data is unavailable.' : 'No hosts in this snapshot.' ?></div>
                 <?php else: $mapColumns = 24; $mapRows = (int) ceil(count($widgetData['hosts']) / $mapColumns); ?>
-                    <svg class="lw-host-map" viewBox="0 0 264 <?= $mapRows * 11 ?>" role="img" aria-label="Host health map. Use the host selector below to inspect each tile.">
+                    <svg class="lw-host-map" viewBox="0 0 264 <?= $mapRows * 11 ?>" role="group" aria-label="Host health map. Hover or focus a tile to inspect its host and services.">
                         <?php foreach ($widgetData['hosts'] as $index => $item): ?>
-                            <rect data-host-index="<?= $index ?>" class="lw-state-<?= $item['state'] ?>" x="<?= ($index % $mapColumns) * 11 + 1 ?>" y="<?= intdiv($index, $mapColumns) * 11 + 1 ?>" width="7" height="7" rx="2"><title><?= htmlspecialchars($item['name'] . ' · ' . $healthLabels[$item['state']], ENT_QUOTES, 'UTF-8') ?></title></rect>
+                            <?php
+                            $tileSummary = $item['name'] . "\nHost: " . ($item['host_state'] === 'ok' ? 'UP' : strtoupper($item['host_state']));
+                            $tileSummary .= $item['services'] === [] ? "\nAll services OK" : "\nServices non-OK / pending:";
+                            foreach ($item['services'] as $service) $tileSummary .= "\n" . strtoupper($service['state']) . ' · ' . $service['name'];
+                            ?>
+                            <g data-host-index="<?= $index ?>" tabindex="0" role="button" aria-label="<?= htmlspecialchars($item['name'] . ' · ' . $healthLabels[$item['state']], ENT_QUOTES, 'UTF-8') ?>" transform="translate(<?= ($index % $mapColumns) * 11 ?> <?= intdiv($index, $mapColumns) * 11 ?>)">
+                                <title><?= htmlspecialchars($tileSummary, ENT_QUOTES, 'UTF-8') ?></title>
+                                <rect class="lw-host-hit" width="11" height="11" />
+                                <rect class="lw-host-dot lw-state-<?= $item['state'] ?>" x="1" y="1" width="7" height="7" rx="2" />
+                            </g>
                         <?php endforeach; ?>
                     </svg>
                     <div class="lw-map-legend">

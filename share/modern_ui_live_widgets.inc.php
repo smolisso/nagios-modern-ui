@@ -24,16 +24,17 @@ function modernUiLiveWidgetData(array $hosts, array $services, array $incidents,
         $state = (int) ($host['current_state'] ?? -1);
         $key = isset($host['has_been_checked']) && (int) $host['has_been_checked'] === 0
             ? 'pending' : ([0 => 'ok', 1 => 'down', 2 => 'unreachable'][$state] ?? 'pending');
-        $health[$name] = ['name' => $name, 'state' => $key, 'problems' => 0];
+        $health[$name] = ['name' => $name, 'state' => $key, 'host_state' => $key, 'problems' => 0, 'services' => []];
     }
     foreach ($services as $service) {
         $name = (string) ($service['host_name'] ?? '');
         if ($name === '') continue;
-        if (!isset($health[$name])) $health[$name] = ['name' => $name, 'state' => 'pending', 'problems' => 0];
+        if (!isset($health[$name])) $health[$name] = ['name' => $name, 'state' => 'pending', 'host_state' => 'pending', 'problems' => 0, 'services' => []];
         $state = (int) ($service['current_state'] ?? -1);
         $key = isset($service['has_been_checked']) && (int) $service['has_been_checked'] === 0
             ? 'pending' : ([0 => 'ok', 1 => 'warning', 2 => 'critical', 3 => 'unknown'][$state] ?? 'pending');
         if (in_array($key, ['warning', 'critical', 'unknown'], true)) $health[$name]['problems']++;
+        if ($key !== 'ok') $health[$name]['services'][] = ['name' => (string) ($service['service_description'] ?? 'Unnamed service'), 'state' => $key];
         if ($rank[$key] > $rank[$health[$name]['state']]) $health[$name]['state'] = $key;
     }
     ksort($health, SORT_NATURAL | SORT_FLAG_CASE);
