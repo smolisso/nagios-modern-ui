@@ -1,4 +1,10 @@
 <?php
+// Internal helper: do not expose this file as a web endpoint.
+if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
 // Effective service objects include action_url inherited from graphed-service templates.
 // Old RRD files are not evidence that a service still has a graph action configured.
 function modernUiServiceHasGraph(string $objectCacheFile, string $hostName, string $serviceName): bool

@@ -1,5 +1,11 @@
 <?php
 
+// This writer is a cron command, never an HTTP endpoint.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
 $statusFile = '/usr/local/nagios/var/status.dat';
 $snapshotFile = __DIR__ . '/live_trend_snapshot.json';
 $maxSamples = 8640;

@@ -1,4 +1,10 @@
 <?php
+// Internal helper: do not expose this file as a web endpoint.
+if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
 
 return [
     // Empty: use the browser timezone. Example: 'Europe/Rome'.

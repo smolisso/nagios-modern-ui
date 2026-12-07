@@ -1,11 +1,41 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.10.6-blue)
+![Version](https://img.shields.io/badge/version-0.10.7-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
 
 This project keeps the original Nagios CGI backend intact while adding standalone modern pages, a redesigned sidebar shell, a custom live dashboard and a modern graph layer backed by the same Nagiosgraph RRD files.
+
+## Access protection
+
+Modern PHP pages and JSON endpoints require a server-authenticated identity before
+reading monitoring data. Deploy `modern_ui_security.inc.php` together with the PHP
+pages. The gate reads the existing Nagios `config.inc.php` and its configured
+`cgi.cfg`; missing or unreadable configuration returns HTTP 503. It preserves
+`use_authentication=0`, `default_user_name`, and `use_ssl_authentication=1` with
+the server-provided `SSL_CLIENT_S_DN_CN`. Forwarded identity headers are not used.
+Keep the existing Apache/Nginx authentication configuration in place, including
+protection of static monitoring data such as `live_trend_snapshot.json`.
+
+The gate checks authentication only. Modern pages retain their existing object
+visibility; they do not implement CGI contact/contactgroup filtering for individual
+hosts and services. This patch does not make those views suitable for separating
+users with different object permissions. Commands still go through native Nagios
+CGI authorization; the browser updater retains its own admin and CSRF checks.
+
+Distributed helper includes and default PHP configuration files return HTTP 404
+on direct requests, while normal PHP inclusion continues to work. Preserved local
+configuration files are not overwritten and may need equivalent server-side
+protection. `live_trend_snapshot.php` accepts CLI execution only; its cron command
+and output remain unchanged.
+
+Run `php scripts/check-security.php` for disposable HTTP authentication, include
+protection, updater rejection, and cron regression fixtures. Optionally set
+`NAGIOS_TEST_UTILS` to an upstream Nagios `includes/utils.inc.php` for compatibility
+checks with the native helper, and `NAGIOS_TEST_BASELINE` to a previous `share/`
+directory for exact page-response comparisons. These tests do not validate a
+deployed web server or actual RRD fetching; graph checks cover host/service lists.
 
 ## Features
 
@@ -90,6 +120,7 @@ Core shell and modern pages:
 [nagios_root_path]/share/hostgroups.php
 [nagios_root_path]/share/hostgroups_summary.php
 [nagios_root_path]/share/modern_ui_status.php
+[nagios_root_path]/share/modern_ui_security.inc.php
 [nagios_root_path]/share/modern_ui_graphs.inc.php
 [nagios_root_path]/share/modern_ui_live_widgets.inc.php
 [nagios_root_path]/share/nagios.png

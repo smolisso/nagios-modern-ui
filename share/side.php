@@ -1,4 +1,7 @@
 <?php
+
+require_once __DIR__ . '/modern_ui_security.inc.php';
+modernUiRequireAuthentication(false);
 include_once(dirname(__FILE__).'/includes/utils.inc.php');
 
 $this_version = '4.5.11';

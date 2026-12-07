@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__ . '/modern_ui_security.inc.php';
+modernUiRequireAuthentication(false);
+
 $statusFile = __DIR__ . '/../var/status.dat';
 $objectCacheFile = __DIR__ . '/../var/objects.cache';
 $hostExtInfoFile = __DIR__ . '/../etc/objects/hostextinfo.cfg';

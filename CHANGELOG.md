@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.10.7] - 2026-12-07
+
+### Security
+- Require Nagios authentication before modern PHP pages and JSON endpoints read monitoring data, preserving configured authentication-disabled, default-user and SSL identity settings
+- Reject requests when the Nagios authentication configuration is unavailable and ignore forwarded identity headers
+- Block direct requests to distributed helper includes and default PHP configuration files while retaining normal PHP inclusion
+- Restrict the historical snapshot writer to PHP CLI execution, preserving its cron command and output
+
+### Validation
+- Add disposable HTTP regression fixtures for authentication, direct-access protection, updater authorization and CSRF rejection, graph listings and CLI snapshot generation
+- Verify identical authorized page responses against the previous version; retain the existing object visibility and native CGI command flows without layout changes
+- Document the authentication-only scope, server protection of static data, and preservation of local configuration files
+
+---
+
 ## [0.10.6] - 2026-12-03
 
 ### Added

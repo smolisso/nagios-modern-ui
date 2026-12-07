@@ -1,4 +1,7 @@
 <?php
+
+require_once __DIR__ . '/modern_ui_security.inc.php';
+modernUiRequireAuthentication(false);
 require_once(dirname(__FILE__).'/config.inc.php');
 $modernUiConfig = require __DIR__ . '/modern-ui-config.php';
 

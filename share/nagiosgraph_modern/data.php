@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/modern_ui_security.inc.php';
+modernUiRequireAuthentication(true);
+
 header('Content-Type: application/json; charset=utf-8');
 
 $listMode = isset($_GET['list']) ? trim((string) $_GET['list']) : '';

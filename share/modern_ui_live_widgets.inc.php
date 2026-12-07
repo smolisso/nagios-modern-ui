@@ -1,4 +1,10 @@
 <?php
+// Internal helper: do not expose this file as a web endpoint.
+if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
 
 /** Preserve severity/recency order while collecting complete host groups. */
 function modernUiGroupLiveIncidents(array $incidents): array

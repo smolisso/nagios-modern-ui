@@ -1,4 +1,7 @@
 <?php
+
+require_once __DIR__ . '/modern_ui_security.inc.php';
+modernUiRequireAuthentication(true);
 include_once(dirname(__FILE__).'/includes/utils.inc.php');
 require_once __DIR__ . '/modern_ui_updater.inc.php';
 

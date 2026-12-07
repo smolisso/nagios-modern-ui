@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/modern_ui_security.inc.php';
+modernUiRequireAuthentication(false);
+
 $host = isset($_GET['host']) ? trim((string) $_GET['host']) : '';
 $service = isset($_GET['service']) ? trim((string) $_GET['service']) : '';
 $range = isset($_GET['range']) ? trim((string) $_GET['range']) : '24h';

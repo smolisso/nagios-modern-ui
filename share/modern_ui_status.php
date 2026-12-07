@@ -1,4 +1,7 @@
 <?php
+
+require_once __DIR__ . '/modern_ui_security.inc.php';
+modernUiRequireAuthentication(true);
 // Read-only program indicators for the classic CGI cockpit. No object data is returned.
 require_once __DIR__ . '/includes/utils.inc.php';
 
@@ -7,11 +10,6 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
 $cgiConfig = read_cgi_config_file();
-if (($cgiConfig['use_authentication'] ?? '1') !== '0' && empty($_SERVER['REMOTE_USER'])) {
-    http_response_code(403);
-    echo json_encode(['success' => false, 'error' => 'Authentication required.']);
-    exit;
-}
 $mainConfigFile = $cgiConfig['main_config_file'] ?? ($cfg['main_config_file'] ?? '');
 $mainConfig = $mainConfigFile !== '' ? read_main_config_file($mainConfigFile) : [];
 $statusFile = $mainConfig['status_file'] ?? (__DIR__ . '/../var/status.dat');

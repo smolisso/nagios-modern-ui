@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__ . '/modern_ui_security.inc.php';
+modernUiRequireAuthentication(false);
+
 $statusFile = '../var/status.dat';
 $objectCacheFile = __DIR__ . '/../var/objects.cache';
 $mainConfigFile = __DIR__ . '/../etc/nagios.cfg';

@@ -1,4 +1,10 @@
 <?php
+// Internal helper: do not expose this file as a web endpoint.
+if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
 // File overlay updater. Loaded by modern_ui_update.php; never accepts a client-supplied URL.
 
 function modernUiUpdateAdmin($cgiConfig, $user)
