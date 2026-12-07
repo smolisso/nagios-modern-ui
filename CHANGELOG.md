@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.11.0] - 2026-12-08
+
+### Fixed
+- Keep graph line, legend and summary colors stable when series are toggled or a time range changes
+- Average available RRD samples without discarding partially populated buckets, link brief gaps with faint dashed segments and leave prolonged outages open; reject non-finite values, retain small measurement precision and qualify auxiliary column names with their metric
+- Restore graph tooltips through the zoom overlay, safely render metric text and position tooltips within scaled charts
+- Reset graph zoom on range/host/service changes, ignore superseded data and service-list responses, and handle embedded loading errors without stale chart state
+- Keep graph time-axis edge labels inside the chart and constrain Nagiosgraph file discovery to the requested host directory
+
+### Changed
+- Clarify Problems navigation with separate Services/Hosts categories, All problems and Unhandled links, descriptive labels and a quiet activity icon; remove Network Outages from the sidebar
+- Retire standalone Host Groups PHP pages and keep only Overview, Summary and Grid in the sidebar without Classic badges
+- Redesign all native Host Groups views (Overview, Summary and Grid) with the shared operational cockpit, host/service rings, refresh timer, clock and availability; add group service-health bars, accurate visible counts, quiet state badges and clickable Grid service chips while preserving native filters and links
+- Match sidebar surfaces, borders, hover and active navigation colors to the shared matte palette in both themes
+- Align Nagiosgraph with Live Overview and native Host/Service Information using shared theme colors, flat panels, compact controls, typography and responsive scale
+- Redesign native Host Information inside the Modern UI shell with host identity/state, snapshot metrics, diagnostics, grouped actions and preserved native comments
+- Extend the same layout to native Service Information with semantic service states, complete check output, parent-host navigation, service check metrics and preserved service commands/comments
+- Match Host Information to Live Overview colors, flat panels, borders, typography and responsive scale while preserving its layout and native actions
+- Keep Schedule a check of all services on this host prominently visible and remove Locate host on map from the enhanced page
+- Remove the standalone host service detail page and its sidebar entry; route host links and cards in Live Overview and Problems to native Host Information
+
+### Upgrade notes
+- Remove retired `share/host_detail.php`, `share/hostgroups.php` and `share/hostgroups_summary.php` from existing installations; the ZIP updater preserves files absent from the archive
+- Native Host/Service and Host Groups enhancements apply inside the Modern UI shell; direct CGI access remains available
+
+---
+
 ## [0.10.7] - 2026-12-07
 
 ### Security

@@ -100,6 +100,11 @@
     });
   }
 
+  window.addNagiosCopyControl = function (doc, field, value, label) {
+    installStyle(doc);
+    addButton(doc, field, value, label);
+  };
+
   window.addNagiosHostCopyButtons = function (frame) {
     try {
       var doc = frame.contentDocument;

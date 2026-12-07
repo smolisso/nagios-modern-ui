@@ -230,8 +230,8 @@ function pnp_service_rrds(string $root, string $host, string $service): array
 
 function discover_service_rrds(string $rrdRoot, string $host, string $service): array
 {
-    $hostDir = rtrim($rrdRoot, '/') . '/' . $host;
-    if (!is_dir($hostDir)) {
+    $hostDir = nagiosgraph_host_dir($rrdRoot, $host);
+    if ($hostDir === null) {
         return [];
     }
 
@@ -244,6 +244,8 @@ function discover_service_rrds(string $rrdRoot, string $host, string $service): 
     $matched = [];
 
     foreach ($files as $file) {
+        $resolved = realpath($file);
+        if ($resolved === false || strpos($resolved, $hostDir . '/') !== 0) continue;
         $basename = basename($file, '.rrd');
         $parts = explode('___', $basename, 2);
         if (count($parts) !== 2) {
@@ -266,6 +268,16 @@ function discover_service_rrds(string $rrdRoot, string $host, string $service): 
     });
 
     return $matched;
+}
+
+function nagiosgraph_host_dir(string $root, string $host): ?string
+{
+    if ($host === '' || $host === '.' || $host === '..' || strpbrk($host, "/\\") !== false) return null;
+    $rootPath = realpath($root);
+    $hostPath = realpath(rtrim($root, '/') . '/' . $host);
+    if ($rootPath === false || $hostPath === false || !is_dir($hostPath)
+        || strpos($hostPath, rtrim($rootPath, '/') . '/') !== 0) return null;
+    return $hostPath;
 }
 
 function list_hosts(string $rrdRoot): array
@@ -350,8 +362,8 @@ function filtered_runtime_hosts(string $rrdRoot, string $statusFile): array
 
 function list_services(string $rrdRoot, string $host): array
 {
-    $hostDir = rtrim($rrdRoot, '/') . '/' . $host;
-    if (!is_dir($hostDir)) {
+    $hostDir = nagiosgraph_host_dir($rrdRoot, $host);
+    if ($hostDir === null) {
         return [];
     }
 
@@ -363,6 +375,8 @@ function list_services(string $rrdRoot, string $host): array
     $services = [];
 
     foreach ($files as $file) {
+        $resolved = realpath($file);
+        if ($resolved === false || strpos($resolved, $hostDir . '/') !== 0) continue;
         $basename = basename($file, '.rrd');
         $parts = explode('___', $basename, 2);
         if (count($parts) !== 2) {
@@ -436,7 +450,7 @@ function fetch_rrd_series(string $rrdtool, string $file, int $start, int $end): 
 
         foreach ($columns as $index => $column) {
             $valueToken = isset($tokens[$index]) ? trim((string) $tokens[$index]) : 'NaN';
-            $value = (strtoupper($valueToken) === 'NAN' || $valueToken === '-nan') ? null : (float) $valueToken;
+            $value = is_numeric($valueToken) && is_finite((float) $valueToken) ? (float) $valueToken : null;
             $pointsByColumn[$column][] = [
                 'timestamp' => $timestamp,
                 'value' => $value,
@@ -456,24 +470,20 @@ function fetch_rrd_series(string $rrdtool, string $file, int $start, int $end): 
 
 function bucket_points(array $points, int $targetBuckets): array
 {
-    $filtered = array_values(array_filter($points, static function (array $point): bool {
-        return $point['value'] !== null;
-    }));
-
-    $count = count($filtered);
+    $count = count($points);
     if ($count === 0) {
         return [];
     }
 
     if ($count <= $targetBuckets) {
-        return $filtered;
+        return $points;
     }
 
     $bucketSize = (int) ceil($count / $targetBuckets);
     $result = [];
 
     for ($offset = 0; $offset < $count; $offset += $bucketSize) {
-        $chunk = array_slice($filtered, $offset, $bucketSize);
+        $chunk = array_slice($points, $offset, $bucketSize);
         if ($chunk === []) {
             continue;
         }
@@ -482,6 +492,9 @@ function bucket_points(array $points, int $targetBuckets): array
         $items = 0;
 
         foreach ($chunk as $point) {
+            if ($point['value'] === null) {
+                continue;
+            }
             $sum += (float) $point['value'];
             $items++;
         }
@@ -489,7 +502,8 @@ function bucket_points(array $points, int $targetBuckets): array
         $last = $chunk[count($chunk) - 1];
         $result[] = [
             'timestamp' => $last['timestamp'],
-            'value' => $items > 0 ? round($sum / $items, 4) : null,
+            // Average available samples; only a wholly empty bucket is a gap.
+            'value' => $items > 0 ? $sum / $items : null,
         ];
     }
 
@@ -518,7 +532,7 @@ function series_stats(array $points): array
         'min' => min($values),
         'max' => max($values),
         'avg' => array_sum($values) / count($values),
-        'current' => $values[count($values) - 1],
+        'current' => $points !== [] ? $points[count($points) - 1]['value'] : null,
     ];
 }
 
@@ -606,12 +620,20 @@ foreach ($seriesFiles as $seriesFile) {
     foreach ($columnMap as $columnName => $columnPoints) {
         $columnName = (string) $columnName;
         if (isset($seriesFile['column']) && (string) $columnName !== $seriesFile['column']) continue;
+        $columnPoints = array_values(array_filter($columnPoints, static function (array $point) use ($start, $end): bool {
+            return $point['timestamp'] >= $start && $point['timestamp'] <= $end;
+        }));
+        // Keep gaps within real series, but omit entirely empty RRD columns.
+        if (!array_filter($columnPoints, static function (array $point): bool { return $point['value'] !== null; })) continue;
         $bucketed = bucket_points($columnPoints, $range['bucket_target']);
         if ($bucketed === []) {
             continue;
         }
 
         $metricName = isset($seriesFile['column']) || $columnName === 'data' ? $seriesFile['metric'] : $columnName;
+        if (!isset($seriesFile['column']) && $columnName !== 'data') {
+            $metricName = $seriesFile['metric'] . ' · ' . $columnName;
+        }
         $series[] = [
             'metric' => $metricName,
             'metric_key' => $seriesFile['metric_key'] . '::' . $columnName,

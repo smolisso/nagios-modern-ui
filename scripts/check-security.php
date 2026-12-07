@@ -79,8 +79,8 @@ try {
         usleep(100000);
     }
     verify($ready, 'HTTP fixture starts');
-    $pages = ['index.php', 'side.php', 'live.php', 'problems.php', 'host_detail.php',
-        'hostgroups.php', 'hostgroups_summary.php', 'nagiosgraph_modern/show.php'];
+    $pages = ['index.php', 'side.php', 'live.php', 'problems.php',
+        'nagiosgraph_modern/show.php'];
     $apis = ['modern_ui_status.php', 'modern_ui_update.php', 'nagiosgraph_modern/data.php'];
     foreach (array_merge($pages, $apis) as $page) {
         [$status, $body] = request($page);
@@ -106,6 +106,20 @@ try {
         [$status, $body] = request($page);
         verify($status === 200 && strpos($body, '<html') !== false, $page . ' still renders for authenticated users');
     }
+    foreach (['live.php', 'problems.php'] as $page) {
+        [$status, $body] = request($page);
+        $hostUrl = '/nagios/cgi-bin/extinfo.cgi?type=1&amp;host=fixture-host';
+        verify($status === 200 && strpos($body, 'href="' . $hostUrl . '"') !== false, $page . ' links host names to native Host Information');
+        verify(strpos($body, 'data-card-url="' . $hostUrl . '"') !== false, $page . ' opens native Host Information from host cards');
+    }
+    foreach (['hostgroups.php', 'hostgroups_summary.php'] as $retired) {
+        verify(!is_file($source . '/' . $retired) && request($retired)[0] === 404, $retired . ' is retired');
+    }
+    [$status, $sidebar] = request('side.php');
+    preg_match('/<button[^>]*title="Host Groups"[^>]*>.*?<\/ul>/s', $sidebar, $groupMenu);
+    $menu = $groupMenu[0] ?? '';
+    verify(substr_count($menu, '<a ') === 3 && strpos($menu, '>Overview<') !== false && strpos($menu, '>Summary<') !== false && strpos($menu, 'navbadge') === false, 'Host Groups menu contains only Overview, Summary and Grid');
+    verify(strpos($menu, 'Modern View') === false && strpos($menu, 'Modern Summary') === false && strpos($menu, 'Classic Overview') === false && strpos($menu, 'Classic Summary') === false, 'Retired Host Group menu labels removed');
     verify(request('modern_ui_status.php')[0] === 200, 'Authenticated program status works');
     [$status, $body] = request('modern_ui_update.php?action=install', 'POST');
     verify($status === 403 && strpos($body, 'Only users authorized') !== false, 'Authenticated non-admin cannot install');
@@ -115,7 +129,7 @@ try {
     // Optional before/after comparison in the same fixture and PHP runtime.
     $baseline = getenv('NAGIOS_TEST_BASELINE');
     if ($baseline) {
-        foreach (array_merge($pages, ['host_detail.php?host=fixture-host', 'modern_ui_status.php']) as $page) {
+        foreach (array_merge($pages, ['modern_ui_status.php']) as $page) {
             $file = explode('?', $page, 2)[0];
             $target = $fixture . '/share/' . $file;
             $patched = file_get_contents($target);

@@ -8,6 +8,9 @@ modernUiRequireAuthentication(false);
 $host = isset($_GET['host']) ? trim((string) $_GET['host']) : '';
 $service = isset($_GET['service']) ? trim((string) $_GET['service']) : '';
 $range = isset($_GET['range']) ? trim((string) $_GET['range']) : '24h';
+if (!in_array($range, ['1h', '6h', '24h', '7d', '30d', '365d'], true)) {
+    $range = '24h';
+}
 $embedMode = isset($_GET['embed']) && $_GET['embed'] === '1';
 $hostExtInfoFile = dirname(__DIR__, 2) . '/etc/objects/hostextinfo.cfg';
 $hostIconBaseUrl = '/nagios/images/logos/';
@@ -97,50 +100,35 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nagiosgraph Modern</title>
 <script src="../stylesheets/theme.js"></script>
+<link rel="stylesheet" href="../stylesheets/common.css?v=<?= filemtime(dirname(__DIR__) . '/stylesheets/common.css') ?>">
 <link rel="icon" href="../nagios.png" type="image/png">
 <style>
     :root {
-        --bg: #07111d;
-        --panel: rgba(12, 25, 41, 0.96);
-        --panel-soft: rgba(18, 38, 61, 0.86);
-        --border: rgba(99, 126, 156, 0.26);
-        --text: #edf4fc;
-        --muted: #95a6bc;
-        --muted-2: #7387a1;
-        --ok: #5fd09f;
-        --warn: #f1c85a;
-        --crit: #ff8f98;
-        --shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
-        --radius-xl: 26px;
-        --radius-lg: 18px;
-        --radius-md: 14px;
-        --chart-grid: rgba(115, 135, 161, 0.18);
-        --chart-axis-text: #8092ab;
-        --chart-tooltip-bg: rgba(7, 17, 29, 0.96);
-        --chart-wrap-grad-top: rgba(71, 102, 142, 0.08);
-        --chart-wrap-grad-bottom: rgba(8, 17, 29, 0.94);
-        --chart-wrap-base: #091321;
+        --ng-bg: var(--cgi-bg);
+        --ng-panel: var(--cgi-panel);
+        --ng-panel-soft: var(--cgi-panel-alt);
+        --ng-border: var(--cgi-border);
+        --ng-text: var(--cgi-text);
+        --ng-muted: var(--cgi-muted);
+        --ng-muted-2: var(--cgi-muted);
+        --ng-link: var(--cgi-link);
+        --ng-ok: #6bc497;
+        --ng-warn: #e5ca3e;
+        --ng-crit: #f88888;
+        --ng-shadow: inset 0 1px 0 rgba(128,155,184,.04);
+        --ng-radius-xl: 13px;
+        --ng-radius-lg: 10px;
+        --ng-radius-md: 7px;
+        --ng-chart-grid: var(--cgi-border);
+        --ng-chart-axis-text: var(--cgi-muted);
+        --ng-chart-tooltip-bg: var(--cgi-panel);
     }
 
     html.light,
     :root[data-theme="light"] {
-        --bg: #e9eef6;
-        --panel: rgba(247, 250, 255, 0.98);
-        --panel-soft: rgba(231, 239, 249, 0.92);
-        --border: rgba(93, 122, 154, 0.24);
-        --text: #1b2a3f;
-        --muted: #4e607a;
-        --muted-2: #647b99;
-        --ok: #2fba7f;
-        --warn: #c5961f;
-        --crit: #d84f64;
-        --shadow: 0 12px 28px rgba(30, 54, 83, 0.10);
-        --chart-grid: rgba(93, 122, 154, 0.20);
-        --chart-axis-text: #5f7695;
-        --chart-tooltip-bg: rgba(248, 251, 255, 0.98);
-        --chart-wrap-grad-top: rgba(120, 155, 196, 0.10);
-        --chart-wrap-grad-bottom: rgba(232, 240, 249, 0.90);
-        --chart-wrap-base: #eef3fa;
+        --ng-ok: #16794f;
+        --ng-warn: #946600;
+        --ng-crit: #bf3542;
     }
 
     * {
@@ -150,27 +138,21 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     body {
         margin: 0;
         min-height: 100vh;
-        color: var(--text);
-        font-family: "Segoe UI", Roboto, Ubuntu, Arial, sans-serif;
-        background:
-            radial-gradient(circle at top left, rgba(70, 114, 171, 0.16), transparent 28%),
-            linear-gradient(180deg, #0b1523 0%, var(--bg) 100%);
+        color: var(--ng-text);
+        font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--ng-bg);
+        zoom: .85;
     }
 
     body.embed {
         min-height: 0;
         overflow: hidden;
-        background:
-            linear-gradient(180deg, rgba(12, 25, 41, 0.98), rgba(8, 17, 29, 0.98));
-    }
-
-    html.light body.embed,
-    :root[data-theme="light"] body.embed {
-        background: linear-gradient(180deg, rgba(241, 246, 253, 0.99), rgba(232, 239, 248, 0.99));
+        background: var(--ng-bg);
+        zoom: 1;
     }
 
     .page {
-        padding: 18px;
+        padding: 22px 24px 32px;
     }
 
     body.embed .page {
@@ -178,7 +160,7 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     }
 
     .wrap {
-        max-width: 1480px;
+        max-width: 1800px;
         margin: 0 auto;
     }
 
@@ -188,41 +170,43 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
 
     .hero,
     .panel {
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-xl);
-        box-shadow: var(--shadow);
+        background: var(--ng-panel);
+        border: 1px solid var(--ng-border);
+        border-radius: var(--ng-radius-xl);
+        box-shadow: var(--ng-shadow);
     }
 
     .hero {
         display: grid;
         grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.7fr);
-        gap: 18px;
+        gap: 16px;
         padding: 22px;
-        margin-bottom: 18px;
+        margin-bottom: 16px;
         align-items: start;
     }
 
     .eyebrow {
-        color: var(--muted-2);
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.22em;
+        color: var(--ng-muted-2);
+        font-size: 10px;
+        font-weight: 650;
+        letter-spacing: 0.16em;
         text-transform: uppercase;
         margin-bottom: 10px;
     }
 
     h1 {
         margin: 0;
-        font-size: 34px;
-        line-height: 1.08;
-        letter-spacing: -0.03em;
+        font-size: clamp(26px, 3vw, 34px);
+        font-weight: 650;
+        line-height: 1.25;
+        letter-spacing: -1.1px;
+        overflow-wrap: anywhere;
     }
 
     .hero p {
         margin: 12px 0 0 0;
-        color: var(--muted);
-        font-size: 14px;
+        color: var(--ng-muted);
+        font-size: 13px;
     }
 
     .hero-side {
@@ -231,20 +215,20 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     }
 
     .info-card {
-        padding: 14px 16px;
-        border-radius: var(--radius-lg);
-        background: var(--panel-soft);
-        border: 1px solid rgba(99, 126, 156, 0.18);
+        padding: 12px 14px;
+        border-radius: var(--ng-radius-lg);
+        background: var(--ng-panel-soft);
+        border: 1px solid var(--ng-border);
     }
 
     html.light .info-card,
     :root[data-theme="light"] .info-card {
-        border-color: rgba(93, 122, 154, 0.22);
-        background: rgba(231, 239, 249, 0.92);
+        border-color: var(--ng-border);
+        background: var(--ng-panel-soft);
     }
 
     .info-label {
-        color: var(--muted);
+        color: var(--ng-muted);
         font-size: 12px;
         margin-bottom: 8px;
         text-transform: uppercase;
@@ -252,8 +236,9 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     }
 
     .info-value {
-        font-size: 20px;
-        font-weight: 700;
+        font-size: 15px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
     }
 
     .host-value {
@@ -273,12 +258,12 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     .layout {
         display: grid;
         grid-template-columns: minmax(0, 1.8fr) minmax(300px, 0.8fr);
-        gap: 18px;
+        gap: 16px;
         align-items: start;
     }
 
     .panel {
-        padding: 20px;
+        padding: 18px;
     }
 
     body.embed .panel {
@@ -299,13 +284,15 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
 
     .panel-head h2 {
         margin: 0;
-        font-size: 18px;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -.15px;
     }
 
     .panel-head p {
         margin: 8px 0 0 0;
-        color: var(--muted);
-        font-size: 14px;
+        color: var(--ng-muted);
+        font-size: 13px;
     }
 
     .browser-bar {
@@ -315,13 +302,13 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
         grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(220px, 1fr) auto;
         gap: 12px;
         padding: 16px 18px;
-        margin-bottom: 18px;
+        margin-bottom: 16px;
     }
 
     .browser-field label {
         display: block;
         margin-bottom: 8px;
-        color: var(--muted);
+        color: var(--ng-muted);
         font-size: 12px;
         letter-spacing: 0.16em;
         text-transform: uppercase;
@@ -331,19 +318,19 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     .browser-field input {
         width: 100%;
         padding: 12px 14px;
-        border-radius: 14px;
-        border: 1px solid rgba(99, 126, 156, 0.18);
-        background: var(--panel-soft);
-        color: var(--text);
-        font-size: 15px;
+        border-radius: 7px;
+        border: 1px solid var(--ng-border);
+        background: var(--ng-panel-soft);
+        color: var(--ng-text);
+        font: inherit;
     }
 
     html.light .browser-field select,
     :root[data-theme="light"] .browser-field select,
     html.light .browser-field input,
     :root[data-theme="light"] .browser-field input {
-        border-color: rgba(93, 122, 154, 0.26);
-        background: #f5f9ff;
+        border-color: var(--ng-border);
+        background: var(--ng-panel-soft);
     }
 
     .host-search { position: relative; min-width: 0; }
@@ -358,10 +345,10 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
         margin: 6px 0 0;
         padding: 6px;
         list-style: none;
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        background: var(--panel);
-        box-shadow: var(--shadow);
+        border: 1px solid var(--ng-border);
+        border-radius: 7px;
+        background: var(--ng-panel);
+        box-shadow: var(--ng-shadow);
     }
     .host-suggestions [role="option"] {
         padding: 10px;
@@ -370,7 +357,7 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
         cursor: pointer;
     }
     .host-suggestions [role="option"]:hover,
-    .host-suggestions [aria-selected="true"] { background: var(--panel-soft); }
+    .host-suggestions [aria-selected="true"] { background: var(--ng-panel-soft); }
     .search-status {
         position: absolute;
         width: 1px;
@@ -392,28 +379,26 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
 
     .range-tab {
         padding: 9px 12px;
-        border-radius: 999px;
-        border: 1px solid rgba(99, 126, 156, 0.18);
-        background: var(--panel-soft);
-        color: var(--muted);
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
+        border-radius: 8px;
+        border: 1px solid var(--ng-border);
+        background: var(--ng-panel-soft);
+        color: var(--ng-text);
+        font: 550 12px/1.4 system-ui, sans-serif;
         cursor: pointer;
     }
 
     html.light .range-tab,
     :root[data-theme="light"] .range-tab {
-        border-color: rgba(93, 122, 154, 0.25);
-        background: rgba(236, 244, 253, 0.95);
-        color: #5a7090;
+        border-color: var(--ng-border);
+        background: var(--ng-panel-soft);
+        color: var(--ng-text);
     }
 
-    .range-tab.active {
-        color: var(--text);
-        border-color: rgba(95, 208, 159, 0.26);
-        box-shadow: inset 0 0 0 1px rgba(95, 208, 159, 0.16);
+    :root .range-tab.active {
+        color: var(--ng-link);
+        border-color: var(--ng-link);
+        background: color-mix(in srgb, var(--ng-link) 12%, var(--ng-panel));
+        box-shadow: none;
     }
 
     .toolbar {
@@ -425,22 +410,19 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
 
     .ghost-button {
         padding: 9px 12px;
-        border-radius: 999px;
-        border: 1px solid rgba(99, 126, 156, 0.18);
-        background: var(--panel-soft);
-        color: var(--muted);
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
+        border-radius: 8px;
+        border: 1px solid var(--ng-border);
+        background: var(--ng-panel-soft);
+        color: var(--ng-text);
+        font: 550 12px/1.4 system-ui, sans-serif;
         cursor: pointer;
     }
 
     html.light .ghost-button,
     :root[data-theme="light"] .ghost-button {
-        border-color: rgba(93, 122, 154, 0.28);
-        background: rgba(236, 244, 253, 0.95);
-        color: #4f6584;
+        border-color: var(--ng-border);
+        background: var(--ng-panel-soft);
+        color: var(--ng-text);
     }
 
     .ghost-button:disabled {
@@ -450,24 +432,22 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
 
     .chart-wrap {
         position: relative;
-        border-radius: 22px;
-        background:
-            linear-gradient(180deg, var(--chart-wrap-grad-top), var(--chart-wrap-grad-bottom)),
-            var(--chart-wrap-base);
-        border: 1px solid rgba(99, 126, 156, 0.18);
+        border-radius: 10px;
+        background: var(--ng-bg);
+        border: 1px solid var(--ng-border);
         min-height: 420px;
         overflow: hidden;
     }
 
     html.light .chart-wrap,
     :root[data-theme="light"] .chart-wrap {
-        border-color: rgba(93, 122, 154, 0.24);
+        border-color: var(--ng-border);
     }
 
     body.embed .chart-wrap {
         min-height: 320px;
         height: auto;
-        border-radius: 16px;
+        border-radius: 10px;
     }
 
     #chart {
@@ -486,12 +466,14 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
         inset: 0;
         z-index: 2;
         cursor: crosshair;
+        touch-action: pan-y;
     }
 
     .brush-selection {
         position: absolute;
-        top: 28px;
-        bottom: 40px;
+        top: 6.6667%;
+        bottom: 9.5238%;
+        z-index: 2;
         border: 1px solid rgba(95, 208, 159, 0.65);
         background: rgba(95, 208, 159, 0.12);
         pointer-events: none;
@@ -500,12 +482,14 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
 
     .tooltip {
         position: absolute;
-        min-width: 170px;
+        min-width: 0;
+        max-width: calc(100% - 16px);
+        overflow-wrap: anywhere;
         padding: 10px 12px;
         border-radius: 12px;
-        border: 1px solid rgba(99, 126, 156, 0.18);
-        background: var(--chart-tooltip-bg);
-        color: var(--text);
+        border: 1px solid var(--ng-border);
+        background: var(--ng-chart-tooltip-bg);
+        color: var(--ng-text);
         font-size: 12px;
         line-height: 1.45;
         pointer-events: none;
@@ -532,14 +516,14 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
         justify-content: space-between;
         gap: 12px;
         padding: 12px 14px;
-        border-radius: var(--radius-md);
-        border: 1px solid rgba(99, 126, 156, 0.16);
-        background: var(--panel-soft);
+        border-radius: var(--ng-radius-md);
+        border: 1px solid var(--ng-border);
+        background: var(--ng-panel-soft);
     }
 
     html.light .legend-item,
     :root[data-theme="light"] .legend-item {
-        border-color: rgba(93, 122, 154, 0.21);
+        border-color: var(--ng-border);
     }
 
     .legend-left {
@@ -552,12 +536,13 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     .legend-color {
         width: 12px;
         height: 12px;
-        border-radius: 999px;
+        border-radius: 8px;
         flex: 0 0 auto;
     }
 
     .legend-name {
-        font-size: 14px;
+        overflow-wrap: anywhere;
+        font-size: 13px;
         font-weight: 600;
     }
 
@@ -567,7 +552,7 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     }
 
     .legend-checkbox {
-        accent-color: #5fd09f;
+        accent-color: var(--ng-ok);
     }
 
     .stats {
@@ -576,23 +561,24 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     }
 
     .stat-card {
-        padding: 14px 16px;
-        border-radius: var(--radius-md);
-        border: 1px solid rgba(99, 126, 156, 0.16);
-        background: var(--panel-soft);
+        padding: 12px 14px;
+        border-radius: var(--ng-radius-md);
+        border: 1px solid var(--ng-border);
+        background: var(--ng-panel-soft);
     }
 
     html.light .stat-card,
     :root[data-theme="light"] .stat-card {
-        border-color: rgba(93, 122, 154, 0.21);
+        border-color: var(--ng-border);
     }
 
     .stat-name {
-        color: var(--muted);
+        color: var(--ng-muted);
         font-size: 12px;
         margin-bottom: 8px;
         text-transform: uppercase;
-        letter-spacing: 0.16em;
+        letter-spacing: .04em;
+        overflow-wrap: anywhere;
     }
 
     .stat-grid {
@@ -602,39 +588,45 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     }
 
     .stat-line {
-        color: var(--muted);
+        color: var(--ng-muted);
         font-size: 13px;
     }
 
     .stat-line strong {
         display: block;
-        color: var(--text);
+        color: var(--ng-text);
         font-size: 16px;
         margin-top: 2px;
     }
 
     .empty {
         padding: 24px;
-        border-radius: 18px;
-        color: var(--muted);
-        border: 1px dashed rgba(99, 126, 156, 0.18);
-        background: rgba(18, 38, 61, 0.48);
+        border-radius: 10px;
+        color: var(--ng-muted);
+        border: 1px dashed var(--ng-border);
+        background: var(--ng-panel-soft);
     }
 
     html.light .empty,
     :root[data-theme="light"] .empty {
-        border-color: rgba(93, 122, 154, 0.25);
-        background: rgba(236, 244, 253, 0.85);
+        border-color: var(--ng-border);
+        background: var(--ng-panel-soft);
     }
 
     body.embed .empty {
         margin-top: 8px;
         padding: 10px 12px;
-        border-radius: 14px;
+        border-radius: 7px;
+    }
+
+    .chart-gap-note {
+        margin: 10px 0 0;
+        color: var(--ng-muted);
+        font-size: 12px;
     }
 
     .error {
-        color: var(--crit);
+        color: var(--ng-crit);
     }
 
     @media (max-width: 1100px) {
@@ -643,6 +635,22 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
         .browser-bar {
             grid-template-columns: 1fr;
         }
+    }
+
+    :is(button, input, select):focus-visible {
+        outline: 2px solid var(--ng-link);
+        outline-offset: 3px;
+    }
+    :is(.range-tab, .ghost-button):hover:not(:disabled) {
+        border-color: var(--ng-link);
+    }
+    :is(.hero, .panel, .browser-field, .panel-head > div) { min-width: 0; }
+    .panel-head { flex-wrap: wrap; }
+    .panel-head > div:first-child { flex: 1 1 240px; }
+    .toolbar { flex: 0 1 auto; }
+
+    @media (max-width: 768px) {
+        body { zoom: 1; }
     }
 
     @media (max-width: 720px) {
@@ -674,8 +682,8 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
 
     body.embed .embed-title strong {
         display: block;
-        color: var(--text);
-        font-size: 14px;
+        color: var(--ng-text);
+        font-size: 13px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -684,7 +692,7 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     body.embed .embed-title span {
         display: block;
         margin-top: 2px;
-        color: var(--muted);
+        color: var(--ng-muted);
         font-size: 12px;
         white-space: nowrap;
         overflow: hidden;
@@ -699,7 +707,7 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
     }
 </style>
 </head>
-<body class="<?= $embedMode ? 'embed' : '' ?>">
+<body class="modern-graphs<?= $embedMode ? ' embed' : '' ?>">
 <div class="page">
     <div class="wrap">
         <?php if ($embedMode): ?>
@@ -716,6 +724,7 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
                     <div id="brush-selection" class="brush-selection"></div>
                     <div id="tooltip" class="tooltip"></div>
                 </div>
+                <p id="chart-gap-note" class="chart-gap-note" hidden>Faint dashed links bridge brief gaps between available samples.</p>
                 <div id="chart-empty" class="empty" style="display:none;"></div>
             </section>
         <?php else: ?>
@@ -747,7 +756,7 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
 
         <section class="hero">
             <div>
-                <div class="eyebrow">Nagiosgraph Modern</div>
+                <div class="eyebrow">Monitoring / Performance</div>
                 <h1 id="hero-service-title"><?= h($service !== '' ? $service : 'Service Graph') ?></h1>
                 <p id="hero-host-subtitle"><?= h($host !== '' ? 'Host: ' . $host : 'Select a host and service to render the graph.') ?></p>
             </div>
@@ -777,7 +786,7 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
                 <div class="panel-head">
                     <div>
                         <h2>Performance graph</h2>
-                        <p>Standalone graph layer on top of the existing Nagiosgraph RRD files. Drag inside the chart to zoom on a time range.</p>
+                        <p>Drag across the chart to zoom into a time range.</p>
                     </div>
                     <div class="toolbar">
                         <div class="range-tabs" id="range-tabs">
@@ -794,10 +803,11 @@ $hostIconUrl = $host !== '' ? host_icon_url($hostIconMap, $hostIconBaseUrl, $hos
                     <div id="brush-selection" class="brush-selection"></div>
                     <div id="tooltip" class="tooltip"></div>
                 </div>
+                <p id="chart-gap-note" class="chart-gap-note" hidden>Faint dashed links bridge brief gaps between available samples.</p>
                 <div id="chart-empty" class="empty" style="display:none;"></div>
             </section>
 
-            <div style="display:grid; gap:18px;">
+            <div class="graph-sidebar" style="display:grid; gap:16px; min-width:0;">
                 <section class="panel">
                     <div class="panel-head">
                         <div>
@@ -830,6 +840,10 @@ const state = {
     range: <?= json_encode($range) ?>,
     data: null,
     hidden: new Set(),
+    colors: new Map(),
+    selectionKey: null,
+    requestId: 0,
+    servicesRequestId: 0,
 };
 
 const palette = [
@@ -847,6 +861,7 @@ const tooltip = document.getElementById('tooltip');
 const legend = document.getElementById('legend');
 const stats = document.getElementById('stats');
 const empty = document.getElementById('chart-empty');
+const gapNote = document.getElementById('chart-gap-note');
 const brushLayer = document.getElementById('brush-layer');
 const brushSelection = document.getElementById('brush-selection');
 const resetZoomButton = document.getElementById('reset-zoom');
@@ -902,8 +917,8 @@ function computeBounds(seriesList) {
         return { min: 0, max: 1, span: 1 };
     }
 
-    let min = Math.min(...values);
-    let max = Math.max(...values);
+    let min = values.reduce((a, b) => Math.min(a, b), Infinity);
+    let max = values.reduce((a, b) => Math.max(a, b), -Infinity);
 
     if (Math.abs(max - min) < 0.0001) {
         min -= 1;
@@ -1063,6 +1078,7 @@ async function loadHosts() {
 
     const response = await fetch('data.php?list=hosts', { credentials: 'same-origin' });
     const payload = await response.json();
+    if (!response.ok || payload.error) throw new Error(payload.error || 'Unable to load hosts.');
     const hosts = payload.hosts || [];
 
     hostSelect.innerHTML = '<option value="">Select host</option>';
@@ -1190,6 +1206,7 @@ function setupHostSearch() {
 }
 
 async function loadServices(selectedHost) {
+    const requestId = ++state.servicesRequestId;
     if (!serviceSelect) {
         return;
     }
@@ -1200,9 +1217,13 @@ async function loadServices(selectedHost) {
         return;
     }
 
+    serviceSelect.disabled = true;
+    serviceSelect.innerHTML = '<option value="">Loading services…</option>';
     const params = new URLSearchParams({ list: 'services', host: selectedHost });
     const response = await fetch(`data.php?${params.toString()}`, { credentials: 'same-origin' });
     const payload = await response.json();
+    if (requestId !== state.servicesRequestId || selectedHost !== state.host) return;
+    if (!response.ok || payload.error) throw new Error(payload.error || 'Unable to load services.');
     const services = payload.services || [];
 
     serviceSelect.innerHTML = '<option value="">Select service</option>';
@@ -1219,6 +1240,20 @@ async function loadServices(selectedHost) {
 }
 
 async function loadData() {
+    const requestId = ++state.requestId;
+    const selectionKey = JSON.stringify([state.host, state.service]);
+    if (selectionKey !== state.selectionKey) {
+        state.hidden.clear();
+        state.colors.clear();
+        state.selectionKey = selectionKey;
+    }
+    state.data = null;
+    state.viewport = null;
+    gapNote.hidden = true;
+    tooltip.classList.remove('visible');
+    chart.innerHTML = '';
+    if (legend) legend.replaceChildren();
+    if (stats) stats.replaceChildren();
     if (!state.host || !state.service) {
         empty.style.display = 'block';
         empty.classList.remove('error');
@@ -1233,23 +1268,31 @@ async function loadData() {
         return;
     }
 
+    empty.style.display = 'block';
+    empty.classList.remove('error');
+    empty.textContent = 'Loading graph…';
     try {
         const response = await fetch(buildUrl(), { credentials: 'same-origin' });
         const payload = await response.json();
 
+        if (requestId !== state.requestId) return;
         if (!response.ok || payload.error) {
             throw new Error(payload.error || 'Unable to load graph data.');
         }
 
         state.data = payload;
+        payload.series.forEach(seriesColor);
         render();
     } catch (error) {
+        if (requestId !== state.requestId) return;
+        state.data = null;
+        state.viewport = null;
         empty.style.display = 'block';
         empty.classList.add('error');
         empty.textContent = error.message;
         chart.innerHTML = '';
-        legend.innerHTML = '';
-        stats.innerHTML = '';
+        if (legend) legend.innerHTML = '';
+        if (stats) stats.innerHTML = '';
     }
 }
 
@@ -1285,7 +1328,7 @@ function series_stats(points) {
     }
 
     return {
-        current: values[values.length - 1],
+        current: points.length ? points[points.length - 1].value : null,
         avg: values.reduce((sum, value) => sum + value, 0) / values.length,
         min: Math.min(...values),
         max: Math.max(...values),
@@ -1379,7 +1422,7 @@ function renderStats() {
     });
 }
 
-function seriesColor(series, index) {
+function seriesColor(series) {
     if (series.series_type === 'threshold') {
         if (series.threshold_kind === 'crit' || series.threshold_kind === 'critical') {
             return '#ff8f98';
@@ -1390,16 +1433,55 @@ function seriesColor(series, index) {
         }
     }
 
-    return palette[index % palette.length];
+    if (!state.colors.has(series.metric_key)) {
+        state.colors.set(series.metric_key, palette[state.colors.size % palette.length]);
+    }
+    return state.colors.get(series.metric_key);
+}
+
+// Use the original sampling cadence even while zoomed into a sparse interval.
+function chartSegments(series) {
+    const source = state.data.series.find(item => item.metric_key === series.metric_key) || series;
+    const intervals = source.points.slice(1).map((point, index) => point.timestamp - source.points[index].timestamp)
+        .filter(interval => interval > 0).sort((a, b) => a - b);
+    const cadence = intervals.length ? intervals[Math.floor(intervals.length / 2)] : 0;
+    const gapLimit = Math.min(cadence * 3, (state.data.end - state.data.start) * 0.05);
+    const segments = [];
+    const bridges = [];
+    let segment = [];
+    let previous = null;
+    let missing = false;
+    for (const point of series.points) {
+        if (point.value === null) {
+            missing = true;
+            continue;
+        }
+        if (previous && (missing || point.timestamp - previous.timestamp > cadence * 3)) {
+            if (segment.length) segments.push(segment);
+            segment = [];
+            if (point.timestamp - previous.timestamp <= gapLimit) bridges.push([previous, point]);
+        }
+        segment.push(point);
+        previous = point;
+        missing = false;
+    }
+    if (segment.length) segments.push(segment);
+    return { segments, bridges };
 }
 
 function renderChart() {
+    gapNote.hidden = true;
+    tooltip.classList.remove('visible');
+    state.viewport = null;
+    if (resetZoomButton) resetZoomButton.disabled = state.zoom === null;
     const seriesList = zoomedSeries();
 
-    if (!seriesList.length) {
+    if (!seriesList.length || !seriesList.some(series => series.points.some(point => point.value !== null))) {
         empty.style.display = 'block';
         empty.classList.remove('error');
-        empty.textContent = 'No visible data series. Enable at least one series to render the graph.';
+        empty.textContent = !visibleSeries().length
+            ? 'No visible data series. Enable at least one series to render the graph.'
+            : 'No samples are available in this time range.';
         chart.innerHTML = '';
         return;
     }
@@ -1413,10 +1495,8 @@ function renderChart() {
     const innerHeight = height - margin.top - margin.bottom;
     const bounds = computeBounds(seriesList);
 
-    const allPoints = seriesList.flatMap((series) => series.points);
-    const timestamps = allPoints.map((point) => point.timestamp);
-    const minTs = Math.min(...timestamps);
-    const maxTs = Math.max(...timestamps);
+    const minTs = state.zoom ? state.zoom.start : state.data.start;
+    const maxTs = state.zoom ? state.zoom.end : state.data.end;
     const tsSpan = Math.max(1, maxTs - minTs);
     const valSpan = Math.max(0.0001, bounds.span);
 
@@ -1429,8 +1509,8 @@ function renderChart() {
 
     const gridTicks = 5;
     const computedStyle = getComputedStyle(document.documentElement);
-    const chartGridColor = (computedStyle.getPropertyValue('--chart-grid') || 'rgba(115, 135, 161, 0.18)').trim();
-    const chartAxisTextColor = (computedStyle.getPropertyValue('--chart-axis-text') || '#8092ab').trim();
+    const chartGridColor = (computedStyle.getPropertyValue('--ng-chart-grid') || 'rgba(115, 135, 161, 0.18)').trim();
+    const chartAxisTextColor = (computedStyle.getPropertyValue('--ng-chart-axis-text') || '#8092ab').trim();
     let svg = '';
 
     for (let i = 0; i <= gridTicks; i++) {
@@ -1448,24 +1528,28 @@ function renderChart() {
         const tickTs = Math.round(minTs + tsSpan * ratio);
         const px = margin.left + ratio * innerWidth;
 
-        svg += `<text x="${px}" y="${height - 14}" fill="${chartAxisTextColor}" font-size="12" text-anchor="middle">${formatTimestamp(tickTs)}</text>`;
+        svg += `<text x="${px}" y="${height - 14}" fill="${chartAxisTextColor}" font-size="12" text-anchor="${i === 0 ? 'start' : i === xTicks ? 'end' : 'middle'}">${formatTimestamp(tickTs)}</text>`;
     }
 
     seriesList.forEach((series, index) => {
         const color = seriesColor(series, index);
-        const points = series.points
-            .filter((point) => point.value !== null)
-            .map((point) => `${x(point.timestamp)},${y(point.value)}`);
-
-        if (!points.length) {
-            return;
-        }
-
         const strokeWidth = series.series_type === 'threshold' ? 1.8 : 2.4;
         const strokeDash = series.series_type === 'threshold' ? '6 6' : '';
         const strokeOpacity = series.series_type === 'threshold' ? '0.9' : '1';
-
-        svg += `<polyline fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${strokeDash}" stroke-opacity="${strokeOpacity}" points="${points.join(' ')}" />`;
+        const { segments, bridges } = chartSegments(series);
+        const coordinates = points => points.map(point => `${x(point.timestamp)},${y(point.value)}`).join(' ');
+        const linked = new Set(bridges.flat());
+        bridges.forEach(points => {
+            gapNote.hidden = false;
+            svg += `<polyline class="gap-bridge" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-dasharray="3 5" stroke-opacity="0.45" points="${coordinates(points)}" />`;
+        });
+        segments.forEach(points => {
+            if (points.length > 1) {
+                svg += `<polyline fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${strokeDash}" stroke-opacity="${strokeOpacity}" points="${coordinates(points)}" />`;
+            } else if (!linked.has(points[0])) {
+                svg += `<circle cx="${x(points[0].timestamp)}" cy="${y(points[0].value)}" r="2.5" fill="${color}" />`;
+            }
+        });
 
         series.points.forEach((point) => {
             if (point.value === null) {
@@ -1487,29 +1571,44 @@ function renderChart() {
 
     chart.innerHTML = svg;
 
-    chart.querySelectorAll('.hover-point').forEach((node) => {
-        node.addEventListener('mouseenter', (event) => {
-            const target = event.currentTarget;
-            tooltip.innerHTML = `
-                <div><strong>${target.dataset.metric}</strong></div>
-                <div>${formatValue(Number(target.dataset.value))}</div>
-                <div>${formatTimestamp(Number(target.dataset.ts))}</div>
-            `;
-
-            const rect = chart.getBoundingClientRect();
-            const hostRect = chart.parentElement.getBoundingClientRect();
-            tooltip.style.left = `${rect.left - hostRect.left + Number(target.getAttribute('cx')) + 12}px`;
-            tooltip.style.top = `${rect.top - hostRect.top + Number(target.getAttribute('cy')) - 12}px`;
-            tooltip.classList.add('visible');
-            target.setAttribute('fill-opacity', '1');
-        });
-
-        node.addEventListener('mouseleave', (event) => {
-            tooltip.classList.remove('visible');
-            event.currentTarget.setAttribute('fill-opacity', '0');
-        });
-    });
 }
+
+// The brush overlay owns pointer input, including hovering over scaled SVG points.
+function showTooltip(event) {
+    tooltip.classList.remove('visible');
+    chart.querySelectorAll('.hover-point[fill-opacity="1"]').forEach(node => node.setAttribute('fill-opacity', '0'));
+    if (state.brush) return;
+    const rect = chart.getBoundingClientRect();
+    let nearest = null;
+    let distance = 14;
+    chart.querySelectorAll('.hover-point').forEach(node => {
+        const px = rect.left + Number(node.getAttribute('cx')) / CHART_DIMENSIONS.width * rect.width;
+        const py = rect.top + Number(node.getAttribute('cy')) / CHART_DIMENSIONS.height * rect.height;
+        const delta = Math.hypot(event.clientX - px, event.clientY - py);
+        if (delta < distance) { nearest = node; distance = delta; }
+    });
+    if (!nearest) return;
+    tooltip.replaceChildren();
+    [nearest.dataset.metric, formatValue(Number(nearest.dataset.value)), formatTimestamp(Number(nearest.dataset.ts))].forEach((value, index) => {
+        const row = document.createElement('div');
+        const text = document.createElement(index === 0 ? 'strong' : 'span');
+        text.textContent = value;
+        row.appendChild(text);
+        tooltip.appendChild(row);
+    });
+    const hostRect = chart.parentElement.getBoundingClientRect();
+    const scaleX = hostRect.width / chart.parentElement.offsetWidth;
+    const scaleY = hostRect.height / chart.parentElement.offsetHeight;
+    const left = (event.clientX - hostRect.left) / scaleX + 12;
+    const top = (event.clientY - hostRect.top) / scaleY - tooltip.offsetHeight - 12;
+    tooltip.style.left = `${Math.max(8, Math.min(left, chart.parentElement.clientWidth - tooltip.offsetWidth - 8))}px`;
+    tooltip.style.top = `${Math.max(8, Math.min(top, chart.parentElement.clientHeight - tooltip.offsetHeight - 8))}px`;
+    tooltip.classList.add('visible');
+    nearest.setAttribute('fill-opacity', '1');
+}
+brushLayer.addEventListener('pointermove', showTooltip);
+brushLayer.addEventListener('pointerleave', () => tooltip.classList.remove('visible'));
+new MutationObserver(() => { if (state.data) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
 
 function render() {
     const seriesList = zoomedSeries();
@@ -1522,8 +1621,8 @@ function render() {
 
 function brushClientX(clientX) {
     const rect = brushLayer.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const width = rect.width;
+    const width = brushLayer.clientWidth;
+    const x = (clientX - rect.left) / Math.max(1, rect.width) * width;
     const plotLeft = (CHART_DIMENSIONS.margin.left / CHART_DIMENSIONS.width) * width;
     const plotRight = width - ((CHART_DIMENSIONS.margin.right / CHART_DIMENSIONS.width) * width);
 
@@ -1531,17 +1630,7 @@ function brushClientX(clientX) {
 }
 
 function brushToTimestamp(clientX) {
-    if (!state.viewport) {
-        return null;
-    }
-
-    const rect = brushLayer.getBoundingClientRect();
-    const width = rect.width;
-    const plotLeft = (CHART_DIMENSIONS.margin.left / CHART_DIMENSIONS.width) * width;
-    const plotWidth = width - plotLeft - ((CHART_DIMENSIONS.margin.right / CHART_DIMENSIONS.width) * width);
-    const relative = (brushClientX(clientX) - plotLeft) / Math.max(1, plotWidth);
-
-    return Math.round(state.viewport.minTs + ((state.viewport.maxTs - state.viewport.minTs) * relative));
+    return brushXToTimestamp(brushClientX(clientX));
 }
 
 function brushXToTimestamp(x) {
@@ -1549,8 +1638,7 @@ function brushXToTimestamp(x) {
         return null;
     }
 
-    const rect = brushLayer.getBoundingClientRect();
-    const width = rect.width;
+    const width = brushLayer.clientWidth;
     const plotLeft = (CHART_DIMENSIONS.margin.left / CHART_DIMENSIONS.width) * width;
     const plotWidth = width - plotLeft - ((CHART_DIMENSIONS.margin.right / CHART_DIMENSIONS.width) * width);
     const relative = (x - plotLeft) / Math.max(1, plotWidth);
@@ -1558,7 +1646,9 @@ function brushXToTimestamp(x) {
     return Math.round(state.viewport.minTs + ((state.viewport.maxTs - state.viewport.minTs) * relative));
 }
 
-brushLayer.addEventListener('mousedown', (event) => {
+brushLayer.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    tooltip.classList.remove('visible');
     if (!state.viewport) {
         return;
     }
@@ -1570,7 +1660,7 @@ brushLayer.addEventListener('mousedown', (event) => {
     brushSelection.style.width = '0px';
 });
 
-window.addEventListener('mousemove', (event) => {
+window.addEventListener('pointermove', (event) => {
     if (!state.brush) {
         return;
     }
@@ -1585,7 +1675,7 @@ window.addEventListener('mousemove', (event) => {
     brushSelection.style.width = `${width}px`;
 });
 
-window.addEventListener('mouseup', (event) => {
+window.addEventListener('pointerup', (event) => {
     if (!state.brush) {
         return;
     }
@@ -1610,6 +1700,8 @@ window.addEventListener('mouseup', (event) => {
     state.brush = null;
 });
 
+window.addEventListener('pointercancel', () => { state.brush = null; brushSelection.style.display = 'none'; });
+
 if (resetZoomButton) {
     resetZoomButton.addEventListener('click', () => {
         state.zoom = null;
@@ -1633,6 +1725,10 @@ brushLayer.addEventListener('contextmenu', (event) => {
 document.querySelectorAll('.range-tab').forEach((button) => {
     button.addEventListener('click', () => {
         state.range = button.dataset.range;
+        state.zoom = null;
+        state.zoomHistory = [];
+        state.brush = null;
+        brushSelection.style.display = 'none';
         document.querySelectorAll('.range-tab').forEach((item) => item.classList.remove('active'));
         button.classList.add('active');
 
@@ -1648,8 +1744,18 @@ if (hostSelect) {
         state.host = hostSelect.value;
         state.service = '';
         state.zoom = null;
+        state.zoomHistory = [];
         updateSelectionLabels();
-        await loadServices(state.host);
+        updateHeroLabels();
+        loadData();
+        const selectedHost = state.host;
+        try { await loadServices(selectedHost); } catch (error) {
+            if (selectedHost !== state.host) return;
+            empty.style.display = 'block';
+            empty.classList.add('error');
+            empty.textContent = error.message;
+        }
+        if (selectedHost !== state.host) return;
         const url = new URL(window.location.href);
         if (state.host) {
             url.searchParams.set('host', state.host);
@@ -1674,6 +1780,7 @@ if (updateGraphButton) {
         state.host = hostSelect ? hostSelect.value : state.host;
         state.service = serviceSelect ? serviceSelect.value : state.service;
         state.zoom = null;
+        state.zoomHistory = [];
         updateSelectionLabels();
         updateHeroLabels();
         const url = new URL(window.location.href);
@@ -1695,10 +1802,18 @@ if (updateGraphButton) {
 (async function init() {
     updateSelectionLabels();
     updateHeroLabels();
-    await loadHosts();
-    setupHostSearch();
-    await loadServices(state.host);
     loadData();
+    try {
+        await loadHosts();
+        setupHostSearch();
+        await loadServices(state.host);
+    } catch (error) {
+        if (!state.data) {
+            empty.style.display = 'block';
+            empty.classList.add('error');
+            empty.textContent = error.message;
+        }
+    }
 }());
 </script>
 </body>

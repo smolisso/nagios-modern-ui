@@ -83,7 +83,7 @@
   }
 
   function addLiveIndicator(doc) {
-    var title = Array.from(doc.querySelectorAll('.pageTitle .statusTitle')).find(function (node) {
+    var title = doc.body.classList.contains('modern-hostgroups') ? doc.querySelector('.hg-native-title') : Array.from(doc.querySelectorAll('.pageTitle .statusTitle')).find(function (node) {
       return /^(?:Service|Host) Status Details For\b/.test(node.textContent.trim());
     });
     if (!title) return;
@@ -98,7 +98,7 @@
     } else {
       // Classic CGI sends an HTTP Refresh header and prints its interval here.
       var info = doc.querySelector('td.infoBox');
-      var interval = info && /Updated every\s+(\d+)\s+seconds\b/i.exec(info.textContent);
+      var interval = info && /Updated every\s+(\d+)\s+seconds\b/i.exec(info.innerText || info.textContent);
       seconds = interval ? Number(interval[1]) : 0;
     }
 
@@ -127,8 +127,9 @@
 
   function addStatusDashboard(doc, source) {
     if (doc.body.classList.contains('status-dashboard')) return;
-    var title = source ? source.title : doc.querySelector('.pageTitle .statusTitle');
-    if (!title || (!source && !/^(?:Service|Host) Status Details For\b/.test(title.textContent.trim()))) return;
+    var groupView = doc.body.classList.contains('modern-hostgroups');
+    var title = source ? source.title : doc.querySelector(groupView ? '.hg-native-title' : '.pageTitle .statusTitle');
+    if (!title || (!source && !groupView && !/^(?:Service|Host) Status Details For\b/.test(title.textContent.trim()))) return;
     var header = source ? null : doc.querySelector('body > table.headertable');
     var infoCell = header && header.querySelector(':scope > tbody > tr > td:first-child');
     if (!source && (!header || !infoCell)) return;
@@ -674,6 +675,162 @@
     });
   }
 
+  function decorateHostgroup(doc, card, mode) {
+    var grid = mode === 'grid';
+    var summary = mode === 'summary';
+    var states = ['OK', 'WARNING', 'UNKNOWN', 'CRITICAL', 'PENDING'];
+    var counts = states.map(function () { return 0; });
+    var hostCount = 0;
+    if (grid) {
+      var rows = card.querySelectorAll('.hg-member-row');
+      hostCount = rows.length;
+      rows.forEach(function (row) {
+        Array.from(row.cells[1].querySelectorAll('a')).forEach(function (link) {
+          var index = states.findIndex(function (state) { return link.classList.contains('status' + state); });
+          if (index >= 0) { counts[index]++; link.classList.add('hg-service-chip'); link.dataset.state = states[index].toLowerCase(); }
+          else if (link.classList.contains('statusNULL')) { counts[4]++; link.classList.add('hg-service-chip'); link.dataset.state = 'pending'; }
+        });
+      });
+    } else {
+      var area = summary ? card.cells[2] : card;
+      states.forEach(function (state, index) {
+        area.querySelectorAll('td.miniStatus' + state).forEach(function (cell) {
+          if (cell.querySelector('td.miniStatus' + state)) return;
+          var match = /^\s*(\d+)/.exec(cell.textContent);
+          if (match) counts[index] += Number(match[1]);
+        });
+      });
+      hostCount = summary ? Array.from(card.cells[1].querySelectorAll('td[class*="miniStatus"]')).reduce(function (sum, cell) {
+        if (cell.querySelector('td[class*="miniStatus"]')) return sum;
+        var match = /^\s*(\d+)/.exec(cell.textContent); return sum + (match ? Number(match[1]) : 0);
+      }, 0) : card.querySelectorAll('.hg-member-row').length;
+    }
+    var total = counts.reduce(function (a, b) { return a + b; }, 0);
+    var state = counts[3] ? 'critical' : counts[1] ? 'warning' : counts[2] ? 'unknown' : counts[4] ? 'pending' : total ? 'ok' : 'pending';
+    card.dataset.health = state;
+    var head = summary ? card.cells[0] : card.querySelector(':scope > div.status:first-child');
+    if (!head) return;
+    var details = doc.createElement('div');
+    details.className = 'hg-group-meta';
+    var caption = doc.createElement('span');
+    caption.textContent = hostCount.toLocaleString('en-US') + (hostCount === 1 ? ' host' : ' hosts') + ' · ' + total.toLocaleString('en-US') + (total === 1 ? ' service' : ' services');
+    var ratio = doc.createElement('strong');
+    ratio.textContent = total ? (counts[0] / total * 100).toFixed(1).replace(/\.0$/, '') + '% OK' : 'NO SERVICE DATA';
+    details.append(caption, ratio);
+    var bar = doc.createElement('div');
+    bar.className = 'hg-health-bar';
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', states.map(function (state, index) { return state + ': ' + counts[index]; }).join(', '));
+    counts.forEach(function (count, index) {
+      if (!count || !total) return;
+      var part = doc.createElement('span');
+      part.dataset.state = states[index].toLowerCase();
+      part.style.width = count / total * 100 + '%';
+      part.title = states[index] + ': ' + count;
+      bar.appendChild(part);
+    });
+    head.append(details, bar);
+  }
+
+  function enhanceHostgroups(doc, current) {
+    var style = current.searchParams.get('style');
+    if (!current.searchParams.has('hostgroup') || current.searchParams.has('servicegroup') || !['overview', 'summary', 'grid'].includes(style)) return;
+    if (doc.body.classList.contains('modern-hostgroups')) return;
+    var summary = style === 'summary';
+    var grid = style === 'grid';
+    var cards = grid
+      ? Array.from(doc.querySelectorAll('div.status > a[href*="hostgroup="][href*="style=detail"]')).map(function (link) { return link.parentElement.parentElement; })
+          .filter(function (card) { return card.tagName === 'DIV' && card.querySelector(':scope > table.status'); })
+      : summary
+      ? Array.from(doc.querySelectorAll('table.status > tbody > tr')).filter(function (row) {
+          return row.querySelector(':scope > td:first-child > a[href*="hostgroup="][href*="style=overview"]');
+        })
+      : Array.from(doc.querySelectorAll('div.status > a[href*="hostgroup="][href*="style=detail"]')).map(function (link) {
+          return link.parentElement.parentElement;
+        }).filter(function (card) { return card.tagName === 'TD' && card.querySelector('div.status > table.status'); });
+    // Missing/denied/empty native results keep their original diagnostic layout.
+    if (!cards.length) return;
+    doc.body.id = 'modern-hostgroups';
+    doc.body.classList.add('modern-hostgroups');
+    doc.body.dataset.groupView = style;
+    doc.querySelectorAll('.headertable :is(table.hostTotals,table.serviceTotals) > tbody > tr:nth-child(2) > td').forEach(function (cell) {
+      if (/^\s*0\s*$/.test(cell.textContent)) cell.classList.add('hg-total-zero');
+    });
+    var title = doc.querySelector('.statusTitle');
+    var heading = doc.createElement('header');
+    heading.className = 'hg-heading';
+    var identity = doc.createElement('div');
+    var eyebrow = doc.createElement('div');
+    eyebrow.className = 'hg-eyebrow';
+    eyebrow.textContent = 'Monitoring / Host Groups';
+    var h1 = doc.createElement('h1');
+    h1.textContent = grid ? 'Grid' : summary ? 'Summary' : 'Overview';
+    identity.append(eyebrow, h1);
+    if (title) {
+      var context = doc.createElement('p');
+      context.textContent = title.textContent.trim();
+      identity.appendChild(context);
+      title.classList.add('hg-native-title');
+      var filters = title.closest('table');
+      if (filters) filters.classList.add('hg-filters');
+    }
+    var nav = doc.createElement('nav');
+    nav.className = 'hg-nav';
+    nav.setAttribute('aria-label', 'Host group views');
+    ['overview', 'summary', 'grid'].forEach(function (mode) {
+      var link = doc.createElement('a');
+      var url = new URL(current.href);
+      url.searchParams.set('style', mode);
+      link.href = url.href;
+      link.textContent = mode[0].toUpperCase() + mode.slice(1);
+      if (mode === style) { link.className = 'is-active'; link.setAttribute('aria-current', 'page'); }
+      nav.appendChild(link);
+    });
+    heading.append(identity, nav);
+    doc.body.prepend(heading);
+    var gridContainer = null;
+    if (grid) {
+      gridContainer = doc.createElement('div');
+      gridContainer.className = 'hg-grid-groups';
+      cards[0].before(gridContainer);
+    }
+    cards.forEach(function (card) {
+      card.classList.add('hg-group-card');
+      if (grid) gridContainer.appendChild(card);
+      var groupLink = card.querySelector(summary ? ':scope > td:first-child > a' : ':scope > div.status > a');
+      if (groupLink) {
+        card.setAttribute('aria-label', groupLink.textContent.trim());
+      }
+      if (!grid) {
+        var container = card.closest('table');
+        container.classList.add('hg-groups');
+        container.tBodies[0].classList.add('hg-group-body');
+      }
+      if (!summary) {
+        var table = card.querySelector(grid ? ':scope > table.status' : 'div.status > table.status');
+        table.classList.add('hg-host-table');
+        var labels = Array.from(table.rows[0].cells, function (cell) { return cell.textContent.trim(); });
+        Array.from(table.rows).slice(1).forEach(function (row) {
+          row.classList.add('hg-member-row');
+          Array.from(row.cells).forEach(function (cell, index) { cell.dataset.label = labels[index] || ''; });
+          if (!grid && row.cells[1]) {
+            var state = doc.createElement('span');
+            state.className = 'hg-host-state';
+            state.dataset.state = row.cells[1].textContent.trim().toLowerCase();
+            while (row.cells[1].firstChild) state.appendChild(row.cells[1].firstChild);
+            row.cells[1].appendChild(state);
+          }
+        });
+      }
+      decorateHostgroup(doc, card, style);
+    });
+    if (filters && !filters.querySelector('table.filter :is(input, select, button, a)') && !Array.from(filters.querySelectorAll('.filterValue')).some(function (value) { return value.textContent.trim(); })) {
+      filters.hidden = true;
+    }
+    var scale = doc.getElementById('__rscale');
+    if (scale) scale.remove();
+  }
+
   window.enhanceNagiosStatusSorting = function (frame) {
     try {
       var doc = frame && frame.contentDocument;
@@ -683,6 +840,7 @@
       if (!/\.cgi$/.test(current.pathname)) return;
       removeNativeNotificationNotice(doc);
       if (!doc.body.classList.contains('status') || !/\/status\.cgi$/.test(current.pathname)) return;
+      enhanceHostgroups(doc, current);
       addLiveIndicator(doc);
       addStatusDashboard(doc);
       var table = doc.querySelector('body.status > table.status:has(> tbody > tr > th:nth-child(7))');

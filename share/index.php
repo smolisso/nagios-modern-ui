@@ -55,29 +55,30 @@ if ($theme != 'dark' && $theme != 'light') {
 	<script src="stylesheets/theme.js"></script>
 	<script>window.NagiosModernUIConfig = <?= json_encode($modernUiConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
 	<script src="stylesheets/modern-ui-time.js?v=<?= filemtime(__DIR__ . '/stylesheets/modern-ui-time.js') ?>"></script>
-	<script src="stylesheets/host-copy.js?v=0.7.6"></script>
+	<script src="stylesheets/host-copy.js?v=<?= filemtime(__DIR__ . '/stylesheets/host-copy.js') ?>"></script>
+	<script src="stylesheets/host-detail.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/host-detail.js'), filemtime(__DIR__ . '/stylesheets/host-detail.css')) ?>"></script>
 	<script src="stylesheets/status-sort.js?v=<?= filemtime(__DIR__ . '/stylesheets/status-sort.js') ?>"></script>
 
 	<style>
 		:root {
-			--border: #1e2d42;
+			--border: #2b3543;
 			--sidebar-width-compact: 52px;
 			--sidebar-width-expanded: 236px;
-			--toggle-bg: #1a2133;
-			--toggle-hover-bg: #1e3652;
+			--toggle-bg: #222b39;
+			--toggle-hover-bg: #263244;
 			--toggle-color: #c8cdd5;
-			--page-bg: #0f1117;
-			--sidebar-bg: #141b26;
+			--page-bg: #15181d;
+			--sidebar-bg: #1b222c;
 			--footer-height: 34px;
 		}
 
 		.light,
 		:root[data-theme="light"] {
-			--border: #D6D6D6;
+			--border: #c9d7e7;
 			--toggle-bg: #f4f7fb;
 			--toggle-hover-bg: #e3ebf5;
 			--toggle-color: #2a3c52;
-			--page-bg: #eef3f9;
+			--page-bg: #f3f7fc;
 			--sidebar-bg: #ffffff;
 		}
 
@@ -335,10 +336,10 @@ if ($theme != 'dark' && $theme != 'light') {
 				var w = main.offsetWidth;
 				var old = doc.getElementById('__rscale');
 				if (old) old.remove();
-				// Live Overview has its own responsive layout; legacy CGI zoom
-				// makes its dials tiny and triggers WebKit text autosizing on phones.
-				var responsiveLive = doc.body && doc.body.classList.contains('live-overview');
-				if (!responsiveLive && w > 0 && w < NATIVE_WIDTH) {
+				// Live Overview, graph pages and enhanced Host/Service Information own their responsive
+				// layout; legacy CGI scaling would shrink their mobile controls.
+				var responsivePage = doc.body && (doc.body.classList.contains('live-overview') || doc.body.classList.contains('modern-host-detail') || doc.body.classList.contains('modern-graphs') || doc.body.classList.contains('modern-hostgroups'));
+				if (!responsivePage && w > 0 && w < NATIVE_WIDTH) {
 					var s = doc.createElement('style');
 					s.id = '__rscale';
 					s.textContent = 'html { zoom: ' + (w / NATIVE_WIDTH).toFixed(4) + '; }';
@@ -442,6 +443,7 @@ if ($theme != 'dark' && $theme != 'light') {
 		document.querySelector('iframe[name="main"]').addEventListener('load', function () {
 			window.applyThemeToFrames();
 			window.addNagiosHostCopyButtons(this);
+			if (window.enhanceNagiosHostDetail) window.enhanceNagiosHostDetail(this);
 			if (window.enhanceNagiosStatusSorting) window.enhanceNagiosStatusSorting(this);
 			applyScale();
 			mainBeforeUnloadBound = false;
@@ -490,6 +492,7 @@ if ($theme != 'dark' && $theme != 'light') {
 
 		window.applyThemeToFrames();
 		window.addNagiosHostCopyButtons(document.querySelector('iframe[name="main"]'));
+		if (window.enhanceNagiosHostDetail) window.enhanceNagiosHostDetail(document.querySelector('iframe[name="main"]'));
 		if (window.enhanceNagiosStatusSorting) window.enhanceNagiosStatusSorting(document.querySelector('iframe[name="main"]'));
 		bindMainBeforeUnload();
 

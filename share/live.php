@@ -7,8 +7,7 @@ $statusFile = __DIR__ . '/../var/status.dat';
 $objectCacheFile = __DIR__ . '/../var/objects.cache';
 $hostExtInfoFile = __DIR__ . '/../etc/objects/hostextinfo.cfg';
 $hostIconBaseUrl = '/nagios/images/logos/';
-$hostDetailBaseUrl = '/nagios/cgi-bin/status.cgi?host=';
-$hostServicesDetailBaseUrl = '/nagios/host_detail.php?host=';
+$hostDetailBaseUrl = '/nagios/cgi-bin/extinfo.cgi?type=1&host=';
 $serviceDetailBaseUrl = '/nagios/cgi-bin/extinfo.cgi?type=2';
 $graphShowBaseUrl = '/nagios/nagiosgraph_modern/show.php';
 $graphActionIconUrl = '/nagios/images/action.svg';
@@ -250,11 +249,6 @@ function compare_by_severity_then_recency(array $left, array $right): int
 }
 
 function host_detail_url(string $baseUrl, string $hostName): string
-{
-    return $baseUrl . rawurlencode($hostName);
-}
-
-function host_services_detail_url(string $baseUrl, string $hostName): string
 {
     return $baseUrl . rawurlencode($hostName);
 }
@@ -707,7 +701,7 @@ $liveDashboard = [
                                         ?>
                                         <article
                                             class="incident-row is-clickable <?= htmlspecialchars($incidentSeverityClass, ENT_QUOTES, 'UTF-8') ?>"
-                                            data-card-url="<?= htmlspecialchars(host_services_detail_url($hostServicesDetailBaseUrl, $incident['host_name']), ENT_QUOTES, 'UTF-8') ?>"
+                                            data-card-url="<?= htmlspecialchars(host_detail_url($hostDetailBaseUrl, $incident['host_name']), ENT_QUOTES, 'UTF-8') ?>"
                                         >
                                             <div>
                                                 <?php if ($incident['type'] === 'service'): ?>

@@ -7,8 +7,7 @@ $statusFile = '../var/status.dat';
 $objectCacheFile = __DIR__ . '/../var/objects.cache';
 $hostExtInfoFile = __DIR__ . '/../etc/objects/hostextinfo.cfg';
 $hostIconBaseUrl = '/nagios/images/logos/';
-$hostDetailBaseUrl = '/nagios/cgi-bin/status.cgi?host=';
-$hostServicesDetailBaseUrl = '/nagios/host_detail.php?host=';
+$hostDetailBaseUrl = '/nagios/cgi-bin/extinfo.cgi?type=1&host=';
 $serviceDetailBaseUrl = '/nagios/cgi-bin/extinfo.cgi?type=2';
 $graphShowBaseUrl = '/nagios/nagiosgraph_modern/show.php';
 $graphActionIconUrl = '/nagios/images/action.svg';
@@ -228,11 +227,6 @@ function format_timestamp(int $timestamp): string
 }
 
 function host_detail_url(string $baseUrl, string $hostName): string
-{
-    return $baseUrl . rawurlencode($hostName);
-}
-
-function host_services_detail_url(string $baseUrl, string $hostName): string
 {
     return $baseUrl . rawurlencode($hostName);
 }
@@ -1394,7 +1388,7 @@ $pageTitle = 'Problems Overview';
                             <?php $hostIcon = host_icon_url($hostIconMap, $hostIconBaseUrl, $incident['host_name']); ?>
                             <article
                                 class="incident is-clickable <?= htmlspecialchars($incident['state_theme'], ENT_QUOTES) ?>"
-                                data-card-url="<?= htmlspecialchars(host_services_detail_url($hostServicesDetailBaseUrl, $incident['host_name']), ENT_QUOTES) ?>"
+                                data-card-url="<?= htmlspecialchars(host_detail_url($hostDetailBaseUrl, $incident['host_name']), ENT_QUOTES) ?>"
                             >
                                 <div class="incident-badge <?= htmlspecialchars($incident['state_theme'], ENT_QUOTES) ?>">
                                     <?= htmlspecialchars($incident['state_label'], ENT_QUOTES) ?>

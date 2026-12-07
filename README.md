@@ -1,6 +1,6 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.10.7-blue)
+![Version](https://img.shields.io/badge/version-0.11.0-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
@@ -49,13 +49,13 @@ deployed web server or actual RRD fetching; graph checks cover host/service list
 - Theme-aware transparent interface icons and animated flapping arrows in SVG and legacy GIF formats
 - Responsive `index.php` shell and a modernized `side.php`
 - Compact/expanded sidebar navigation with active page highlighting
-- `live.php` modern live overview sourced directly from `status.dat`, with 11 movable and individually hideable widgets
+- `live.php` modern live overview sourced directly from `status.dat`, with 11 movable and individually hideable widgets; host links and incident cards open native Host Information (`extinfo.cgi?type=1`) enhanced by the Modern UI shell
 - `problems.php` modern problems view with severity-first triage and host autocomplete in the search filter
-- `host_detail.php` modern host service detail view with partial-name host autocomplete, keyboard navigation and a prominent configured host address below the host name
-- `hostgroups.php` modern host group overview
-- `hostgroups_summary.php` modern host group summary
 - `nagiosgraph_modern/` modern graph frontend for existing Nagiosgraph RRD data, with host autocomplete in `show.php`
 - Copy icons for the host name and address on classic Host Information pages inside Modern UI, with a temporary green checkmark after copying
+- Modern Host Information layout inside the shell, with host identity/state, live snapshot metrics, grouped native actions, diagnostics and comments; **Schedule a check of all services on this host** stays prominently visible
+- Matching Service Information layout (`extinfo.cgi?type=2`) with the service state and complete check output, parent-host navigation, check metrics, native service actions and comments; acknowledgement is highlighted only when provided by Nagios
+- Native Host Groups Overview, Summary and Grid share the operational cockpit, host/service rings, refresh countdown, clock and availability; group health bars and clickable Grid service chips preserve Nagios filters, state breakdowns and action links
 - Host logo support via `hostextinfo.cfg`
 - Historical availability snapshots via `live_trend_snapshot.php`
 - Hover graph preview for graphed services through `popup.js`
@@ -65,9 +65,6 @@ deployed web server or actual RRD fetching; graph checks cover host/service list
 
 - `live.php`
 - `problems.php`
-- `host_detail.php`
-- `hostgroups.php`
-- `hostgroups_summary.php`
 - `nagiosgraph_modern/show.php`
 
 These pages are standalone and reversible. They do not modify Nagios CGI binaries.
@@ -88,21 +85,29 @@ Desktop and mobile are both supported:
 
 ## Screenshots
 
-| Live Overview | Classic Service Problems |
+| Live Overview | Live Overview — light |
 |---|---|
-| ![Live Overview](screenshots/live.png) | ![Classic Service Problems](screenshots/service-problems.png) |
+| ![Live Overview](screenshots/live.png) | ![Live Overview — light](screenshots/live_light.png) |
 
-| Classic Host Detail | Nagiosgraph |
+| Host Information | Nagiosgraph |
 |---|---|
-| ![Classic Host Detail](screenshots/hostdetail.png) | ![Nagiosgraph](screenshots/graph.png) |
+| ![Host Information](screenshots/extinfo.png) | ![Nagiosgraph](screenshots/graph.png) |
 
-| Light Live Overview | Light Classic Host Detail |
+| Host status | Host status — light |
 |---|---|
-| ![Light Live Overview](screenshots/live_light.png) | ![Light Classic Host Detail](screenshots/hostdetail_light.png) |
+| ![Host status](screenshots/hostdetail.png) | ![Host status — light](screenshots/hostdetail_light.png) |
 
-| Classic Status Restyle | Classic Service Status Restyle |
+| Host Groups Overview | Host Groups Summary |
 |---|---|
-| ![Classic Status Restyle](screenshots/status-all.png) | ![Classic Service Status Restyle](screenshots/status-service-all.png) |
+| ![Host Groups Overview](screenshots/hostgroup-detail.png) | ![Host Groups Summary](screenshots/hostgroup-summary.png) |
+
+| Host Groups Grid | Service problems |
+|---|---|
+| ![Host Groups Grid](screenshots/grid.png) | ![Service problems](screenshots/service-problems.png) |
+
+| Status overview | Service status |
+|---|---|
+| ![Status overview](screenshots/status-all.png) | ![Service status](screenshots/status-service-all.png) |
 
 ## Installation
 
@@ -116,9 +121,6 @@ Core shell and modern pages:
 [nagios_root_path]/share/live.php
 [nagios_root_path]/share/live_trend_snapshot.php
 [nagios_root_path]/share/problems.php
-[nagios_root_path]/share/host_detail.php
-[nagios_root_path]/share/hostgroups.php
-[nagios_root_path]/share/hostgroups_summary.php
 [nagios_root_path]/share/modern_ui_status.php
 [nagios_root_path]/share/modern_ui_security.inc.php
 [nagios_root_path]/share/modern_ui_graphs.inc.php
@@ -126,6 +128,8 @@ Core shell and modern pages:
 [nagios_root_path]/share/nagios.png
 [nagios_root_path]/share/stylesheets/theme.js
 [nagios_root_path]/share/stylesheets/host-copy.js
+[nagios_root_path]/share/stylesheets/host-detail.js
+[nagios_root_path]/share/stylesheets/host-detail.css
 [nagios_root_path]/share/stylesheets/status-sort.js
 [nagios_root_path]/share/stylesheets/live-widgets.js
 [nagios_root_path]/share/stylesheets/live-overview.css
@@ -258,6 +262,10 @@ Existing `modern-ui-config.php` and files named `config.php` are preserved. Miss
 configuration files are installed from the package. Files absent from the release
 are retained; changes made directly to distributed interface files are overwritten.
 The updater does not rename or replace the entire `share` directory.
+
+When upgrading an older installation, remove the retired `share/host_detail.php`,
+`share/hostgroups.php` and `share/hostgroups_summary.php` files during deployment;
+these files are no longer distributed or linked by the interface.
 
 Browser installation requires PHP cURL and Zip, working PHP sessions, outbound
 HTTPS access to GitHub, a writable temporary directory, and write access for the

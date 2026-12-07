@@ -81,17 +81,15 @@ if (is_readable($modern_ui_version_file)) {
 <link href="stylesheets/common.css?<?php echo $this_version; ?>" type="text/css" rel="stylesheet">
 <style>
 html#side {
-	background-color: #08111d;
+	background-color: var(--cgi-panel);
 	overflow-y: auto;
 	overflow-x: hidden;
 }
 
 body.navbar {
 	margin: 0;
-	background:
-		radial-gradient(circle at top left, rgba(78, 123, 178, 0.16), transparent 32%),
-		linear-gradient(180deg, #0a1421 0%, #08111d 100%);
-	color: #e8eef8;
+	background: var(--cgi-panel);
+	color: var(--cgi-text);
 	gap: 8px;
 	padding: 12px 10px 12px 10px;
 	min-height: 100vh;
@@ -182,10 +180,10 @@ body.navbar::after {
 	width: auto;
 	height: 22px;
 	padding: 0 8px;
-	border: 1px solid rgba(111, 143, 177, 0.24);
+	border: 1px solid var(--cgi-border);
 	border-radius: 8px;
-	background: rgba(20, 36, 58, 0.55);
-	color: #d8e2ef;
+	background: var(--cgi-panel-alt);
+	color: var(--cgi-text);
 	font-size: 9px;
 	font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
 	font-weight: 700;
@@ -195,8 +193,8 @@ body.navbar::after {
 }
 
 .update-check-btn:hover {
-	background: rgba(27, 48, 74, 0.82);
-	border-color: rgba(111, 143, 177, 0.34);
+	background: var(--cgi-hover);
+	border-color: var(--cgi-border);
 	transform: translateY(-1px);
 }
 
@@ -250,15 +248,15 @@ body.navbar::after {
 	height: 30px;
 	border: none;
 	border-radius: 9px;
-	background: rgba(20, 36, 58, 0.62);
-	color: #d8e2ef;
+	background: var(--cgi-panel-alt);
+	color: var(--cgi-text);
 	font-size: 15px;
 	cursor: pointer;
 	transition: background-color 0.14s ease, transform 0.14s ease;
 }
 
 .navbar-toggle:hover {
-	background: rgba(27, 48, 74, 0.88);
+	background: var(--cgi-hover);
 	transform: translateY(-1px);
 }
 
@@ -271,10 +269,10 @@ body.navbar::after {
 	margin-left: 0;
 	margin-right: 10px;
 	padding: 0;
-	border: 1px solid rgba(111, 143, 177, 0.16);
+	border: 1px solid var(--cgi-border);
 	border-radius: 9px;
-	background: rgba(20, 36, 58, 0.62);
-	color: #d8e2ef;
+	background: var(--cgi-panel-alt);
+	color: var(--cgi-text);
 	font-size: 14px;
 	font-weight: 700;
 	line-height: 1;
@@ -283,8 +281,8 @@ body.navbar::after {
 }
 
 .theme-switch:hover {
-	background: rgba(27, 48, 74, 0.88);
-	border-color: rgba(111, 143, 177, 0.28);
+	background: var(--cgi-hover);
+	border-color: var(--cgi-border);
 	transform: translateY(-1px);
 }
 
@@ -309,7 +307,7 @@ body.navbar::after {
 	flex: 0 0 100%;
 	margin-top: 4px;
 	padding-top: 7px;
-	border-top: 1px solid rgba(104, 133, 169, 0.12);
+	border-top: 1px solid var(--cgi-border);
 }
 
 .theme-switch-panel {
@@ -318,12 +316,12 @@ body.navbar::after {
 	width: 100%;
 	padding: 8px 10px;
 	border-radius: 10px;
-	background: rgba(20, 36, 58, 0.48);
-	border: 1px solid rgba(111, 143, 177, 0.10);
+	background: var(--cgi-panel-alt);
+	border: 1px solid var(--cgi-border);
 }
 
 .theme-switch-title {
-	color: #7789a3;
+	color: var(--cgi-muted);
 	font-size: 9px;
 	font-weight: 800;
 	letter-spacing: 0.16em;
@@ -334,7 +332,7 @@ body.navbar::after {
 div.navsection {
 	gap: 6px;
 	padding: 7px 0 0;
-	border-top: 1px solid rgba(104, 133, 169, 0.12);
+	border-top: 1px solid var(--cgi-border);
 }
 
 div.navsection:first-of-type {
@@ -346,7 +344,7 @@ div.navsectiontitle {
 	margin: 0;
 	padding: 0 4px;
 	border-bottom: none;
-	color: #7789a3;
+	color: var(--cgi-muted);
 	font-size: 9px;
 	font-weight: 800;
 	letter-spacing: 0.16em;
@@ -374,8 +372,8 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 	gap: 8px;
 	padding: 8px 10px;
 	border-radius: 10px;
-	background: rgba(20, 36, 58, 0.56);
-	border: 1px solid rgba(111, 143, 177, 0.10);
+	background: var(--cgi-panel-alt);
+	border: 1px solid var(--cgi-border);
 	transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
 }
 
@@ -388,7 +386,7 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 	flex: 0 0 18px;
 	width: 18px;
 	height: 18px;
-	color: #d6e0ef;
+	color: var(--cgi-text);
 	font-size: 14px;
 	font-weight: 700;
 	line-height: 18px;
@@ -413,18 +411,18 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 
 .navlink:hover,
 .navgroup:hover > .navgroup-label {
-	background: rgba(27, 48, 74, 0.82);
-	border-color: rgba(111, 143, 177, 0.20);
+	background: var(--cgi-hover);
+	border-color: var(--cgi-border);
 	text-decoration: none;
 	transform: translateY(-1px);
 }
 
 .navlink.is-active,
 .navgroup-label.is-active {
-	background: linear-gradient(135deg, rgba(108, 213, 189, 0.22), rgba(100, 178, 236, 0.18));
-	border-color: rgba(108, 213, 189, 0.40);
-	color: #eef7ff;
-	box-shadow: 0 10px 24px rgba(42, 116, 101, 0.16);
+	background: color-mix(in srgb, var(--cgi-link) 12%, var(--cgi-panel));
+	border-color: var(--cgi-link);
+	color: var(--cgi-link);
+	box-shadow: none;
 }
 
 .navlink.is-active .navlink-text,
@@ -432,7 +430,7 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 .navlink.is-active::before,
 .navgroup-label.is-active::before,
 .navgroup-label.is-active .navgroup-caret {
-	color: #eef7ff;
+	color: var(--cgi-link);
 }
 
 .navlink.is-active .navbadge.modern,
@@ -443,22 +441,22 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 }
 
 .navgroup > ul .navlink.is-active {
-	background: linear-gradient(135deg, rgba(108, 213, 189, 0.18), rgba(100, 178, 236, 0.14));
-	border-color: rgba(108, 213, 189, 0.34);
+	background: color-mix(in srgb, var(--cgi-link) 12%, var(--cgi-panel));
+	border-color: var(--cgi-link);
 	box-shadow: none;
 }
 
 .navgroup > ul .navlink.is-active .navlink-text {
-	color: #eef7ff;
+	color: var(--cgi-link);
 }
 
 .navgroup-label {
-	color: #edf3fb;
+	color: var(--cgi-text);
 	font-size: 8.5pt;
 	font-weight: 600;
 	cursor: pointer;
 	width: 100%;
-	border: 1px solid rgba(111, 143, 177, 0.10);
+	border: 1px solid var(--cgi-border);
 	text-align: left;
 }
 
@@ -482,7 +480,7 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 .navlink-text {
 	font-size: 8.5pt;
 	font-weight: 600;
-	color: #edf3fb;
+	color: var(--cgi-text);
 	text-align: left;
 }
 
@@ -515,9 +513,9 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 }
 
 .navbadge.classic {
-	color: #97a8bf;
-	background: rgba(111, 143, 177, 0.10);
-	border: 1px solid rgba(111, 143, 177, 0.12);
+	color: var(--cgi-muted);
+	background: var(--cgi-border);
+	border: 1px solid var(--cgi-border);
 }
 
 .navgroup > ul {
@@ -537,13 +535,13 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 .navgroup > ul .navlink {
 	padding: 7px 9px;
 	border-radius: 9px;
-	background: rgba(15, 28, 46, 0.48);
+	background: var(--cgi-bg);
 }
 
 .navgroup > ul .navlink-text {
 	font-size: 8pt;
 	font-weight: 500;
-	color: #c8d4e5;
+	color: var(--cgi-text);
 }
 
 .navgroup > ul .navlink {
@@ -551,7 +549,7 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 }
 
 .navgroup-caret {
-	color: #6f839c;
+	color: var(--cgi-muted);
 	font-size: 10px;
 	transition: transform 0.14s ease;
 }
@@ -572,12 +570,28 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 	border-radius: 9px;
 }
 
+.navgroup-problems > .navgroup-label::before,
+.navgroup-problems .navlink::before { display: none; }
+.problem-menu-icon { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.problem-category { margin: 3px 0 6px; }
+.problem-category-title { padding: 5px 3px; color: var(--cgi-muted); font-size: 10px; font-weight: 600; }
+.navgroup-problems .nav-inline-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; width: 100%; }
+.navgroup-problems .nav-inline-links .navlink { min-width: 0; justify-content: center; padding: 8px 5px; border-radius: 6px; }
+.navgroup-problems .navlink-text { font-size: 10px; }
+.navgroup-problems .problem-unhandled .navlink-text { color: var(--cgi-link); }
+body.compact .problem-category-title { display: none; }
+body.compact .navgroup-problems > .navgroup-label::before { display: none; }
+body.compact .navgroup-problems .nav-inline-links { display: flex; flex-direction: column; align-items: center; }
+body.compact .navgroup-problems .navlink[data-icon]::before { display: inline-flex; }
+body.compact .problem-unhandled { position: relative; }
+body.compact .problem-unhandled::after { content: ''; position: absolute; right: 5px; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--cgi-link); }
+
 .navbarsearch {
 	margin-top: 8px;
 	padding: 10px;
 	border-radius: 12px;
-	background: rgba(20, 36, 58, 0.48);
-	border: 1px solid rgba(111, 143, 177, 0.10);
+	background: var(--cgi-panel-alt);
+	border: 1px solid var(--cgi-border);
 }
 
 .navbarsearch form {
@@ -585,7 +599,7 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 }
 
 .search-title {
-	color: #7789a3;
+	color: var(--cgi-muted);
 	font-size: 9px;
 	font-weight: 800;
 	letter-spacing: 0.16em;
@@ -595,8 +609,8 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 .navbarsearch input {
 	padding: 7px 9px;
 	border-radius: 9px;
-	background: rgba(8, 17, 29, 0.62);
-	border: 1px solid rgba(111, 143, 177, 0.14);
+	background: var(--cgi-bg);
+	border: 1px solid var(--cgi-border);
 }
 
 /* Stay inside the sidebar frame and move following links down while open. */
@@ -606,10 +620,10 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 	padding: 4px;
 	max-height: 220px;
 	overflow-y: auto;
-	background: #101e30;
-	border: 1px solid #526b87;
+	background: var(--cgi-panel);
+	border: 1px solid var(--cgi-border);
 	border-radius: 9px;
-	color: #e8eef8;
+	color: var(--cgi-text);
 }
 
 .navbarsearch .quick-search-suggestions[hidden] { display: none; }
@@ -625,7 +639,7 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 
 .quick-search-suggestions [role="option"]:hover,
 .quick-search-suggestions [aria-selected="true"] {
-	background: #294362;
+	background: var(--cgi-hover);
 }
 
 .quick-search-address {
@@ -635,16 +649,16 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 
 html.light .quick-search-suggestions,
 :root[data-theme="light"] .quick-search-suggestions {
-	background: #ffffff;
-	border-color: #71869e;
-	color: #173a5c;
+	background: var(--cgi-panel);
+	border-color: var(--cgi-border);
+	color: var(--cgi-text);
 }
 
 html.light .quick-search-suggestions [role="option"]:hover,
 html.light .quick-search-suggestions [aria-selected="true"],
 :root[data-theme="light"] .quick-search-suggestions [role="option"]:hover,
 :root[data-theme="light"] .quick-search-suggestions [aria-selected="true"] {
-	background: #dce9f7;
+	background: var(--cgi-hover);
 }
 
 .quick-search-status {
@@ -781,15 +795,12 @@ body.compact .nav-inline-links .navlink {
 
 html.light body.navbar,
 :root[data-theme="light"] body.navbar {
-	background:
-		radial-gradient(circle at top left, rgba(127, 175, 230, 0.22), transparent 36%),
-		linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
-	color: #1d2d41;
+	background: var(--cgi-panel);
+	color: var(--cgi-text);
 }
 
-html.light html#side,
-:root[data-theme="light"] html#side {
-	background-color: #eef4fb;
+html#side:is(.light, [data-theme="light"]) {
+	background-color: var(--cgi-panel);
 }
 
 html.light .navlink,
@@ -804,8 +815,8 @@ html.light .update-check-btn,
 :root[data-theme="light"] .navbarsearch,
 :root[data-theme="light"] .theme-switch-panel,
 :root[data-theme="light"] .theme-switch {
-	background: rgba(255, 255, 255, 0.84);
-	border-color: rgba(66, 101, 141, 0.16);
+	background: var(--cgi-panel-alt);
+	border-color: var(--cgi-border);
 }
 
 html.light .navlink:hover,
@@ -816,16 +827,16 @@ html.light .update-check-btn:hover,
 :root[data-theme="light"] .navlink:hover,
 :root[data-theme="light"] .navgroup:hover > .navgroup-label,
 :root[data-theme="light"] .theme-switch:hover {
-	background: rgba(236, 243, 252, 0.96);
+	background: var(--cgi-hover);
 }
 
 html.light .navlink.is-active,
 html.light .navgroup-label.is-active,
 :root[data-theme="light"] .navlink.is-active,
 :root[data-theme="light"] .navgroup-label.is-active {
-	background: linear-gradient(135deg, rgba(173, 226, 206, 0.55), rgba(169, 208, 242, 0.50));
-	border-color: rgba(66, 131, 109, 0.34);
-	box-shadow: 0 10px 22px rgba(45, 102, 150, 0.16);
+	background: color-mix(in srgb, var(--cgi-link) 12%, var(--cgi-panel));
+	border-color: var(--cgi-link);
+	box-shadow: none;
 }
 
 html.light .navlink.is-active .navlink-text,
@@ -838,7 +849,7 @@ html.light .navgroup-label.is-active .navgroup-caret,
 :root[data-theme="light"] .navlink.is-active::before,
 :root[data-theme="light"] .navgroup-label.is-active::before,
 :root[data-theme="light"] .navgroup-label.is-active .navgroup-caret {
-	color: #173a5c;
+	color: var(--cgi-link);
 }
 
 html.light .navlink-text,
@@ -861,48 +872,48 @@ html.light .search-title,
 :root[data-theme="light"] .navgroup-label[data-icon]::before,
 :root[data-theme="light"] .theme-switch,
 :root[data-theme="light"] .search-title {
-	color: #23405d;
+	color: var(--cgi-text);
 }
 
 html.light .navgroup > ul .navlink,
 :root[data-theme="light"] .navgroup > ul .navlink {
-	background: rgba(244, 248, 255, 0.88);
+	background: var(--cgi-bg);
 }
 
 html.light .navbarsearch,
 :root[data-theme="light"] .navbarsearch {
-	background: #ffffff;
-	border-color: rgba(66, 101, 141, 0.18);
+	background: var(--cgi-panel);
+	border-color: var(--cgi-border);
 }
 
 html.light .navbarsearch input,
 :root[data-theme="light"] .navbarsearch input {
-	background: #ffffff;
-	border-color: rgba(86, 120, 158, 0.26);
-	color: #173a5c;
+	background: var(--cgi-panel);
+	border-color: var(--cgi-border);
+	color: var(--cgi-text);
 }
 
 html.light .navbarsearch input::placeholder,
 :root[data-theme="light"] .navbarsearch input::placeholder {
-	color: #6b7f99;
+	color: var(--cgi-muted);
 }
 
 html.light .navgroup > ul .navlink.is-active,
 :root[data-theme="light"] .navgroup > ul .navlink.is-active {
-	background: linear-gradient(135deg, rgba(173, 226, 206, 0.55), rgba(169, 208, 242, 0.50));
-	border-color: rgba(66, 131, 109, 0.34);
+	background: color-mix(in srgb, var(--cgi-link) 12%, var(--cgi-panel));
+	border-color: var(--cgi-link);
 }
 
 html.light .navgroup > ul .navlink.is-active .navlink-text,
 html.light .navgroup > ul .navlink.is-active::before,
 :root[data-theme="light"] .navgroup > ul .navlink.is-active .navlink-text,
 :root[data-theme="light"] .navgroup > ul .navlink.is-active::before {
-	color: #173a5c;
+	color: var(--cgi-link);
 }
 
 html.light .navbadge.classic,
 :root[data-theme="light"] .navbadge.classic {
-	color: #48627e;
+	color: var(--cgi-muted);
 	background: rgba(87, 122, 160, 0.12);
 	border-color: rgba(87, 122, 160, 0.14);
 }
@@ -970,15 +981,12 @@ html.light .update-status.is-error,
 			<!-- <li><a href="<?php echo $cfg["cgi_base_url"];?>/tac.cgi" target="<?php echo $link_target;?>">Tactical Overview</a></li> -->
 			<li><a class="navlink live-overview-link" data-icon="◉" href="live.php" target="<?php echo $link_target;?>" title="Live Overview"><span class="navlink-main"><span class="navlink-text">Live Overview</span></span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
 			<li><a class="navlink" data-icon="▣" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail" target="<?php echo $link_target;?>" title="Hosts"><span class="navlink-text">Hosts</span></a></li>
-			<li><a class="navlink" data-icon="◎" href="host_detail.php?host=" target="<?php echo $link_target;?>" title="Host Detail"><span class="navlink-text">Host Detail</span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
 			<li><a class="navlink" data-icon="≣" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all" target="<?php echo $link_target;?>" title="Services"><span class="navlink-text">Services</span></a></li>
 			<li class="navgroup is-collapsed">
 				<button class="navgroup-label" data-icon="▤" type="button" aria-expanded="false" title="Host Groups"><span class="label-main">Host Groups</span><span class="navgroup-caret">▾</span></button>
 				<ul>
-					<li><a class="navlink" href="hostgroups.php" target="<?php echo $link_target;?>"><span class="navlink-text">Modern View</span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
-					<li><a class="navlink" href="hostgroups_summary.php" target="<?php echo $link_target;?>"><span class="navlink-text">Modern Summary</span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
-					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=overview" target="<?php echo $link_target;?>"><span class="navlink-text">Classic Overview</span><span class="navlink-meta"><span class="navbadge classic">Classic</span></span></a></li>
-					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=summary" target="<?php echo $link_target;?>"><span class="navlink-text">Classic Summary</span><span class="navlink-meta"><span class="navbadge classic">Classic</span></span></a></li>
+					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=overview" target="<?php echo $link_target;?>"><span class="navlink-text">Overview</span></a></li>
+					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=summary" target="<?php echo $link_target;?>"><span class="navlink-text">Summary</span></a></li>
 					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=grid" target="<?php echo $link_target;?>"><span class="navlink-text">Grid</span></a></li>
 				</ul>
 			</li>
@@ -990,22 +998,23 @@ html.light .update-status.is-error,
 					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?servicegroup=all&amp;style=grid" target="<?php echo $link_target;?>"><span class="navlink-text">Grid</span></a></li>
 				</ul>
 			</li>
-			<li class="navgroup">
-				<button class="navgroup-label" data-icon="!" type="button" aria-expanded="true" title="Problems"><span class="label-main">Problems</span><span class="navgroup-caret">▾</span></button>
+			<li class="navgroup navgroup-problems">
+				<button class="navgroup-label" data-icon="◇" type="button" aria-expanded="true" title="Problems"><svg class="problem-menu-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h4l2-5 4 10 2-5h4"/></svg><span class="label-main">Problems</span><span class="navgroup-caret">▾</span></button>
 				<ul>
-					<li>
-						<div class="nav-inline-links">
-							<a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all&amp;servicestatustypes=28&hostprops=42" target="<?php echo $link_target;?>"><span class="navlink-text">Services</span></a>
-							<a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all&amp;type=detail&amp;hoststatustypes=3&amp;serviceprops=10&amp;servicestatustypes=28" target="<?php echo $link_target;?>"><span class="navlink-text">Unhandled</span></a>
+					<li class="problem-category">
+						<div class="problem-category-title">Services</div>
+						<div class="nav-inline-links" role="group" aria-label="Service problems">
+							<a class="navlink" data-icon="≣" aria-label="All service problems" title="All service problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all&amp;servicestatustypes=28&hostprops=42" target="<?php echo $link_target;?>"><span class="navlink-text">All problems</span></a>
+							<a class="navlink problem-unhandled" data-icon="≣" aria-label="Unhandled service problems" title="Unhandled service problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all&amp;type=detail&amp;hoststatustypes=3&amp;serviceprops=10&amp;servicestatustypes=28" target="<?php echo $link_target;?>"><span class="navlink-text">Unhandled</span></a>
 						</div>
 					</li>
-					<li>
-						<div class="nav-inline-links">
-							<a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail&amp;hoststatustypes=12" target="<?php echo $link_target;?>"><span class="navlink-text">Hosts</span></a>
-							<a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail&amp;hoststatustypes=12&amp;hostprops=42" target="<?php echo $link_target;?>"><span class="navlink-text">Unhandled</span></a>
+					<li class="problem-category">
+						<div class="problem-category-title">Hosts</div>
+						<div class="nav-inline-links" role="group" aria-label="Host problems">
+							<a class="navlink" data-icon="▣" aria-label="All host problems" title="All host problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail&amp;hoststatustypes=12" target="<?php echo $link_target;?>"><span class="navlink-text">All problems</span></a>
+							<a class="navlink problem-unhandled" data-icon="▣" aria-label="Unhandled host problems" title="Unhandled host problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail&amp;hoststatustypes=12&amp;hostprops=42" target="<?php echo $link_target;?>"><span class="navlink-text">Unhandled</span></a>
 						</div>
 					</li>
-					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/outages.cgi" target="<?php echo $link_target;?>"><span class="navlink-text">Network Outages</span></a></li>
 				</ul>
 			</li>
 		</ul>
