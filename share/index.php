@@ -58,6 +58,7 @@ if ($theme != 'dark' && $theme != 'light') {
 	<script src="stylesheets/host-copy.js?v=<?= filemtime(__DIR__ . '/stylesheets/host-copy.js') ?>"></script>
 	<script src="stylesheets/host-detail.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/host-detail.js'), filemtime(__DIR__ . '/stylesheets/host-detail.css')) ?>"></script>
 	<script src="stylesheets/status-sort.js?v=<?= filemtime(__DIR__ . '/stylesheets/status-sort.js') ?>"></script>
+	<script src="stylesheets/trends.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/trends.js'), filemtime(__DIR__ . '/stylesheets/trends.css')) ?>"></script>
 
 	<style>
 		:root {
@@ -336,9 +337,9 @@ if ($theme != 'dark' && $theme != 'light') {
 				var w = main.offsetWidth;
 				var old = doc.getElementById('__rscale');
 				if (old) old.remove();
-				// Live Overview, graph pages and enhanced Host/Service Information own their responsive
+				// Live Overview, graphs, group views and enhanced Host/Service Information own their responsive
 				// layout; legacy CGI scaling would shrink their mobile controls.
-				var responsivePage = doc.body && (doc.body.classList.contains('live-overview') || doc.body.classList.contains('modern-host-detail') || doc.body.classList.contains('modern-graphs') || doc.body.classList.contains('modern-hostgroups'));
+				var responsivePage = doc.body && (doc.body.classList.contains('live-overview') || doc.body.classList.contains('modern-host-detail') || doc.body.classList.contains('modern-graphs') || doc.body.classList.contains('modern-trends') || doc.body.classList.contains('modern-hostgroups') || doc.body.classList.contains('modern-servicegroups'));
 				if (!responsivePage && w > 0 && w < NATIVE_WIDTH) {
 					var s = doc.createElement('style');
 					s.id = '__rscale';
@@ -444,6 +445,7 @@ if ($theme != 'dark' && $theme != 'light') {
 			window.applyThemeToFrames();
 			window.addNagiosHostCopyButtons(this);
 			if (window.enhanceNagiosHostDetail) window.enhanceNagiosHostDetail(this);
+			if (window.enhanceNagiosTrends) window.enhanceNagiosTrends(this);
 			if (window.enhanceNagiosStatusSorting) window.enhanceNagiosStatusSorting(this);
 			applyScale();
 			mainBeforeUnloadBound = false;
@@ -493,6 +495,7 @@ if ($theme != 'dark' && $theme != 'light') {
 		window.applyThemeToFrames();
 		window.addNagiosHostCopyButtons(document.querySelector('iframe[name="main"]'));
 		if (window.enhanceNagiosHostDetail) window.enhanceNagiosHostDetail(document.querySelector('iframe[name="main"]'));
+		if (window.enhanceNagiosTrends) window.enhanceNagiosTrends(document.querySelector('iframe[name="main"]'));
 		if (window.enhanceNagiosStatusSorting) window.enhanceNagiosStatusSorting(document.querySelector('iframe[name="main"]'));
 		bindMainBeforeUnload();
 

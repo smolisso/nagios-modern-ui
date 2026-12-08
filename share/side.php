@@ -4,6 +4,41 @@ require_once __DIR__ . '/modern_ui_security.inc.php';
 modernUiRequireAuthentication(false);
 include_once(dirname(__FILE__).'/includes/utils.inc.php');
 
+// Local SVGs keep navigation icons consistent across fonts and platforms.
+function modernUiSidebarIcon(string $name): string
+{
+    static $icons = [
+        'home' => '<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>',
+        'docs' => '<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-2H4zM13 7a3 3 0 0 1 3-3h5v15h-4a4 4 0 0 0-4 2"/>',
+        'live' => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11M12 16l2-3 2 3 2-4"/>',
+        'hosts' => '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M12 6.5h5M12 17.5h5"/>',
+        'services' => '<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
+        'hostgroups' => '<rect x="2" y="3" width="12" height="8" rx="1"/><rect x="10" y="14" width="12" height="8" rx="1"/><path d="M6 7h4M14 18h4M8 11v7h2M14 7h4v7"/>',
+        'servicegroups' => '<path d="m8 2 6 3.5L8 9 2 5.5zM2 9l6 3.5 6-3.5M2 12.5 8 16l6-3.5M16 9l6 3.5-6 3.5M10 19l6 3.5 6-3.5"/>',
+        'problems' => '<path d="M2 12h5l3-8 4 16 3-8h5"/>',
+        'service-problems' => '<path d="m9 3 7 4-7 4-7-4zM2 12l7 4 4-2M2 17l7 4 3-2M19 11v5M19 20h.01"/>',
+        'host-problems' => '<rect x="2" y="3" width="16" height="7" rx="2"/><path d="M6 6.5h.01M11 6.5h3M11 14H4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h7M6 17.5h.01M18 13v4M18 21h.01"/>',
+        'availability' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        'graphs' => '<path d="M3 3v18h18M6 16l4-6 4 3 5-8"/>',
+        'alerts' => '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+        'notifications' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
+        'log' => '<path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/>',
+        'comments' => '<path d="M21 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM7 8h10M7 12h7"/>',
+        'downtime' => '<path d="M14 6a5 5 0 0 0-6-4l2 5-3 3-5-2a5 5 0 0 0 6 6l7 7a4 4 0 0 0 6-6z"/>',
+        'process' => '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+        'performance' => '<path d="M3 19a10 10 0 1 1 18 0M12 13l5-5M5 10l2 1M9 5l1 2M17 15l2 1"/><circle cx="12" cy="13" r="2"/>',
+        'queue' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h3M7 17h7"/>',
+        'config' => '<path d="M3 6h7M14 6h7M3 12h11M18 12h3M3 18h3M10 18h11"/><circle cx="12" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
+        'overview' => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+        'summary' => '<path d="M3 3v18h18M7 17v-5M12 17V7M17 17V4"/>',
+        'grid' => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+        'history' => '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l3 2"/>',
+        'histogram' => '<path d="M3 21h18M5 21V10h4v11M10 21V3h4v18M15 21V7h4v14"/>',
+        'trends' => '<path d="m3 17 6-6 4 4L21 5M15 5h6v6"/>',
+    ];
+    return '<svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . ($icons[$name] ?? '') . '</svg>';
+}
+
 $this_version = '4.5.11';
 $link_target = 'main';
 // Keep the normal CGI search available if the local Nagios files are unavailable.
@@ -377,20 +412,10 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 	transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
 }
 
-.navlink[data-icon]::before,
-.navgroup-label[data-icon]::before {
-	content: attr(data-icon);
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex: 0 0 18px;
-	width: 18px;
-	height: 18px;
-	color: var(--cgi-text);
-	font-size: 14px;
-	font-weight: 700;
-	line-height: 18px;
-	text-align: center;
+.nav-icon {
+    display: block; width: 18px; height: 18px; flex: 0 0 18px;
+    fill: none; stroke: currentColor; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round;
 }
 
 @keyframes live-overview-icon-blink {
@@ -401,11 +426,11 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 	}
 	55%,
 	90% {
-		opacity: 0.25;
+		opacity: 0.65;
 	}
 }
 
-.navlink.live-overview-link[data-icon]::before {
+.navlink.live-overview-link > .nav-icon {
 	animation: live-overview-icon-blink 1.2s ease-in-out infinite;
 }
 
@@ -570,18 +595,15 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 	border-radius: 9px;
 }
 
-.navgroup-problems > .navgroup-label::before,
-.navgroup-problems .navlink::before { display: none; }
-.problem-menu-icon { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.navgroup-problems .navlink > .nav-icon { display: none; }
 .problem-category { margin: 3px 0 6px; }
 .problem-category-title { padding: 5px 3px; color: var(--cgi-muted); font-size: 10px; font-weight: 600; }
 .navgroup-problems .nav-inline-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; width: 100%; }
 .navgroup-problems .nav-inline-links .navlink { min-width: 0; justify-content: center; padding: 8px 5px; border-radius: 6px; }
 .navgroup-problems .navlink-text { font-size: 10px; }
 body.compact .problem-category-title { display: none; }
-body.compact .navgroup-problems > .navgroup-label::before { display: none; }
 body.compact .navgroup-problems .nav-inline-links { display: flex; flex-direction: column; align-items: center; }
-body.compact .navgroup-problems .navlink[data-icon]::before { display: inline-flex; }
+body.compact .navgroup-problems .navlink > .nav-icon { display: block; }
 
 .navbarsearch {
 	margin-top: 8px;
@@ -705,6 +727,7 @@ body.compact .modern-ui-updates {
 
 body.compact .navlink,
 body.compact .navgroup-label {
+	box-sizing: border-box;
 	min-height: 40px;
 	width: 40px;
 	padding: 0;
@@ -754,18 +777,9 @@ body.compact .navgroup-caret {
 	display: none !important;
 }
 
-body.compact .navlink[data-icon]::before,
-body.compact .navgroup-label[data-icon]::before {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex: 0 0 16px;
-	width: 16px;
-	height: 16px;
-	font-size: 14px;
-	line-height: 16px;
-	transform: translateY(0);
-	margin: 0 auto;
+body.compact .nav-icon { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+    .navlink.live-overview-link > .nav-icon { animation: none; }
 }
 
 body.compact div.navsection {
@@ -854,9 +868,6 @@ html.light .navgroup-label .label-main,
 html.light .modern-ui-version,
 html.light .update-status,
 html.light .update-check-btn,
-html.light .navgroup-label::before,
-html.light .navlink[data-icon]::before,
-html.light .navgroup-label[data-icon]::before,
 html.light .theme-switch,
 html.light .search-title,
 :root[data-theme="light"] .navlink-text,
@@ -864,9 +875,6 @@ html.light .search-title,
 :root[data-theme="light"] .modern-ui-version,
 :root[data-theme="light"] .update-status,
 :root[data-theme="light"] .update-check-btn,
-:root[data-theme="light"] .navgroup-label::before,
-:root[data-theme="light"] .navlink[data-icon]::before,
-:root[data-theme="light"] .navgroup-label[data-icon]::before,
 :root[data-theme="light"] .theme-switch,
 :root[data-theme="light"] .search-title {
 	color: var(--cgi-text);
@@ -965,8 +973,8 @@ html.light .update-status.is-error,
 	<div class="navsectiontitle">General</div>
 	<div class="navsectionlinks">
 		<ul class="navsectionlinks">
-			<li><a class="navlink" data-icon="⌂" href="main.php" target="<?php echo $link_target;?>" title="Home"><span class="navlink-text">Home</span></a></li>
-			<li><a class="navlink" data-icon="?" href="https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/4/en/" target="_blank" title="Documentation"><span class="navlink-text">Documentation</span></a></li>
+			<li><a class="navlink" data-icon="home" href="main.php" target="<?php echo $link_target;?>" title="Home"><?= modernUiSidebarIcon('home') ?><span class="navlink-text">Home</span></a></li>
+			<li><a class="navlink" data-icon="docs" href="https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/4/en/" target="_blank" title="Documentation"><?= modernUiSidebarIcon('docs') ?><span class="navlink-text">Documentation</span></a></li>
 		</ul>
 	</div>
 </div>
@@ -976,38 +984,38 @@ html.light .update-status.is-error,
 	<div class="navsectionlinks">
 		<ul class="navsectionlinks">
 			<!-- <li><a href="<?php echo $cfg["cgi_base_url"];?>/tac.cgi" target="<?php echo $link_target;?>">Tactical Overview</a></li> -->
-			<li><a class="navlink live-overview-link" data-icon="◉" href="live.php" target="<?php echo $link_target;?>" title="Live Overview"><span class="navlink-main"><span class="navlink-text">Live Overview</span></span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
-			<li><a class="navlink" data-icon="▣" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail" target="<?php echo $link_target;?>" title="Hosts"><span class="navlink-text">Hosts</span></a></li>
-			<li><a class="navlink" data-icon="≣" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all" target="<?php echo $link_target;?>" title="Services"><span class="navlink-text">Services</span></a></li>
+			<li><a class="navlink live-overview-link" data-icon="live" href="live.php" target="<?php echo $link_target;?>" title="Live Overview"><?= modernUiSidebarIcon('live') ?><span class="navlink-main"><span class="navlink-text">Live Overview</span></span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
+			<li><a class="navlink" data-icon="hosts" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail" target="<?php echo $link_target;?>" title="Hosts"><?= modernUiSidebarIcon('hosts') ?><span class="navlink-text">Hosts</span></a></li>
+			<li><a class="navlink" data-icon="services" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all" target="<?php echo $link_target;?>" title="Services"><?= modernUiSidebarIcon('services') ?><span class="navlink-text">Services</span></a></li>
 			<li class="navgroup is-collapsed">
-				<button class="navgroup-label" data-icon="▤" type="button" aria-expanded="false" title="Host Groups"><span class="label-main">Host Groups</span><span class="navgroup-caret">▾</span></button>
+				<button class="navgroup-label" data-icon="hostgroups" type="button" aria-expanded="false" title="Host Groups"><?= modernUiSidebarIcon('hostgroups') ?><span class="label-main">Host Groups</span><span class="navgroup-caret">▾</span></button>
 				<ul>
-					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=overview" target="<?php echo $link_target;?>"><span class="navlink-text">Overview</span></a></li>
-					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=summary" target="<?php echo $link_target;?>"><span class="navlink-text">Summary</span></a></li>
-					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=grid" target="<?php echo $link_target;?>"><span class="navlink-text">Grid</span></a></li>
+					<li><a class="navlink" data-icon="overview" title="Host Groups: Overview" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=overview" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('overview') ?><span class="navlink-text">Overview</span></a></li>
+					<li><a class="navlink" data-icon="summary" title="Host Groups: Summary" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=summary" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('summary') ?><span class="navlink-text">Summary</span></a></li>
+					<li><a class="navlink" data-icon="grid" title="Host Groups: Grid" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=grid" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('grid') ?><span class="navlink-text">Grid</span></a></li>
 				</ul>
 			</li>
 			<li class="navgroup is-collapsed">
-				<button class="navgroup-label" data-icon="▥" type="button" aria-expanded="false" title="Service Groups"><span class="label-main">Service Groups</span><span class="navgroup-caret">▾</span></button>
+				<button class="navgroup-label" data-icon="servicegroups" type="button" aria-expanded="false" title="Service Groups"><?= modernUiSidebarIcon('servicegroups') ?><span class="label-main">Service Groups</span><span class="navgroup-caret">▾</span></button>
 				<ul>
-					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?servicegroup=all&amp;style=overview" target="<?php echo $link_target;?>"><span class="navlink-text">Overview</span></a></li>
-					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?servicegroup=all&amp;style=summary" target="<?php echo $link_target;?>"><span class="navlink-text">Summary</span></a></li>
-					<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?servicegroup=all&amp;style=grid" target="<?php echo $link_target;?>"><span class="navlink-text">Grid</span></a></li>
+					<li><a class="navlink" data-icon="overview" title="Service Groups: Overview" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?servicegroup=all&amp;style=overview" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('overview') ?><span class="navlink-text">Overview</span></a></li>
+					<li><a class="navlink" data-icon="summary" title="Service Groups: Summary" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?servicegroup=all&amp;style=summary" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('summary') ?><span class="navlink-text">Summary</span></a></li>
+					<li><a class="navlink" data-icon="grid" title="Service Groups: Grid" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?servicegroup=all&amp;style=grid" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('grid') ?><span class="navlink-text">Grid</span></a></li>
 				</ul>
 			</li>
 			<li class="navgroup navgroup-problems">
-				<button class="navgroup-label" data-icon="◇" type="button" aria-expanded="true" title="Problems"><svg class="problem-menu-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h4l2-5 4 10 2-5h4"/></svg><span class="label-main">Problems</span><span class="navgroup-caret">▾</span></button>
+				<button class="navgroup-label" data-icon="problems" type="button" aria-expanded="true" title="Problems"><?= modernUiSidebarIcon('problems') ?><span class="label-main">Problems</span><span class="navgroup-caret">▾</span></button>
 				<ul>
 					<li class="problem-category">
 						<div class="problem-category-title">Services</div>
 						<div class="nav-inline-links" role="group" aria-label="Service problems">
-							<a class="navlink" data-icon="≣" aria-label="All service problems" title="All service problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all&amp;servicestatustypes=28&amp;serviceprops=10&amp;hostprops=10" target="<?php echo $link_target;?>"><span class="navlink-text">All problems</span></a>
+							<a class="navlink" data-icon="service-problems" aria-label="All service problems" title="All service problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all&amp;servicestatustypes=28&amp;serviceprops=10&amp;hostprops=10" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('service-problems') ?><span class="navlink-text">All problems</span></a>
 						</div>
 					</li>
 					<li class="problem-category">
 						<div class="problem-category-title">Hosts</div>
 						<div class="nav-inline-links" role="group" aria-label="Host problems">
-							<a class="navlink" data-icon="▣" aria-label="All host problems" title="All host problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail&amp;hoststatustypes=12&amp;hostprops=10" target="<?php echo $link_target;?>"><span class="navlink-text">All problems</span></a>
+							<a class="navlink" data-icon="host-problems" aria-label="All host problems" title="All host problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail&amp;hoststatustypes=12&amp;hostprops=10" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('host-problems') ?><span class="navlink-text">All problems</span></a>
 						</div>
 					</li>
 				</ul>
@@ -1029,19 +1037,19 @@ html.light .update-status.is-error,
 	<div class="navsectiontitle">Reports</div>
 	<div class="navsectionlinks">
 		<ul class="navsectionlinks">
-			<li><a class="navlink" data-icon="◷" href="<?php echo $cfg["cgi_base_url"];?>/avail.cgi" target="<?php echo $link_target;?>" title="Availability"><span class="navlink-text">Availability</span></a></li>
-			<li><a class="navlink" data-icon="≈" href="/nagios/nagiosgraph_modern/show.php" target="<?php echo $link_target;?>" title="Nagiosgraph"><span class="navlink-text">Nagiosgraph</span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
-			<li><a class="navlink" data-icon="↗" href="<?php echo $cfg["cgi_base_url"];?>/trends.cgi" target="<?php echo $link_target;?>" title="Trends"><span class="navlink-text">Trends</span></a></li>
+			<li><a class="navlink" data-icon="availability" href="<?php echo $cfg["cgi_base_url"];?>/avail.cgi" target="<?php echo $link_target;?>" title="Availability"><?= modernUiSidebarIcon('availability') ?><span class="navlink-text">Availability</span></a></li>
+			<li><a class="navlink" data-icon="graphs" href="/nagios/nagiosgraph_modern/show.php" target="<?php echo $link_target;?>" title="Nagiosgraph"><?= modernUiSidebarIcon('graphs') ?><span class="navlink-text">Nagiosgraph</span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
+			<li><a class="navlink" data-icon="trends" href="<?php echo $cfg["cgi_base_url"];?>/trends.cgi" target="<?php echo $link_target;?>" title="Trends"><?= modernUiSidebarIcon('trends') ?><span class="navlink-text">Trends</span></a></li>
 			<li class="navgroup is-collapsed">
-				<button class="navgroup-label" data-icon="⚑" type="button" aria-expanded="false" title="Alerts"><span class="label-main">Alerts</span><span class="navgroup-caret">▾</span></button>
+				<button class="navgroup-label" data-icon="alerts" type="button" aria-expanded="false" title="Alerts"><?= modernUiSidebarIcon('alerts') ?><span class="label-main">Alerts</span><span class="navgroup-caret">▾</span></button>
 			<ul>
-				<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/history.cgi?host=all" target="<?php echo $link_target;?>"><span class="navlink-text">History</span></a></li>
-				<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/summary.cgi" target="<?php echo $link_target;?>"><span class="navlink-text">Summary</span></a></li>
-				<li><a class="navlink" href="<?php echo $cfg["cgi_base_url"];?>/histogram.cgi" target="<?php echo $link_target;?>"><span class="navlink-text">Histogram</span></a></li>
+				<li><a class="navlink" data-icon="history" title="Alerts: History" href="<?php echo $cfg["cgi_base_url"];?>/history.cgi?host=all" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('history') ?><span class="navlink-text">History</span></a></li>
+				<li><a class="navlink" data-icon="summary" title="Alerts: Summary" href="<?php echo $cfg["cgi_base_url"];?>/summary.cgi" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('summary') ?><span class="navlink-text">Summary</span></a></li>
+				<li><a class="navlink" data-icon="histogram" title="Alerts: Histogram" href="<?php echo $cfg["cgi_base_url"];?>/histogram.cgi" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('histogram') ?><span class="navlink-text">Histogram</span></a></li>
 			</ul>
 			</li>
-			<li><a class="navlink" data-icon="✉" href="<?php echo $cfg["cgi_base_url"];?>/notifications.cgi?contact=all" target="<?php echo $link_target;?>" title="Notifications"><span class="navlink-text">Notifications</span></a></li>
-			<li><a class="navlink" data-icon="☷" href="<?php echo $cfg["cgi_base_url"];?>/showlog.cgi" target="<?php echo $link_target;?>" title="Event Log"><span class="navlink-text">Event Log</span></a></li>
+			<li><a class="navlink" data-icon="notifications" href="<?php echo $cfg["cgi_base_url"];?>/notifications.cgi?contact=all" target="<?php echo $link_target;?>" title="Notifications"><?= modernUiSidebarIcon('notifications') ?><span class="navlink-text">Notifications</span></a></li>
+			<li><a class="navlink" data-icon="log" href="<?php echo $cfg["cgi_base_url"];?>/showlog.cgi" target="<?php echo $link_target;?>" title="Event Log"><?= modernUiSidebarIcon('log') ?><span class="navlink-text">Event Log</span></a></li>
 		</ul>
 	</div>
 </div>
@@ -1050,12 +1058,12 @@ html.light .update-status.is-error,
 	<div class="navsectiontitle">System</div>
 	<div class="navsectionlinks">
 		<ul class="navsectionlinks">
-			<li><a class="navlink" data-icon="✎" href="<?php echo $cfg["cgi_base_url"];?>/extinfo.cgi?type=3" target="<?php echo $link_target;?>" title="Comments"><span class="navlink-text">Comments</span></a></li>
-			<li><a class="navlink" data-icon="Ⅱ" href="<?php echo $cfg["cgi_base_url"];?>/extinfo.cgi?type=6" target="<?php echo $link_target;?>" title="Downtime"><span class="navlink-text">Downtime</span></a></li>
-			<li><a class="navlink" data-icon="⚙" href="<?php echo $cfg["cgi_base_url"];?>/extinfo.cgi?type=0" target="<?php echo $link_target;?>" title="Process Info"><span class="navlink-text">Process Info</span></a></li>
-			<li><a class="navlink" data-icon="◍" href="<?php echo $cfg["cgi_base_url"];?>/extinfo.cgi?type=4" target="<?php echo $link_target;?>" title="Performance Info"><span class="navlink-text">Performance Info</span></a></li>
-			<li><a class="navlink" data-icon="☰" href="<?php echo $cfg["cgi_base_url"];?>/extinfo.cgi?type=7" target="<?php echo $link_target;?>" title="Scheduling Queue"><span class="navlink-text">Scheduling Queue</span></a></li>
-			<li><a class="navlink" data-icon="⌘" href="<?php echo $cfg["cgi_base_url"];?>/config.cgi" target="<?php echo $link_target;?>" title="Configuration"><span class="navlink-text">Configuration</span></a></li>
+			<li><a class="navlink" data-icon="comments" href="<?php echo $cfg["cgi_base_url"];?>/extinfo.cgi?type=3" target="<?php echo $link_target;?>" title="Comments"><?= modernUiSidebarIcon('comments') ?><span class="navlink-text">Comments</span></a></li>
+			<li><a class="navlink" data-icon="downtime" href="<?php echo $cfg["cgi_base_url"];?>/extinfo.cgi?type=6" target="<?php echo $link_target;?>" title="Downtime"><?= modernUiSidebarIcon('downtime') ?><span class="navlink-text">Downtime</span></a></li>
+			<li><a class="navlink" data-icon="process" href="<?php echo $cfg["cgi_base_url"];?>/extinfo.cgi?type=0" target="<?php echo $link_target;?>" title="Process Info"><?= modernUiSidebarIcon('process') ?><span class="navlink-text">Process Info</span></a></li>
+			<li><a class="navlink" data-icon="performance" href="<?php echo $cfg["cgi_base_url"];?>/extinfo.cgi?type=4" target="<?php echo $link_target;?>" title="Performance Info"><?= modernUiSidebarIcon('performance') ?><span class="navlink-text">Performance Info</span></a></li>
+			<li><a class="navlink" data-icon="queue" href="<?php echo $cfg["cgi_base_url"];?>/extinfo.cgi?type=7" target="<?php echo $link_target;?>" title="Scheduling Queue"><?= modernUiSidebarIcon('queue') ?><span class="navlink-text">Scheduling Queue</span></a></li>
+			<li><a class="navlink" data-icon="config" href="<?php echo $cfg["cgi_base_url"];?>/config.cgi" target="<?php echo $link_target;?>" title="Configuration"><?= modernUiSidebarIcon('config') ?><span class="navlink-text">Configuration</span></a></li>
 		</ul>
 	</div>
 </div>
@@ -1188,25 +1196,9 @@ window.setUpdateStatus = function (message, statusType, releaseUrl) {
 };
 
 window.syncCompactGroupIcons = function () {
-	Array.prototype.slice.call(document.querySelectorAll('.navgroup')).forEach(function (group) {
-		var label = group.querySelector('.navgroup-label[data-icon]');
-		if (!label) {
-			return;
-		}
-
-		var icon = label.getAttribute('data-icon');
-		Array.prototype.slice.call(group.querySelectorAll('ul .navlink')).forEach(function (link) {
-			if (!link.getAttribute('data-icon')) {
-				link.setAttribute('data-icon', icon);
-			}
-			if (!link.getAttribute('title')) {
-				var labelText = link.textContent.replace(/\s+/g, ' ').trim();
-				if (labelText !== '') {
-					link.setAttribute('title', labelText);
-				}
-			}
-		});
-	});
+    document.querySelectorAll('.navlink, .navgroup-label').forEach(function (control) {
+        if (!control.hasAttribute('aria-label') && control.title) control.setAttribute('aria-label', control.title);
+    });
 };
 
 window.syncActiveNav = function () {

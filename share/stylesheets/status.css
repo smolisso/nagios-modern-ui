@@ -723,6 +723,7 @@ table.serviceTotals td {
     color: #3b2f00;
 }
 
+.hostTotalsDOWN,
 .serviceTotalsCRITICAL {
     background-color: #9c3838 !important;
     color: #ffffff;
@@ -2180,8 +2181,8 @@ html:root body.status:is(:has(table.status > tbody > tr > td:first-child > a[hre
 }
 
 html:root body.status:is(:has(table.status > tbody > tr > td:first-child > a[href*="hostgroup="][href*="style=overview"]), :has(div.status > a[href*="hostgroup="][href*="style=detail"]):has(div.status > table.status > tbody > tr > th:nth-child(4))) .headertable :is(.hostTotalsDOWN, .serviceTotalsCRITICAL) {
-    background: var(--cgi-critical) !important;
-    color: var(--cgi-critical-text) !important;
+    background: var(--status-total-critical, #9c3838) !important;
+    color: #fff !important;
 }
 
 html:root body.status:is(:has(table.status > tbody > tr > td:first-child > a[href*="hostgroup="][href*="style=overview"]), :has(div.status > a[href*="hostgroup="][href*="style=detail"]):has(div.status > table.status > tbody > tr > th:nth-child(4))) .headertable :is(.hostTotalsUNREACHABLE, .serviceTotalsUNKNOWN) {
@@ -2758,7 +2759,7 @@ body.status.status-dashboard {
     --status-chart-ok: var(--cgi-ok);
     --status-chart-warning: var(--cgi-warning);
     --status-chart-critical: var(--cgi-critical);
-    --status-chart-down: #f88888;
+    --status-chart-down: var(--status-chart-critical);
     --status-chart-unknown: var(--cgi-unknown);
     --status-chart-unreachable: #ffbb55;
     --status-chart-pending: #acacac;
@@ -2771,7 +2772,7 @@ html:is(.light, [data-theme="light"]) body.status.status-dashboard {
     --cockpit-amber-surface: rgba(207, 140, 62, .12);
     --status-chart-warning: var(--state-warning-badge-bg);
     --status-chart-critical: var(--state-critical-badge-bg);
-    --status-chart-down: var(--state-critical-bg);
+    --status-chart-down: var(--status-chart-critical);
     --status-chart-unknown: var(--state-unknown-bg);
     --status-chart-unreachable: var(--state-unknown-bg);
     --status-chart-pending: var(--state-pending-bg);
@@ -2926,6 +2927,8 @@ html:root body.status.status-dashboard > table.pageTitle > tbody > tr { grid-tem
 html:root body.status.status-dashboard table.filter,
 html:root body.status.status-dashboard > table.pageTitle > tbody > tr > td:has(table.filter) { display: none !important; }
 /* Keep the light-theme badge colors as the source for both instruments. */
+html:root:is(.light, [data-theme="light"]) body.status table.hostTotals td.hostTotalsDOWN,
+html:root:is(.light, [data-theme="light"]) body.status table.hostTotals td.hostTotalsDOWN :is(a, a *),
 html:root:is(.light, [data-theme="light"]) body.status table.serviceTotals td.serviceTotalsCRITICAL,
 html:root:is(.light, [data-theme="light"]) body.status table.serviceTotals td.serviceTotalsCRITICAL :is(a, a *) { background-color: var(--state-critical-badge-bg) !important; color: #fff !important; }
 html:root:is(.light, [data-theme="light"]) body.status table.serviceTotals td.serviceTotalsWARNING,
@@ -3028,177 +3031,206 @@ html:is(.light, [data-theme="light"]) body.status .status-refresh-fill { backgro
     body.status .status-refresh-fill { transition: none; }
 }
 
-/* Shared Live/Host/Service presentation for native Host Groups only. */
-html:root body#modern-hostgroups {
+/* Shared Live/Host/Service presentation for native Host and Service Groups. */
+html:root body:is(#modern-hostgroups, #modern-servicegroups) {
     margin: 0; padding: 22px 24px 32px; zoom: .85;
     background-color: var(--cgi-bg); color: var(--cgi-text);
     font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-#modern-hostgroups .hg-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; max-width:1800px; margin:0 auto 22px; }
-#modern-hostgroups .hg-eyebrow { color:var(--cgi-muted); font-size:10px; font-weight:650; letter-spacing:.16em; text-transform:uppercase; }
-#modern-hostgroups h1 { margin:5px 0 0; font-size:28px; line-height:1.25; font-weight:650; letter-spacing:-.7px; color:var(--cgi-text); }
-#modern-hostgroups .hg-heading p { margin:8px 0 0; font-size:12px; color:var(--cgi-muted); overflow-wrap:anywhere; }
-#modern-hostgroups .hg-nav { display:flex; flex-wrap:wrap; gap:8px; }
-#modern-hostgroups .hg-nav a { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:10px 16px; border:1px solid var(--cgi-border); border-radius:8px; background:var(--cgi-panel-alt); color:var(--cgi-text); font-size:14px; font-weight:550; text-decoration:none; }
-#modern-hostgroups .hg-nav a:hover { border-color:var(--cgi-link); background:var(--cgi-hover); }
-#modern-hostgroups .hg-nav a.is-active { color:var(--cgi-link); border-color:var(--cgi-link); background:color-mix(in srgb,var(--cgi-link) 12%,var(--cgi-panel)); }
-#modern-hostgroups .hg-nav a:focus-visible { outline:2px solid var(--cgi-link); outline-offset:3px; }
-#modern-hostgroups .hg-native-title { display:none; }
-#modern-hostgroups > table.headertable,
-#modern-hostgroups > table:has(table.filter),
-#modern-hostgroups .hg-groups { max-width:1800px; width:100%; margin-left:auto; margin-right:auto; }
-#modern-hostgroups .headertable > tbody > tr { gap:16px; }
-#modern-hostgroups .headertable > tbody > tr > td,
-#modern-hostgroups .hg-group-card { border:1px solid var(--cgi-border); border-radius:13px; padding:18px; background:var(--cgi-panel); box-shadow:inset 0 1px 0 rgba(128,155,184,.04); }
-#modern-hostgroups .hg-group-body { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
-#modern-hostgroups .hg-groups { display:block; border:0; padding:0; background:transparent; }
-#modern-hostgroups .hg-groups > tbody > tr:has(> .hg-group-card) { display:contents; }
-#modern-hostgroups[data-group-view="summary"] .hg-group-card { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 18px; }
-#modern-hostgroups .hg-group-card > div.status:first-child { margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--cgi-border); }
-#modern-hostgroups .hg-group-card > div.status:first-child > a:first-child,
-#modern-hostgroups[data-group-view="summary"] .hg-group-card > td:first-child > a:first-child { font-size:16px; font-weight:650; color:var(--cgi-link); }
-#modern-hostgroups .hg-host-table { width:100%; table-layout:auto; border-spacing:0; }
-#modern-hostgroups .hg-host-table > tbody > tr > :is(td,th) { padding:10px 7px; font-size:12px; overflow-wrap:anywhere; }
-#modern-hostgroups .hg-host-table > tbody > tr > th { color:var(--cgi-muted); font-weight:600; border-bottom:1px solid var(--cgi-border); }
-#modern-hostgroups .hg-host-table > tbody > tr > td { border-bottom:1px solid color-mix(in srgb,var(--cgi-border),transparent 35%); }
-#modern-hostgroups .hg-host-table > tbody > tr:last-child > td { border-bottom:0; }
-#modern-hostgroups .hg-host-table > tbody > tr > td:first-child { width:34%; }
-#modern-hostgroups .hg-host-table > tbody > tr > td:first-child a { color:var(--cgi-link); font-weight:600; }
-#modern-hostgroups .hg-host-table > tbody > tr > td:first-child :is(table,tbody,tr,td) { background:transparent !important; }
-#modern-hostgroups .hg-group-card > div.status:has(> .hg-host-table) { overflow:visible; }
-#modern-hostgroups .hg-host-table { min-width:0; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; max-width:1800px; margin:0 auto 22px; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-eyebrow { color:var(--cgi-muted); font-size:10px; font-weight:650; letter-spacing:.16em; text-transform:uppercase; }
+:is(#modern-hostgroups, #modern-servicegroups) h1 { margin:5px 0 0; font-size:28px; line-height:1.25; font-weight:650; letter-spacing:-.7px; color:var(--cgi-text); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-heading p { margin:8px 0 0; font-size:12px; color:var(--cgi-muted); overflow-wrap:anywhere; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-nav { display:flex; flex-wrap:wrap; gap:8px; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-nav a { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:10px 16px; border:1px solid var(--cgi-border); border-radius:8px; background:var(--cgi-panel-alt); color:var(--cgi-text); font-size:14px; font-weight:550; text-decoration:none; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-nav a:hover { border-color:var(--cgi-link); background:var(--cgi-hover); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-nav a.is-active { color:var(--cgi-link); border-color:var(--cgi-link); background:color-mix(in srgb,var(--cgi-link) 12%,var(--cgi-panel)); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-nav a:focus-visible { outline:2px solid var(--cgi-link); outline-offset:3px; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-native-title { display:none; }
+:is(#modern-hostgroups, #modern-servicegroups) > table.headertable,
+:is(#modern-hostgroups, #modern-servicegroups) > table:has(table.filter),
+:is(#modern-hostgroups, #modern-servicegroups) .hg-groups { max-width:1800px; width:100%; margin-left:auto; margin-right:auto; }
+:is(#modern-hostgroups, #modern-servicegroups) .headertable > tbody > tr { gap:16px; }
+:is(#modern-hostgroups, #modern-servicegroups) .headertable > tbody > tr > td,
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card { border:1px solid var(--cgi-border); border-radius:13px; padding:18px; background:var(--cgi-panel); box-shadow:inset 0 1px 0 rgba(128,155,184,.04); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-body { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-groups { display:block; border:0; padding:0; background:transparent; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-groups > tbody > tr:has(> .hg-group-card) { display:contents; }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="summary"] .hg-group-card { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 18px; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card > div.status:first-child { margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--cgi-border); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card > div.status:first-child > a:first-child,
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="summary"] .hg-group-card > td:first-child > a:first-child { font-size:16px; font-weight:650; color:var(--cgi-link); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table { width:100%; table-layout:auto; border-spacing:0; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > tr > :is(td,th) { padding:10px 7px; font-size:12px; overflow-wrap:anywhere; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > tr > th { color:var(--cgi-muted); font-weight:600; border-bottom:1px solid var(--cgi-border); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > tr > td { border-bottom:1px solid color-mix(in srgb,var(--cgi-border),transparent 35%); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > tr:last-child > td { border-bottom:0; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > tr > td:first-child { width:34%; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > tr > td:first-child a { color:var(--cgi-link); font-weight:600; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > tr > td:first-child :is(table,tbody,tr,td) { background:transparent !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card > div.status:has(> .hg-host-table) { overflow:visible; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table { min-width:0; }
 @media (max-width:1100px) {
-    #modern-hostgroups .hg-group-body { grid-template-columns:minmax(0,1fr); }
+    :is(#modern-hostgroups, #modern-servicegroups) .hg-group-body { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:768px) {
-    html:root body#modern-hostgroups { zoom:1; padding:18px 12px 24px; }
-    #modern-hostgroups .headertable > tbody > tr { grid-template-columns:minmax(0,1fr); }
+    html:root body:is(#modern-hostgroups, #modern-servicegroups) { zoom:1; padding:18px 12px 24px; }
+    :is(#modern-hostgroups, #modern-servicegroups) .headertable > tbody > tr { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:600px) {
-    #modern-hostgroups .hg-nav a { font-size:13px; padding:10px 13px; }
-    #modern-hostgroups .hg-group-card { padding:14px; }
-    #modern-hostgroups[data-group-view="summary"] .hg-group-card { grid-template-columns:minmax(0,1fr); }
-    #modern-hostgroups .hg-host-table,
-    #modern-hostgroups .hg-host-table > tbody { display:block; width:100%; }
-    #modern-hostgroups .hg-host-table > tbody > tr:first-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-    #modern-hostgroups .hg-host-table > tbody > .hg-member-row { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; padding:12px 0; border-top:1px solid var(--cgi-border); }
-    #modern-hostgroups .hg-host-table > tbody > .hg-member-row > td { display:block; width:auto; padding:0; border:0; min-width:0; }
-    #modern-hostgroups .hg-host-table > tbody > .hg-member-row > td:first-child,
-    #modern-hostgroups .hg-host-table > tbody > .hg-member-row > td:last-child { grid-column:1 / -1; }
+    :is(#modern-hostgroups, #modern-servicegroups) .hg-nav a { font-size:13px; padding:10px 13px; }
+    :is(#modern-hostgroups, #modern-servicegroups) .hg-group-card { padding:14px; }
+    :is(#modern-hostgroups, #modern-servicegroups)[data-group-view="summary"] .hg-group-card { grid-template-columns:minmax(0,1fr); }
+    :is(#modern-hostgroups, #modern-servicegroups) .hg-host-table,
+    :is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody { display:block; width:100%; }
+    :is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > tr:first-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    :is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > .hg-member-row { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; padding:12px 0; border-top:1px solid var(--cgi-border); }
+    :is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > .hg-member-row > td { display:block; width:auto; padding:0; border:0; min-width:0; }
+    :is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > .hg-member-row > td:first-child,
+    :is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > .hg-member-row > td:last-child { grid-column:1 / -1; }
 }
 /* Neutral native table surfaces; state badges retain their semantic colors. */
-#modern-hostgroups .headertable > tbody > tr > td:last-child { display:block !important; }
-#modern-hostgroups .hg-filters > tbody > tr { display:block; }
-#modern-hostgroups .hg-filters > tbody > tr > td { display:none; }
-#modern-hostgroups .hg-filters > tbody > tr > td:has(table.filter) { display:block; width:100%; }
-#modern-hostgroups .hg-filters table.filter { max-width:100%; margin:0; }
-#modern-hostgroups .hg-group-card { background:var(--cgi-panel) !important; }
-#modern-hostgroups[data-group-view="summary"] .hg-group-card > td { background:transparent !important; border:0 !important; border-radius:0; box-shadow:none; }
-#modern-hostgroups[data-group-view="summary"] .hg-group-card > td:first-child { border-bottom:1px solid var(--cgi-border) !important; }
-#modern-hostgroups .hg-member-row,
-#modern-hostgroups .hg-member-row > td { background:transparent !important; color:var(--cgi-text) !important; border-radius:0 !important; box-shadow:none !important; }
-#modern-hostgroups .hg-member-row > td:nth-child(2) { white-space:nowrap; width:auto; }
-#modern-hostgroups .hg-member-row a::before { content:none !important; }
-#modern-hostgroups .hg-host-state { display:inline-flex; padding:3px 8px; border-radius:5px; font-size:10px; font-weight:650; letter-spacing:.2px; white-space:nowrap; color:var(--cgi-text); background:var(--cgi-panel-alt); }
-#modern-hostgroups .hg-host-state[data-state="up"] { color:var(--cgi-ok-text); background:var(--cgi-ok); }
-#modern-hostgroups .hg-host-state[data-state="down"] { color:var(--cgi-critical-text); background:var(--cgi-critical); }
-#modern-hostgroups .hg-host-state[data-state="unreachable"] { color:var(--cgi-unknown-text); background:var(--cgi-unknown); }
-#modern-hostgroups td:is(.miniStatusUNKNOWN,.miniStatusUNREACHABLE) :is(table,tbody,tr,td,a,span) { color:var(--cgi-unknown-text) !important; background:transparent !important; }
-#modern-hostgroups td:is(.miniStatusUP,.miniStatusOK) :is(table,tbody,tr,td,a,span) { color:var(--cgi-ok-text) !important; background:transparent !important; }
-#modern-hostgroups td:is(.miniStatusWARNING) :is(table,tbody,tr,td,a,span) { color:var(--cgi-warning-text) !important; background:transparent !important; }
-#modern-hostgroups td:is(.miniStatusDOWN,.miniStatusCRITICAL) :is(table,tbody,tr,td,a,span) { color:var(--cgi-critical-text) !important; background:transparent !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .headertable > tbody > tr > td:last-child { display:block !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-filters > tbody > tr { display:block; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-filters > tbody > tr > td { display:none; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-filters > tbody > tr > td:has(table.filter) { display:block; width:100%; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-filters table.filter { max-width:100%; margin:0; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card { background:var(--cgi-panel) !important; }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="summary"] .hg-group-card > td { background:transparent !important; border:0 !important; border-radius:0; box-shadow:none; }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="summary"] .hg-group-card > td:first-child { border-bottom:1px solid var(--cgi-border) !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-member-row,
+:is(#modern-hostgroups, #modern-servicegroups) .hg-member-row > td { background:transparent !important; color:var(--cgi-text) !important; border-radius:0 !important; box-shadow:none !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-member-row > td:nth-child(2) { white-space:nowrap; width:auto; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-member-row a::before { content:none !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-state { display:inline-flex; padding:3px 8px; border-radius:5px; font-size:10px; font-weight:650; letter-spacing:.2px; white-space:nowrap; color:var(--cgi-text); background:var(--cgi-panel-alt); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-state[data-state="up"] { color:var(--cgi-ok-text); background:var(--cgi-ok); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-state[data-state="down"] { color:var(--cgi-critical-text); background:var(--cgi-critical); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-state[data-state="unreachable"] { color:var(--cgi-unknown-text); background:var(--cgi-unknown); }
+:is(#modern-hostgroups, #modern-servicegroups) td:is(.miniStatusUNKNOWN,.miniStatusUNREACHABLE) :is(table,tbody,tr,td,a,span) { color:var(--cgi-unknown-text) !important; background:transparent !important; }
+:is(#modern-hostgroups, #modern-servicegroups) td:is(.miniStatusUP,.miniStatusOK) :is(table,tbody,tr,td,a,span) { color:var(--cgi-ok-text) !important; background:transparent !important; }
+:is(#modern-hostgroups, #modern-servicegroups) td:is(.miniStatusWARNING) :is(table,tbody,tr,td,a,span) { color:var(--cgi-warning-text) !important; background:transparent !important; }
+:is(#modern-hostgroups, #modern-servicegroups) td:is(.miniStatusDOWN,.miniStatusCRITICAL) :is(table,tbody,tr,td,a,span) { color:var(--cgi-critical-text) !important; background:transparent !important; }
 
-/* Host Groups: the same instruments as Status, plus service health on each group. */
-html:root body#modern-hostgroups {
+/* Host and Service Groups share the Status instruments and group health bars. */
+html:root body:is(#modern-hostgroups, #modern-servicegroups) {
     --detail-bg:var(--cgi-bg); --detail-panel:var(--cgi-panel); --detail-border:var(--cgi-border);
     --detail-text:var(--cgi-text); --detail-muted:var(--cgi-muted); --detail-link:var(--cgi-link);
     --detail-neutral:var(--cgi-panel-alt);
     --hg-ok:#6bc497; --hg-warning:#e5ca3e; --hg-critical:#f88888; --hg-unknown:#bd9cf2; --hg-pending:#9baabb;
 }
-html:root:is(.light,[data-theme="light"]) body#modern-hostgroups {
+html:root:is(.light,[data-theme="light"]) body:is(#modern-hostgroups, #modern-servicegroups) {
     --hg-ok:#16794f; --hg-warning:#946600; --hg-critical:#bf3542; --hg-unknown:#7e5287; --hg-pending:#4f6280;
 }
-#modern-hostgroups [hidden] { display:none !important; }
-#modern-hostgroups .status-cockpit { max-width:1800px; margin:0 auto 22px; }
-#modern-hostgroups .status-cockpit .headertable { max-width:none; }
-#modern-hostgroups .status-cockpit .headertable > tbody > tr { grid-template-columns:repeat(2,minmax(0,1fr)); }
-#modern-hostgroups .status-cockpit .headertable > tbody > tr > td.status-cockpit-empty-info { display:none !important; }
-#modern-hostgroups .status-cockpit .headertable > tbody > tr > td { padding:16px 18px 12px; }
-#modern-hostgroups .hg-filters { margin:0 auto 20px; }
-#modern-hostgroups .hg-groups { margin-top:0; }
-#modern-hostgroups .hg-group-card { --hg-health:var(--hg-ok); border-top:2px solid color-mix(in srgb,var(--hg-health) 50%,var(--cgi-border)); overflow:hidden; }
-#modern-hostgroups .hg-group-card[data-health="warning"] { --hg-health:var(--hg-warning); }
-#modern-hostgroups .hg-group-card[data-health="critical"] { --hg-health:var(--hg-critical); }
-#modern-hostgroups .hg-group-card[data-health="unknown"] { --hg-health:var(--hg-unknown); }
-#modern-hostgroups .hg-group-card[data-health="pending"] { --hg-health:var(--hg-pending); }
-#modern-hostgroups .hg-group-meta { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; color:var(--cgi-muted); font:12px/1.5 system-ui,sans-serif; }
-#modern-hostgroups .hg-group-meta strong { color:var(--hg-health); font-size:11px; font-weight:650; }
-#modern-hostgroups .hg-health-bar { display:flex; height:4px; overflow:hidden; border-radius:4px; margin-top:10px; background:var(--cgi-panel-alt); }
-#modern-hostgroups [data-state="ok"] { --hg-state:var(--hg-ok); }
-#modern-hostgroups [data-state="warning"] { --hg-state:var(--hg-warning); }
-#modern-hostgroups [data-state="critical"] { --hg-state:var(--hg-critical); }
-#modern-hostgroups [data-state="unknown"] { --hg-state:var(--hg-unknown); }
-#modern-hostgroups [data-state="pending"] { --hg-state:var(--hg-pending); }
-#modern-hostgroups .hg-health-bar > span { background:var(--hg-state); }
-#modern-hostgroups .hg-host-table > tbody > .hg-member-row { transition:background .12s; }
-#modern-hostgroups .hg-host-table > tbody > .hg-member-row:hover { background:var(--cgi-panel-alt) !important; }
-#modern-hostgroups .hg-host-table > tbody > .hg-member-row > td { padding-top:12px !important; padding-bottom:12px !important; }
-#modern-hostgroups td:is(.miniStatusOK,.miniStatusUP) { --hg-state:var(--hg-ok); }
-#modern-hostgroups td.miniStatusWARNING { --hg-state:var(--hg-warning); }
-#modern-hostgroups td:is(.miniStatusCRITICAL,.miniStatusDOWN) { --hg-state:var(--hg-critical); }
-#modern-hostgroups td:is(.miniStatusUNKNOWN,.miniStatusUNREACHABLE) { --hg-state:var(--hg-unknown); }
-#modern-hostgroups td.miniStatusPENDING { --hg-state:var(--hg-pending); }
-#modern-hostgroups td[class*="miniStatus"] { background:color-mix(in srgb,var(--hg-state) 12%,var(--cgi-panel)) !important; color:var(--hg-state) !important; border-radius:5px; }
-#modern-hostgroups td[class*="miniStatus"] :is(table,tbody,tr,td,a,span) { color:var(--hg-state) !important; background:transparent !important; }
-#modern-hostgroups .hg-group-card > div.status:first-child { margin-bottom:12px; }
-#modern-hostgroups .hg-grid-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:1800px; margin:0 auto; }
-#modern-hostgroups[data-group-view="grid"] .hg-group-card { text-align:left; min-width:0; }
-#modern-hostgroups[data-group-view="grid"] .hg-host-table,
-#modern-hostgroups[data-group-view="grid"] .hg-host-table > tbody { display:block; min-width:0; width:100%; }
-#modern-hostgroups[data-group-view="grid"] .hg-host-table > tbody > tr:first-child { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
-#modern-hostgroups[data-group-view="grid"] .hg-member-row { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.8fr) auto; gap:10px; align-items:center; padding:12px 0; border-top:1px solid var(--cgi-border); }
-#modern-hostgroups[data-group-view="grid"] .hg-host-table > tbody > .hg-member-row > td { display:block; padding:0 !important; border:0; width:auto; min-width:0; }
-#modern-hostgroups[data-group-view="grid"] .hg-member-row > td:first-child :is(table,tbody,tr,td) { border:0; padding:0; min-width:0; max-width:100%; background:transparent !important; }
-#modern-hostgroups[data-group-view="grid"] .hg-member-row > td:nth-child(2) { white-space:normal; }
-#modern-hostgroups[data-group-view="grid"] .hg-member-row > td:nth-child(2) > br { display:none; }
-#modern-hostgroups .hg-service-chip { display:inline-flex; align-items:center; max-width:100%; gap:5px; padding:5px 8px; margin:3px 2px 3px 0; border:1px solid color-mix(in srgb,var(--hg-state) 30%,var(--cgi-border)); border-radius:6px; background:color-mix(in srgb,var(--hg-state) 8%,var(--cgi-panel)) !important; color:var(--hg-state) !important; font:550 11px/1.4 system-ui,sans-serif; text-decoration:none; overflow-wrap:anywhere; white-space:normal; }
-#modern-hostgroups .hg-service-chip:hover { background:color-mix(in srgb,var(--hg-state) 18%,var(--cgi-panel)) !important; text-decoration:underline; }
-#modern-hostgroups .hg-service-chip:focus-visible { outline:2px solid var(--cgi-link); outline-offset:2px; }
+:is(#modern-hostgroups, #modern-servicegroups) [hidden] { display:none !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit { max-width:1800px; margin:0 auto 22px; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit .headertable { max-width:none; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit .headertable > tbody > tr { grid-template-columns:repeat(2,minmax(0,1fr)); }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit .headertable > tbody > tr > td.status-cockpit-empty-info { display:none !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit .headertable > tbody > tr > td { padding:16px 18px 12px; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-filters { margin:0 auto 20px; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-groups { margin-top:0; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card { --hg-health:var(--hg-ok); border-top:2px solid color-mix(in srgb,var(--hg-health) 50%,var(--cgi-border)); overflow:hidden; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card[data-health="warning"] { --hg-health:var(--hg-warning); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card[data-health="critical"] { --hg-health:var(--hg-critical); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card[data-health="unknown"] { --hg-health:var(--hg-unknown); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card[data-health="pending"] { --hg-health:var(--hg-pending); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-meta { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; color:var(--cgi-muted); font:12px/1.5 system-ui,sans-serif; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-meta strong { color:var(--hg-health); font-size:11px; font-weight:650; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-health-bar { display:flex; height:4px; overflow:hidden; border-radius:4px; margin-top:10px; background:var(--cgi-panel-alt); }
+:is(#modern-hostgroups, #modern-servicegroups) [data-state="ok"] { --hg-state:var(--hg-ok); }
+:is(#modern-hostgroups, #modern-servicegroups) [data-state="warning"] { --hg-state:var(--hg-warning); }
+:is(#modern-hostgroups, #modern-servicegroups) [data-state="critical"] { --hg-state:var(--hg-critical); }
+:is(#modern-hostgroups, #modern-servicegroups) [data-state="unknown"] { --hg-state:var(--hg-unknown); }
+:is(#modern-hostgroups, #modern-servicegroups) [data-state="pending"] { --hg-state:var(--hg-pending); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-health-bar > span { background:var(--hg-state); }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > .hg-member-row { transition:background .12s; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > .hg-member-row:hover { background:var(--cgi-panel-alt) !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > .hg-member-row > td { padding-top:12px !important; padding-bottom:12px !important; }
+:is(#modern-hostgroups, #modern-servicegroups) td:is(.miniStatusOK,.miniStatusUP) { --hg-state:var(--hg-ok); }
+:is(#modern-hostgroups, #modern-servicegroups) td.miniStatusWARNING { --hg-state:var(--hg-warning); }
+:is(#modern-hostgroups, #modern-servicegroups) td:is(.miniStatusCRITICAL,.miniStatusDOWN) { --hg-state:var(--hg-critical); }
+:is(#modern-hostgroups, #modern-servicegroups) td:is(.miniStatusUNKNOWN,.miniStatusUNREACHABLE) { --hg-state:var(--hg-unknown); }
+:is(#modern-hostgroups, #modern-servicegroups) td.miniStatusPENDING { --hg-state:var(--hg-pending); }
+:is(#modern-hostgroups, #modern-servicegroups) td[class*="miniStatus"] { background:color-mix(in srgb,var(--hg-state) 12%,var(--cgi-panel)) !important; color:var(--hg-state) !important; border-radius:5px; }
+:is(#modern-hostgroups, #modern-servicegroups) td[class*="miniStatus"] :is(table,tbody,tr,td,a,span) { color:var(--hg-state) !important; background:transparent !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card > div.status:first-child { margin-bottom:12px; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-grid-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:1800px; margin:0 auto; }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-group-card { text-align:left; min-width:0; }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-host-table,
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-host-table > tbody { display:block; min-width:0; width:100%; }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-host-table > tbody > tr:first-child { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-member-row { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.8fr) auto; gap:10px; align-items:center; padding:12px 0; border-top:1px solid var(--cgi-border); }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-host-table > tbody > .hg-member-row > td { display:block; padding:0 !important; border:0; width:auto; min-width:0; }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-member-row > td:first-child :is(table,tbody,tr,td) { border:0; padding:0; min-width:0; max-width:100%; background:transparent !important; }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-member-row > td:nth-child(2) { white-space:normal; }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-member-row > td:nth-child(2) > br { display:none; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-service-chip { display:inline-flex; align-items:center; max-width:100%; gap:5px; padding:5px 8px; margin:3px 2px 3px 0; border:1px solid color-mix(in srgb,var(--hg-state) 30%,var(--cgi-border)); border-radius:6px; background:color-mix(in srgb,var(--hg-state) 8%,var(--cgi-panel)) !important; color:var(--hg-state) !important; font:550 11px/1.4 system-ui,sans-serif; text-decoration:none; overflow-wrap:anywhere; white-space:normal; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-service-chip:hover { background:color-mix(in srgb,var(--hg-state) 18%,var(--cgi-panel)) !important; text-decoration:underline; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-service-chip:focus-visible { outline:2px solid var(--cgi-link); outline-offset:2px; }
 @media (max-width:1100px) {
-    #modern-hostgroups .hg-grid-groups { grid-template-columns:minmax(0,1fr); }
+    :is(#modern-hostgroups, #modern-servicegroups) .hg-grid-groups { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:850px) {
-    #modern-hostgroups .status-cockpit .headertable > tbody > tr { grid-template-columns:minmax(0,1fr); }
+    :is(#modern-hostgroups, #modern-servicegroups) .status-cockpit .headertable > tbody > tr { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:600px) {
-    #modern-hostgroups[data-group-view="grid"] .hg-member-row { grid-template-columns:minmax(0,1fr) auto; }
-    #modern-hostgroups[data-group-view="grid"] .hg-host-table > tbody > .hg-member-row > td:first-child { grid-column:1; }
-    #modern-hostgroups[data-group-view="grid"] .hg-member-row > td:nth-child(2) { grid-column:1 / -1; grid-row:2; }
-    #modern-hostgroups[data-group-view="grid"] .hg-host-table > tbody > .hg-member-row > td:last-child { grid-column:2; grid-row:1; }
+    :is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-member-row { grid-template-columns:minmax(0,1fr) auto; }
+    :is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-host-table > tbody > .hg-member-row > td:first-child { grid-column:1; }
+    :is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-member-row > td:nth-child(2) { grid-column:1 / -1; grid-row:2; }
+    :is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-host-table > tbody > .hg-member-row > td:last-child { grid-column:2; grid-row:1; }
 }
-#modern-hostgroups .status-cockpit :is(table.hostTotals,table.serviceTotals) { width:100%; table-layout:fixed; border-spacing:4px 2px; }
-#modern-hostgroups .status-cockpit :is(table.hostTotals,table.serviceTotals) th { padding:2px; font-size:11px; text-align:center; }
-#modern-hostgroups .status-cockpit :is(div.hostTotals,div.serviceTotals) { text-align:left; font-size:13px; font-weight:600; margin-bottom:8px; color:var(--cgi-text); }
-#modern-hostgroups .status-cockpit td.hg-total-zero,
-#modern-hostgroups .status-cockpit td.hg-total-zero :is(a,a *) { background:var(--cgi-panel-alt) !important; color:var(--cgi-muted) !important; }
-#modern-hostgroups .status-cockpit-native-info :is(table.infoBox,td.infoBox,table.linkBox,td.linkBox) { padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
-#modern-hostgroups .status-cockpit-native-info .linkBox { margin-top:10px; }
-#modern-hostgroups[data-group-view="grid"] .hg-group-card > div.status:first-child { text-align:left; font-size:12px; color:var(--cgi-muted); }
-#modern-hostgroups[data-group-view="grid"] .hg-group-card > div.status:first-child > a:first-child { font-size:16px; font-weight:650; color:var(--cgi-link); }
-#modern-hostgroups[data-group-view="grid"] .hg-host-table,
-#modern-hostgroups[data-group-view="grid"] .hg-host-table > tbody { border:0; background:transparent; }
-#modern-hostgroups .status-cockpit-ops { gap:10px; }
-#modern-hostgroups .hg-host-table > tbody > .hg-member-row > td:first-child :is(a,a *) { color:var(--cgi-link) !important; }
-#modern-hostgroups .hg-host-table > tbody > .hg-member-row > td:last-child > a { color:var(--cgi-muted) !important; }
-#modern-hostgroups .status-cockpit :is(div.hostTotals,div.serviceTotals) { border:0 !important; background:transparent !important; padding:0; border-radius:0; }
-#modern-hostgroups :is(table,td,th,a,button) { font-family:inherit; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit :is(table.hostTotals,table.serviceTotals) { width:100%; table-layout:fixed; border-spacing:4px 2px; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit :is(table.hostTotals,table.serviceTotals) th { padding:2px; font-size:11px; text-align:center; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit :is(div.hostTotals,div.serviceTotals) { text-align:left; font-size:13px; font-weight:600; margin-bottom:8px; color:var(--cgi-text); }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit td.hg-total-zero,
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit td.hg-total-zero :is(a,a *) { background:var(--cgi-panel-alt) !important; color:var(--cgi-muted) !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit-native-info :is(table.infoBox,td.infoBox,table.linkBox,td.linkBox) { padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit-native-info .linkBox { margin-top:10px; }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-group-card > div.status:first-child { text-align:left; font-size:12px; color:var(--cgi-muted); }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-group-card > div.status:first-child > a:first-child { font-size:16px; font-weight:650; color:var(--cgi-link); }
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-host-table,
+:is(#modern-hostgroups, #modern-servicegroups)[data-group-view="grid"] .hg-host-table > tbody { border:0; background:transparent; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit-ops { gap:10px; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > .hg-member-row > td:first-child :is(a,a *) { color:var(--cgi-link) !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > .hg-member-row > td:last-child > a { color:var(--cgi-muted) !important; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit :is(div.hostTotals,div.serviceTotals) { border:0 !important; background:transparent !important; padding:0; border-radius:0; }
+:is(#modern-hostgroups, #modern-servicegroups) :is(table,td,th,a,button) { font-family:inherit; }
 
 /* Discreet problem visibility toggle beside the native list title. */
 body.status .status-problem-title-row { width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; text-align:left; }
 body.status .status-problem-title-label { min-width:0; }
-body.status .status-handled-toggle { flex-shrink:0; font:600 12px/1.4 system-ui,sans-serif; padding:8px 12px; min-height:36px; border:1px solid var(--cgi-border); border-radius:6px; background:var(--cgi-panel-alt); color:var(--cgi-text); cursor:pointer; letter-spacing:normal; }
-body.status .status-handled-toggle:hover, body.status .status-handled-toggle[aria-pressed="true"] { color:var(--cgi-link); border-color:var(--cgi-link); }
-body.status .status-handled-toggle:focus-visible { outline:2px solid var(--cgi-link); outline-offset:3px; }
+html:root body.status button.status-handled-toggle { flex-shrink:0; font:600 12px/1.4 system-ui,sans-serif; padding:8px 12px; min-height:36px; border:1px solid var(--cgi-border); border-radius:6px; background:var(--cgi-panel-alt); color:var(--cgi-text); cursor:pointer; letter-spacing:normal; }
+html:root body.status button.status-handled-toggle:hover, html:root body.status button.status-handled-toggle[aria-pressed="true"] { color:var(--cgi-link); border-color:var(--cgi-link); }
+html:root body.status button.status-handled-toggle:focus-visible { outline:2px solid var(--cgi-link); outline-offset:3px; }
 @media (max-width:560px) {
-    body.status .status-handled-toggle { min-height:44px; }
+    html:root body.status button.status-handled-toggle { min-height:44px; }
+}
+
+/* Down host totals use the same solid red and white text as Critical services. */
+html:root:not(.light):not([data-theme="light"]) body.status table.hostTotals td.hostTotalsDOWN,
+html:root:not(.light):not([data-theme="light"]) body.status table.hostTotals td.hostTotalsDOWN :is(a, a *) {
+    background-color: #9c3838 !important;
+    color: #fff !important;
+}
+
+body.status { --status-total-critical: #9c3838; }
+html:is(.light, [data-theme="light"]) body.status { --status-total-critical: var(--state-critical-badge-bg); }
+
+/* No groups configured still gets the same cockpit and a neutral native message. */
+:is(#modern-hostgroups, #modern-servicegroups) .hg-empty-state {
+    max-width:1800px; margin:0 auto 20px; padding:22px;
+    border:1px solid var(--cgi-border); border-radius:13px;
+    background:var(--cgi-panel); color:var(--cgi-muted); font:500 13px/1.5 system-ui,sans-serif;
+    text-align:left;
+}
+
+/* Large group lists keep all native records searchable and linked, while the
+   browser defers layout/paint for cards outside the viewport. Print stays full. */
+@media screen {
+    body.modern-groups .hg-group-card,
+    body.status > div:has(> div.status > a[href*="group="][href*="style=detail"]),
+    body.status > div > table > tbody > tr > td:has(> div.status > a[href*="group="][href*="style=detail"]) {
+        content-visibility: auto;
+        contain-intrinsic-block-size: auto 600px;
+    }
 }

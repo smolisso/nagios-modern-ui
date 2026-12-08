@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.11.2] - 2026-12-08
+
+### Changed
+- Refresh the supplied Host Information, Host Group Summary, Live Overview, Problems and Status screenshots
+- Modernize native Host/Service Trends in the shell with shared matte panels, report settings, state-duration summaries and an accessible timeline backed by native image-map intervals and zoom links; retain the original graph and readable fallback for unsupported maps
+- Use consistent local SVG sidebar icons with distinct group views and host/service problem symbols; fix the duplicate Problems icon and compact control alignment, and provide full accessible submenu labels
+- Apply the shared operational cockpit, group health bars, responsive cards and native Grid service chips to Service Groups Overview, Summary and Grid, preserving CGI filters, links and authorization
+
+### Fixed
+- Keep the Include handled / Exclude handled button the same compact size in Host and Service Problems, overriding generic CGI button typography
+- Avoid forced table layout while reading the native refresh interval, update clock/countdown text without replacing DOM nodes, and defer offscreen group-card rendering
+- Show the shared cockpit on group pages even when no groups are defined, no results match or Nagios denies access; preserve native diagnostic messages
+- Match Host Down totals and chart segments to Service Critical red in both themes, including Host Groups totals and linked counter text
+
+---
+
 ## [0.11.1] - 2026-12-08
 
 ### Changed

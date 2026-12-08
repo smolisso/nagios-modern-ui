@@ -1,6 +1,6 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.11.1-blue)
+![Version](https://img.shields.io/badge/version-0.11.2-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
@@ -56,7 +56,8 @@ deployed web server or actual RRD fetching; graph checks cover host/service list
 - Copy icons for the host name and address on classic Host Information pages inside Modern UI, with a temporary green checkmark after copying
 - Modern Host Information layout inside the shell, with host identity/state, live snapshot metrics, grouped native actions, diagnostics and comments; **Schedule a check of all services on this host** stays prominently visible
 - Matching Service Information layout (`extinfo.cgi?type=2`) with the service state and complete check output, parent-host navigation, check metrics, native service actions and comments; acknowledgement is highlighted only when provided by Nagios
-- Native Host Groups Overview, Summary and Grid share the operational cockpit, host/service rings, refresh countdown, clock and availability; group health bars and clickable Grid service chips preserve Nagios filters, state breakdowns and action links
+- Native Host Groups and Service Groups Overview, Summary and Grid share the operational cockpit, host/service rings, refresh countdown, clock and availability; group health bars and clickable Grid service chips preserve Nagios filters, state breakdowns and action links
+- Host/Service Trends in the shell use shared panels, native report controls and a keyboard-accessible state timeline with native zoom links; the original CGI graph remains available and serves as fallback when map data is unavailable
 - Host logo support via `hostextinfo.cfg`
 - Historical availability snapshots via `live_trend_snapshot.php`
 - Hover graph preview for graphed services through `popup.js`
