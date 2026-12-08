@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 - Apply the shared operational cockpit, group health bars, responsive cards and native Grid service chips to Service Groups Overview, Summary and Grid, preserving CGI filters, links and authorization
 
 ### Fixed
+- Correct the 0.11.2 package layout to include the share/ prefix required by the browser updater; add a release builder and real extraction/overlay checks to prevent publishing an incompatible archive again (packaging correction, 2026-12-09)
 - Keep the Include handled / Exclude handled button the same compact size in Host and Service Problems, overriding generic CGI button typography
 - Avoid forced table layout while reading the native refresh interval, update clock/countdown text without replacing DOM nodes, and defer offscreen group-card rendering
 - Show the shared cockpit on group pages even when no groups are defined, no results match or Nagios denies access; preserve native diagnostic messages

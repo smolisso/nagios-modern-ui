@@ -251,6 +251,17 @@ automatic reload. Pages without that countdown retain the static footer. Both
 frames reserve space above it, so it never covers the last rows or sidebar items.
 The footer follows the selected dark/light theme and reduced-motion preference.
 
+## Building a release package
+
+Run `python3 scripts/build-release.py` from the checkout, then
+`php scripts/check-release.php` in a PHP environment with the Zip extension.
+The ZIP must contain `share/index.php`, `share/stylesheets/...`, and the other
+files under a single `share/` prefix. A ZIP containing `index.php` at its root
+is rejected by the browser updater. The builder checks source/archive parity;
+the PHP check runs the real extractor and overlay installer in a temporary
+directory, verifies local configuration preservation, and rejects unsafe paths
+and symlinks. Local `config.php` files are excluded from the package.
+
 ## Browser updates
 
 Click **Check updates** in the sidebar. When a newer release is available, users
