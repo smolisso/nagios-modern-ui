@@ -3192,3 +3192,13 @@ html:root:is(.light,[data-theme="light"]) body#modern-hostgroups {
 #modern-hostgroups .hg-host-table > tbody > .hg-member-row > td:last-child > a { color:var(--cgi-muted) !important; }
 #modern-hostgroups .status-cockpit :is(div.hostTotals,div.serviceTotals) { border:0 !important; background:transparent !important; padding:0; border-radius:0; }
 #modern-hostgroups :is(table,td,th,a,button) { font-family:inherit; }
+
+/* Discreet problem visibility toggle beside the native list title. */
+body.status .status-problem-title-row { width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; text-align:left; }
+body.status .status-problem-title-label { min-width:0; }
+body.status .status-handled-toggle { flex-shrink:0; font:600 12px/1.4 system-ui,sans-serif; padding:8px 12px; min-height:36px; border:1px solid var(--cgi-border); border-radius:6px; background:var(--cgi-panel-alt); color:var(--cgi-text); cursor:pointer; letter-spacing:normal; }
+body.status .status-handled-toggle:hover, body.status .status-handled-toggle[aria-pressed="true"] { color:var(--cgi-link); border-color:var(--cgi-link); }
+body.status .status-handled-toggle:focus-visible { outline:2px solid var(--cgi-link); outline-offset:3px; }
+@media (max-width:560px) {
+    body.status .status-handled-toggle { min-height:44px; }
+}

@@ -575,16 +575,13 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 .problem-menu-icon { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .problem-category { margin: 3px 0 6px; }
 .problem-category-title { padding: 5px 3px; color: var(--cgi-muted); font-size: 10px; font-weight: 600; }
-.navgroup-problems .nav-inline-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; width: 100%; }
+.navgroup-problems .nav-inline-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; width: 100%; }
 .navgroup-problems .nav-inline-links .navlink { min-width: 0; justify-content: center; padding: 8px 5px; border-radius: 6px; }
 .navgroup-problems .navlink-text { font-size: 10px; }
-.navgroup-problems .problem-unhandled .navlink-text { color: var(--cgi-link); }
 body.compact .problem-category-title { display: none; }
 body.compact .navgroup-problems > .navgroup-label::before { display: none; }
 body.compact .navgroup-problems .nav-inline-links { display: flex; flex-direction: column; align-items: center; }
 body.compact .navgroup-problems .navlink[data-icon]::before { display: inline-flex; }
-body.compact .problem-unhandled { position: relative; }
-body.compact .problem-unhandled::after { content: ''; position: absolute; right: 5px; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--cgi-link); }
 
 .navbarsearch {
 	margin-top: 8px;
@@ -1004,15 +1001,13 @@ html.light .update-status.is-error,
 					<li class="problem-category">
 						<div class="problem-category-title">Services</div>
 						<div class="nav-inline-links" role="group" aria-label="Service problems">
-							<a class="navlink" data-icon="≣" aria-label="All service problems" title="All service problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all&amp;servicestatustypes=28&hostprops=42" target="<?php echo $link_target;?>"><span class="navlink-text">All problems</span></a>
-							<a class="navlink problem-unhandled" data-icon="≣" aria-label="Unhandled service problems" title="Unhandled service problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all&amp;type=detail&amp;hoststatustypes=3&amp;serviceprops=10&amp;servicestatustypes=28" target="<?php echo $link_target;?>"><span class="navlink-text">Unhandled</span></a>
+							<a class="navlink" data-icon="≣" aria-label="All service problems" title="All service problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all&amp;servicestatustypes=28&amp;serviceprops=10&amp;hostprops=10" target="<?php echo $link_target;?>"><span class="navlink-text">All problems</span></a>
 						</div>
 					</li>
 					<li class="problem-category">
 						<div class="problem-category-title">Hosts</div>
 						<div class="nav-inline-links" role="group" aria-label="Host problems">
-							<a class="navlink" data-icon="▣" aria-label="All host problems" title="All host problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail&amp;hoststatustypes=12" target="<?php echo $link_target;?>"><span class="navlink-text">All problems</span></a>
-							<a class="navlink problem-unhandled" data-icon="▣" aria-label="Unhandled host problems" title="Unhandled host problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail&amp;hoststatustypes=12&amp;hostprops=42" target="<?php echo $link_target;?>"><span class="navlink-text">Unhandled</span></a>
+							<a class="navlink" data-icon="▣" aria-label="All host problems" title="All host problems" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail&amp;hoststatustypes=12&amp;hostprops=10" target="<?php echo $link_target;?>"><span class="navlink-text">All problems</span></a>
 						</div>
 					</li>
 				</ul>

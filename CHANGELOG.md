@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.11.1] - 2026-12-08
+
+### Changed
+- Simplify Problems navigation to one All problems entry for services and hosts; open unhandled results by default and add an Include handled toggle backed by native Nagios filters before pagination
+- Show only unhandled problems in Live Overview Active incidents by default, with a persistent Include handled / Exclude handled toggle, filtered host/problem counts and explicit empty states
+- Place a more visible Include handled / Exclude handled button beside native Host/Service Problems titles and keep its action label synchronized on Live Overview
+- Translate the availability trend caption to Overall
+- Refresh Live Overview dark/light and Service Problems screenshots
+- Treat service incidents under acknowledged hosts or hosts in scheduled maintenance as handled, preserving the complete snapshot for totals, health map and ownership
+
+---
+
 ## [0.11.0] - 2026-12-08
 
 ### Fixed

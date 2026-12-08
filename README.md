@@ -1,6 +1,6 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.11.0-blue)
+![Version](https://img.shields.io/badge/version-0.11.1-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
@@ -50,6 +50,7 @@ deployed web server or actual RRD fetching; graph checks cover host/service list
 - Responsive `index.php` shell and a modernized `side.php`
 - Compact/expanded sidebar navigation with active page highlighting
 - `live.php` modern live overview sourced directly from `status.dat`, with 11 movable and individually hideable widgets; host links and incident cards open native Host Information (`extinfo.cgi?type=1`) enhanced by the Modern UI shell
+- Active incidents and native Host/Service Problems default to unhandled incidents, with an Include handled / Exclude handled toggle; service handling includes acknowledged hosts and host maintenance
 - `problems.php` modern problems view with severity-first triage and host autocomplete in the search filter
 - `nagiosgraph_modern/` modern graph frontend for existing Nagiosgraph RRD data, with host autocomplete in `show.php`
 - Copy icons for the host name and address on classic Host Information pages inside Modern UI, with a temporary green checkmark after copying

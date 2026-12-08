@@ -578,7 +578,7 @@
         bar.title = new Date(sample.timestamp * 1000).toLocaleString('it-IT') + ' · ' + sample.value.toFixed(1) + '%';
         trendBars.appendChild(bar);
       });
-      trendNote.textContent = 'Complessiva · ' + lower.toFixed(1) + '–' + upper.toFixed(1) + '%';
+      trendNote.textContent = 'Overall · ' + lower.toFixed(1) + '–' + upper.toFixed(1) + '%';
     }
     // Read the same snapshot used by live.php, once per page load.
     view.fetch(new URL('live_trend_snapshot.json', baseURL).href, {
@@ -831,6 +831,50 @@
     if (scale) scale.remove();
   }
 
+  // Let Nagios filter the complete result before sorting/pagination, rather than
+  // hiding only the rows loaded on the current page.
+  function addProblemHandlingFilter(doc, current) {
+    if (doc.querySelector('.status-handled-toggle')) return;
+    var style = lastParam(current, 'style') || 'detail';
+    var hosts = style === 'hostdetail' && lastParam(current, 'hoststatustypes') === '12';
+    var services = style === 'detail' && lastParam(current, 'servicestatustypes') === '28';
+    if (!hosts && !services) return;
+    var title = doc.querySelector('table.pageTitle .statusTitle');
+    if (!title) return;
+    // Native bit masks: 2 = not in downtime, 8 = unacknowledged.
+    var hostProps = Number(lastParam(current, 'hostprops')) || 0;
+    var serviceProps = Number(lastParam(current, 'serviceprops')) || 0;
+    var includeHandled = !(hostProps & 15) && (!services || !(serviceProps & 15));
+    var unhandledOnly = (hostProps & 10) === 10 && (!services || (serviceProps & 10) === 10);
+    var target = new URL(current.href);
+    function setHandling(name, value) {
+      // Clear both positive/negative ACK and downtime flags, keep other filters.
+      var next = (value & ~15) | (includeHandled ? 10 : 0);
+      target.searchParams.delete(name);
+      if (next) target.searchParams.set(name, String(next));
+    }
+    setHandling('hostprops', hostProps);
+    if (services) setHandling('serviceprops', serviceProps);
+    // A previous page offset may exceed the new filtered result count.
+    target.searchParams.delete('start');
+    var row = doc.createElement('div');
+    row.className = 'status-problem-title-row';
+    var label = doc.createElement('span');
+    label.className = 'status-problem-title-label';
+    while (title.firstChild) label.appendChild(title.firstChild);
+    var toggle = doc.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'status-handled-toggle';
+    toggle.textContent = includeHandled ? 'Exclude handled' : 'Include handled';
+    toggle.setAttribute('aria-pressed', String(includeHandled));
+    toggle.title = includeHandled ? 'All problems, including acknowledged incidents and maintenance.'
+      : unhandledOnly ? 'Unhandled only. Include acknowledged incidents and maintenance.'
+      : 'Custom handling filters are active. Include acknowledged incidents and maintenance.';
+    toggle.addEventListener('click', function () { doc.defaultView.location.assign(target.href); });
+    row.append(label, toggle);
+    title.appendChild(row);
+  }
+
   window.enhanceNagiosStatusSorting = function (frame) {
     try {
       var doc = frame && frame.contentDocument;
@@ -843,6 +887,7 @@
       enhanceHostgroups(doc, current);
       addLiveIndicator(doc);
       addStatusDashboard(doc);
+      addProblemHandlingFilter(doc, current);
       var table = doc.querySelector('body.status > table.status:has(> tbody > tr > th:nth-child(7))');
       if (!table) return;
       var toolbar = doc.getElementById('pagelimit');

@@ -6,6 +6,19 @@ if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
 }
 
 
+/** Services inherit handling from their parent host without changing object state. */
+function modernUiLiveIncidentHandling(array $row, array $host = []): array
+{
+    $flags = [
+        'acknowledged' => (int) ($row['problem_has_been_acknowledged'] ?? 0) > 0,
+        'downtime' => (int) ($row['scheduled_downtime_depth'] ?? 0) > 0,
+        'host_acknowledged' => (int) ($host['problem_has_been_acknowledged'] ?? 0) > 0,
+        'host_downtime' => (int) ($host['scheduled_downtime_depth'] ?? 0) > 0,
+    ];
+    $flags['unhandled'] = !in_array(true, $flags, true);
+    return $flags;
+}
+
 /** Preserve severity/recency order while collecting complete host groups. */
 function modernUiGroupLiveIncidents(array $incidents): array
 {
@@ -51,7 +64,8 @@ function modernUiLiveWidgetData(array $hosts, array $services, array $incidents,
     $ages = [0, 0, 0, 0];
     $unknownAge = 0;
     foreach ($incidents as $incident) {
-        if (!empty($incident['acknowledged']) || !empty($incident['downtime'])) $handled++;
+        if (!empty($incident['acknowledged']) || !empty($incident['downtime'])
+            || !empty($incident['host_acknowledged']) || !empty($incident['host_downtime'])) $handled++;
         $changed = (int) ($incident['last_state_change'] ?? 0);
         if ($changed <= 0 || $changed > $now) { $unknownAge++; continue; }
         $age = $now - $changed;

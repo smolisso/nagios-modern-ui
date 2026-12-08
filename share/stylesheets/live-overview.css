@@ -266,3 +266,14 @@ body.live-overview #live-extra-widgets > .panel { grid-column:span 4; }
     body.live-overview .lw-is-editing .lw-handle, body.live-overview :is(.lw-toolbar,.lw-picker) button { min-height:44px; min-width:44px; }
     body.live-overview .lw-options label, body.live-overview .lw-host-select { min-height:44px; }
 }
+
+/* Active incidents keep their own filter; other widgets retain the full snapshot. */
+body.live-overview .incident-filter-controls { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+body.live-overview .incident-handled-toggle { font:600 12px/1.4 system-ui,sans-serif; color:var(--detail-text); background:var(--detail-neutral); border:1px solid var(--detail-border); border-radius:6px; padding:8px 11px; min-height:36px; cursor:pointer; }
+body.live-overview .incident-handled-toggle:hover, body.live-overview .incident-handled-toggle[aria-pressed="true"] { color:var(--detail-link); border-color:var(--detail-link); }
+body.live-overview .incident-handled-toggle:focus-visible { outline:2px solid var(--detail-link); outline-offset:3px; }
+@media (max-width:560px) {
+    body.live-overview .incidents-panel .panel-head { flex-wrap:wrap; }
+    body.live-overview .incident-filter-controls { align-items:flex-start; }
+    body.live-overview .incident-handled-toggle { min-height:44px; }
+}

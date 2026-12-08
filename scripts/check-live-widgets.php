@@ -46,4 +46,17 @@ check(array_column($groups, 'host_name'), ['idrac', 'web'], 'host priority follo
 check(count($groups[0]['incidents']), 15, 'complete groups include problems beyond the old 12-incident cap');
 check(array_column(array_slice($groups[0]['incidents'], 0, 2), 'service_description'), ['Info iDRAC', 'BATTERY'], 'service priority preserved inside host');
 check(modernUiGroupLiveIncidents([]), [], 'empty grouping');
+$unhandled = modernUiLiveIncidentHandling([]);
+check($unhandled['unhandled'], true, 'missing handling fields default to unhandled');
+foreach (['problem_has_been_acknowledged', 'scheduled_downtime_depth'] as $field) {
+    check(modernUiLiveIncidentHandling([$field => 1])['unhandled'], false, 'object handled: ' . $field);
+    check(modernUiLiveIncidentHandling([], [$field => 2])['unhandled'], false, 'parent handled: ' . $field);
+    check(modernUiLiveIncidentHandling([], [$field => 0])['unhandled'], true, 'parent not handled: ' . $field);
+}
+$inherited = modernUiLiveIncidentHandling([], ['scheduled_downtime_depth' => 1]);
+check($inherited['downtime'], false, 'host maintenance does not rewrite service downtime');
+check($inherited['host_downtime'], true, 'host maintenance reason retained');
+$ownership = modernUiLiveWidgetData([], [], [$inherited, $unhandled], $now);
+check($ownership['handled'], 1, 'ownership includes inherited maintenance');
+check($ownership['total'], 2, 'handling filter does not truncate aggregate snapshot');
 echo "Live widget aggregation checks passed\n";

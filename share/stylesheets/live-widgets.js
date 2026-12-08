@@ -1,6 +1,46 @@
 (() => {
   'use strict';
   const root = document.querySelector('body.live-overview');
+  const incidents = root?.querySelector('[data-widget="incidents"]');
+  const handledToggle = incidents?.querySelector('.incident-handled-toggle');
+  if (handledToggle) {
+    const groups = [...incidents.querySelectorAll('.incident-host-group')];
+    const list = incidents.querySelector('#live-incidents-list');
+    const empty = incidents.querySelector('[data-incidents-empty]');
+    const emptyMessage = empty.textContent;
+    const storageKey = 'nagios.live.incidents.include-handled:'+location.pathname;
+    let includeHandled = false;
+    try { includeHandled = localStorage.getItem(storageKey) === 'true'; } catch (error) {}
+    function filterIncidents() {
+      let hosts = 0, problems = 0, handled = 0;
+      groups.forEach(group => {
+        let visible = 0;
+        group.querySelectorAll('[data-unhandled]').forEach(row => {
+          const unhandled = row.dataset.unhandled === 'true';
+          if (!unhandled) handled++;
+          row.hidden = !includeHandled && !unhandled;
+          if (!row.hidden) visible++;
+        });
+        group.hidden = visible === 0;
+        group.querySelector('[data-incident-group-count]').textContent = visible+' '+(visible === 1 ? 'problem' : 'problems');
+        if (visible) hosts++;
+        problems += visible;
+      });
+      list.hidden = problems === 0;
+      empty.hidden = problems !== 0;
+      empty.textContent = includeHandled && groups.length ? 'No active host or service incidents right now.' : emptyMessage;
+      incidents.querySelector('[data-incident-count]').textContent = hosts+' '+(hosts === 1 ? 'host' : 'hosts')+' · '+problems+' '+(problems === 1 ? 'problem' : 'problems');
+      handledToggle.setAttribute('aria-pressed',String(includeHandled));
+      handledToggle.textContent = (includeHandled ? 'Exclude handled · ' : 'Include handled · ')+handled;
+    }
+    filterIncidents();
+    handledToggle.hidden = false;
+    handledToggle.addEventListener('click',() => {
+      includeHandled = !includeHandled;
+      filterIncidents();
+      try { localStorage.setItem(storageKey,String(includeHandled)); } catch (error) {}
+    });
+  }
   const app = root?.querySelector('.wrap'), grid = document.getElementById('live-widget-grid');
   if (!app || !grid || !root.classList.contains('status-dashboard')) return;
   const cockpit = document.getElementById('live-cockpit');

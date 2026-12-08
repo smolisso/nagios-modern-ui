@@ -112,6 +112,25 @@ try {
         verify($status === 200 && strpos($body, 'href="' . $hostUrl . '"') !== false, $page . ' links host names to native Host Information');
         verify(strpos($body, 'data-card-url="' . $hostUrl . '"') !== false, $page . ' opens native Host Information from host cards');
     }
+    // Live filtering is present in server HTML, even before JavaScript initializes.
+    $originalStatus = file_get_contents($fixture . '/var/status.dat');
+    $mixedStatus = $originalStatus;
+    foreach (['ack' => "problem_has_been_acknowledged=1", 'maintenance' => "scheduled_downtime_depth=2"] as $name => $flag) {
+        $mixedStatus .= "hoststatus {\nhost_name=$name\ncurrent_state=1\nhas_been_checked=1\n$flag\n}\nservicestatus {\nhost_name=$name\nservice_description=HTTP\ncurrent_state=2\nhas_been_checked=1\n}\n";
+    }
+    $mixedStatus .= "servicestatus {\nhost_name=fixture-host\nservice_description=Acknowledged\ncurrent_state=2\nhas_been_checked=1\nproblem_has_been_acknowledged=1\n}\n";
+    $mixedStatus .= "servicestatus {\nhost_name=fixture-host\nservice_description=Maintenance\ncurrent_state=1\nhas_been_checked=1\nscheduled_downtime_depth=1\n}\n";
+    file_put_contents($fixture . '/var/status.dat', $mixedStatus);
+    [$status, $live] = request('live.php');
+    verify($status === 200, 'Live mixed handling fixture renders');
+    verify(substr_count($live, 'data-unhandled="false" hidden') === 6 && substr_count($live, 'data-unhandled="true"') === 1, 'Live hides own and inherited ACK/downtime problems by default');
+    verify(preg_match('/data-incident-count[^>]*>1 host · 1 problem</', $live) === 1, 'Live initial counts match visible unhandled incidents');
+    verify(strpos($live, 'Include handled · 6') !== false && strpos($live, '>host maintenance</span>') !== false, 'Live offers handled toggle and parent maintenance reason');
+    // All-handled state must remain understandable and keep the hidden rows available.
+    file_put_contents($fixture . '/var/status.dat', str_replace('plugin_output=Fixture warning', "problem_has_been_acknowledged=1\nplugin_output=Fixture warning", $originalStatus));
+    [$status, $allHandled] = request('live.php');
+    verify(strpos($allHandled, 'No unhandled incidents. Include handled') !== false && strpos($allHandled, 'data-unhandled="false" hidden') !== false, 'All-handled Live retains incidents behind an explicit empty state');
+    file_put_contents($fixture . '/var/status.dat', $originalStatus);
     foreach (['hostgroups.php', 'hostgroups_summary.php'] as $retired) {
         verify(!is_file($source . '/' . $retired) && request($retired)[0] === 404, $retired . ' is retired');
     }
@@ -120,6 +139,10 @@ try {
     $menu = $groupMenu[0] ?? '';
     verify(substr_count($menu, '<a ') === 3 && strpos($menu, '>Overview<') !== false && strpos($menu, '>Summary<') !== false && strpos($menu, 'navbadge') === false, 'Host Groups menu contains only Overview, Summary and Grid');
     verify(strpos($menu, 'Modern View') === false && strpos($menu, 'Modern Summary') === false && strpos($menu, 'Classic Overview') === false && strpos($menu, 'Classic Summary') === false, 'Retired Host Group menu labels removed');
+    preg_match('/<li class="navgroup navgroup-problems">.*?<\/ul>/s', $sidebar, $problemMenu);
+    $problemLinks = $problemMenu[0] ?? '';
+    verify(substr_count($problemLinks, '<a ') === 2 && substr_count($problemLinks, '>All problems<') === 2 && strpos($problemLinks, '>Unhandled<') === false, 'Problems menu has one entry for services and hosts');
+    verify(strpos($problemLinks, 'servicestatustypes=28&amp;serviceprops=10&amp;hostprops=10') !== false && strpos($problemLinks, 'hoststatustypes=12&amp;hostprops=10') !== false, 'Both problem menu entries default to unacknowledged results outside own/parent maintenance');
     verify(request('modern_ui_status.php')[0] === 200, 'Authenticated program status works');
     [$status, $body] = request('modern_ui_update.php?action=install', 'POST');
     verify($status === 403 && strpos($body, 'Only users authorized') !== false, 'Authenticated non-admin cannot install');

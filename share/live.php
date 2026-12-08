@@ -368,6 +368,9 @@ $summary = [
     'host_unhandled' => 0,
 ];
 
+$hostsByName = [];
+foreach ($hosts as $host) $hostsByName[value_string($host, 'host_name')] = $host;
+
 $incidents = [];
 $oldestProblems = [];
 $noisyHosts = [];
@@ -421,7 +424,8 @@ foreach ($services as $service) {
         $summary['soft_problems']++;
     }
 
-    $unhandled = !is_acknowledged($service) && !is_in_downtime($service);
+    $handling = modernUiLiveIncidentHandling($service, $hostsByName[value_string($service, 'host_name')] ?? []);
+    $unhandled = $handling['unhandled'];
     if ($unhandled) {
         $summary['service_unhandled']++;
     }
@@ -447,7 +451,9 @@ foreach ($services as $service) {
         'attempt' => value_int($service, 'current_attempt') . '/' . max(1, value_int($service, 'max_attempts')),
         'unhandled' => $unhandled,
         'acknowledged' => is_acknowledged($service),
-        'downtime' => is_in_downtime($service),
+        'downtime' => $handling['downtime'],
+        'host_acknowledged' => $handling['host_acknowledged'],
+        'host_downtime' => $handling['host_downtime'],
         'flapping' => is_flapping($service),
         'hard_state' => is_hard_state($service),
         'plugin_output' => value_string($service, 'plugin_output', ''),
@@ -537,6 +543,8 @@ foreach ($hosts as $host) {
 
 usort($incidents, 'compare_by_severity_then_recency');
 $activeIncidentGroups = modernUiGroupLiveIncidents($incidents);
+$unhandledIncidents = array_filter($incidents, static function (array $incident): bool { return $incident['unhandled']; });
+$unhandledHostCount = count(modernUiGroupLiveIncidents($unhandledIncidents));
 
 usort($oldestProblems, static function (array $left, array $right): int {
     return $right['age_seconds'] <=> $left['age_seconds'];
@@ -665,17 +673,19 @@ $liveDashboard = [
                     <div class="panel-head">
                         <div>
                             <h2>Active incidents</h2>
-                            <p>Problems grouped by host, prioritized by severity and latest change.</p>
+                            <p>Unhandled problems by default. Include handled to see acknowledged incidents and maintenance.</p>
                         </div>
-                        <div class="range"><?= count($activeIncidentGroups) ?> <?= count($activeIncidentGroups) === 1 ? 'host' : 'hosts' ?> · <?= count($incidents) ?> <?= count($incidents) === 1 ? 'problem' : 'problems' ?></div>
+                        <div class="incident-filter-controls">
+                            <button type="button" class="incident-handled-toggle" aria-pressed="false" aria-controls="live-incidents-list" hidden>Include handled · <?= count($incidents) - count($unhandledIncidents) ?></button>
+                            <span class="range" data-incident-count aria-live="polite"><?= $unhandledHostCount ?> <?= $unhandledHostCount === 1 ? 'host' : 'hosts' ?> · <?= count($unhandledIncidents) ?> <?= count($unhandledIncidents) === 1 ? 'problem' : 'problems' ?></span>
+                        </div>
                     </div>
 
-                    <?php if ($activeIncidentGroups === []): ?>
-                        <div class="empty-state"><?= $statusFileMtime === false ? 'Live data is unavailable.' : 'No active host or service incidents right now.' ?></div>
-                    <?php else: ?>
-                        <div class="list" tabindex="0" role="region" aria-label="Active incidents list">
+                    <div class="empty-state" data-incidents-empty<?= $unhandledIncidents !== [] ? ' hidden' : '' ?>><?= $statusFileMtime === false ? 'Live data is unavailable.' : ($incidents === [] ? 'No active host or service incidents right now.' : 'No unhandled incidents. Include handled to view acknowledged problems and maintenance.') ?></div>
+                        <div id="live-incidents-list" class="list" tabindex="0" role="region" aria-label="Active incidents list"<?= $unhandledIncidents === [] ? ' hidden' : '' ?>>
                             <?php foreach ($activeIncidentGroups as $groupIndex => $group): ?>
-                                <section class="incident-host-group" aria-labelledby="incident-host-<?= $groupIndex ?>">
+                                <?php $groupUnhandledCount = count(array_filter($group['incidents'], static function (array $incident): bool { return $incident['unhandled']; })); ?>
+                                <section class="incident-host-group" aria-labelledby="incident-host-<?= $groupIndex ?>"<?= $groupUnhandledCount === 0 ? ' hidden' : '' ?>>
                                     <header class="incident-host-heading">
                                         <h3 id="incident-host-<?= $groupIndex ?>" class="incident-host-title">
                                             <span class="host-link-wrap">
@@ -686,7 +696,7 @@ $liveDashboard = [
                                                 <a class="host-link" href="<?= htmlspecialchars(host_detail_url($hostDetailBaseUrl, $group['host_name']), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($group['host_name'], ENT_QUOTES, 'UTF-8') ?></a>
                                             </span>
                                         </h3>
-                                        <span class="range"><?= count($group['incidents']) ?> <?= count($group['incidents']) === 1 ? 'problem' : 'problems' ?></span>
+                                        <span class="range" data-incident-group-count><?= $groupUnhandledCount ?> <?= $groupUnhandledCount === 1 ? 'problem' : 'problems' ?></span>
                                     </header>
                                     <?php foreach ($group['incidents'] as $incident): ?>
                                         <?php
@@ -701,6 +711,7 @@ $liveDashboard = [
                                         ?>
                                         <article
                                             class="incident-row is-clickable <?= htmlspecialchars($incidentSeverityClass, ENT_QUOTES, 'UTF-8') ?>"
+                                            data-unhandled="<?= $incident['unhandled'] ? 'true' : 'false' ?>"<?= !$incident['unhandled'] ? ' hidden' : '' ?>
                                             data-card-url="<?= htmlspecialchars(host_detail_url($hostDetailBaseUrl, $incident['host_name']), ENT_QUOTES, 'UTF-8') ?>"
                                         >
                                             <div>
@@ -746,6 +757,12 @@ $liveDashboard = [
                                                     <?php if ($incident['downtime']): ?>
                                                         <span class="chip">downtime</span>
                                                     <?php endif; ?>
+                                                    <?php if (!empty($incident['host_acknowledged'])): ?>
+                                                        <span class="chip">host acknowledged</span>
+                                                    <?php endif; ?>
+                                                    <?php if (!empty($incident['host_downtime'])): ?>
+                                                        <span class="chip">host maintenance</span>
+                                                    <?php endif; ?>
                                                     <?php if ($incident['flapping']): ?>
                                                         <span class="chip">flapping</span>
                                                     <?php endif; ?>
@@ -762,7 +779,6 @@ $liveDashboard = [
                                 </section>
                             <?php endforeach; ?>
                         </div>
-                    <?php endif; ?>
                 </section>
 
                 <section class="panel list-panel live-oldest-panel" data-widget="oldest">
