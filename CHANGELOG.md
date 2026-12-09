@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.11.3] - 2026-12-09
+
+### Changed
+- Open native host/service/group command confirmations in an accessible modal without leaving the current view; retain native forms, CSRF fields, validation, reset and submission responses, pause CGI refresh during editing, and offer refresh after confirmed submission
+- Make command dialogs narrower and content-sized, hide the embedded information box while retaining the command heading, and collapse native descriptions/instructions under an accessible details control while preserving the original form nodes
+- Restyle cmd.cgi with the shared matte palette, flatter form cards and responsive controls in both themes, including existing Live Overview command dialogs
+
+### Fixed
+- Open the command-page fallback in the current main frame so the shell and selected theme remain active
+- Load modal CSS after cancelling native CGI refresh so a cold cache cannot leave the popup unstyled; ignore the command iframe's initial blank load and clear temporary access warnings when the native form loads
+- Unify native table headers and SVG sorting controls across Host and Service status/problem lists, filtered group details and Scheduling Queue; preserve native sort URLs and keyboard access in both themes
+
+---
+
 ## [0.11.2] - 2026-12-08
 
 ### Changed

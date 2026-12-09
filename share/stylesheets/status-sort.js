@@ -396,6 +396,7 @@
       var choices = element('div', 'status-cockpit-command-choices');
       dialog.appendChild(choices);
       var frame = null;
+      var stopSizing = function () {};
 
       function loadCommand(action) {
         var current = programFlags[action.key];
@@ -423,6 +424,10 @@
             commandDoc.documentElement.setAttribute('data-theme', theme);
             commandDoc.documentElement.classList.add(theme);
             removeNativeNotificationNotice(commandDoc);
+            if (window.modernizeNagiosCommand) window.modernizeNagiosCommand(commandDoc, true);
+            commandDoc.addEventListener('keydown', function (event) {
+              if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); dialog.close(); }
+            });
             var compact = commandDoc.createElement('style');
             compact.textContent = 'body.cmd{zoom:1!important;margin:0!important;padding:12px!important}' +
               'body.cmd>.headertable{display:none!important}' +
@@ -433,6 +438,8 @@
             frame.style.height = '240px';
             frame.style.height = Math.min(Math.max(240, commandDoc.documentElement.scrollHeight + 2),
               Math.max(240, view.innerHeight * .6)) + 'px';
+            stopSizing();
+            if (window.fitNagiosCommandFrame) stopSizing = window.fitNagiosCommandFrame(frame, view);
             var form = commandDoc.querySelector('form input[name="cmd_typ"][value="' + command + '"]');
             form = form && form.closest('form');
             if (form && !form.dataset.cockpitBound) {
@@ -474,8 +481,10 @@
         choices.appendChild(choice);
       });
       dialog.addEventListener('close', function () {
+        stopSizing();
         if (frame) frame.remove();
         dialog.remove();
+        doc.dispatchEvent(new view.CustomEvent('nagios:refresh-pause', { detail: false }));
         if (commandDialog === dialog) {
           commandDialog = null;
           indicator.node.focus();
@@ -483,6 +492,7 @@
       }, { once: true });
       doc.body.appendChild(dialog);
       dialog.showModal();
+      doc.dispatchEvent(new view.CustomEvent('nagios:refresh-pause', { detail: true }));
       if (indicator.actions.length === 1) loadCommand(indicator.actions[0]);
     }
 
@@ -897,6 +907,56 @@
     title.appendChild(row);
   }
 
+  // All native CGI tables share the same sort controls, regardless of column
+  // count or wrapper tables. Only enhance real native header links.
+  function enhanceTableSorting(doc, current) {
+    var direction = lastParam(current, 'sorttype');
+    var option = lastParam(current, 'sortoption');
+    // Native summaries also describe default sorting (not always present in the
+    // URL), especially Scheduling Queue's next-check ordering.
+    var summary = Array.from(doc.querySelectorAll('.statusSort')).find(function (node) {
+      return /^Entries sorted by\b/.test(node.textContent.trim());
+    });
+    var nativeDirection = summary && /\((ascending|descending)\)/i.exec(summary.textContent);
+    var nativeColumn = summary && summary.querySelector('b');
+    if (!direction && nativeDirection) direction = nativeDirection[1].toLowerCase() === 'ascending' ? '1' : '2';
+    var headers = new Map();
+    doc.querySelectorAll('th a[href*="sorttype="][href*="sortoption="]').forEach(function (link) {
+      var target = new URL(link.href);
+      var sortDirection = lastParam(target, 'sorttype');
+      var original = link.querySelector('img');
+      if (!original || target.origin !== current.origin || target.pathname !== current.pathname ||
+          (sortDirection !== '1' && sortDirection !== '2')) return;
+      if (!option && nativeColumn) {
+        var nativeLabel = 'Sort by ' + nativeColumn.textContent.trim() + ' (';
+        var imageLabel = original.getAttribute('title') || original.getAttribute('alt') || '';
+        if (imageLabel.toLowerCase().startsWith(nativeLabel.toLowerCase())) option = lastParam(target, 'sortoption');
+      }
+      var header = link.closest('th');
+      if (!headers.has(header)) { headers.set(header, true); header.removeAttribute('aria-sort'); }
+      var label = original.getAttribute('title') || original.getAttribute('alt') ||
+        'Sort ' + header.textContent.trim() + (sortDirection === '1' ? ' ascending' : ' descending');
+      link.classList.add('status-sort-link');
+      link.setAttribute('aria-label', label);
+      link.setAttribute('title', label);
+      if (!link.querySelector('svg')) {
+        var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '12');
+        svg.setAttribute('height', '12');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        var path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', sortDirection === '1' ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6');
+        svg.appendChild(path);
+        link.appendChild(svg);
+      }
+      var active = sortDirection === direction && lastParam(target, 'sortoption') === option;
+      link.classList.toggle('is-active', active);
+      if (active) header.setAttribute('aria-sort', direction === '1' ? 'ascending' : 'descending');
+    });
+  }
+
   window.enhanceNagiosStatusSorting = function (frame) {
     try {
       var doc = frame && frame.contentDocument;
@@ -904,13 +964,14 @@
       if (!refreshCountdowns.has(doc)) updateFooterRefresh(doc, null);
       var current = new URL(doc.location.href);
       if (!/\.cgi$/.test(current.pathname)) return;
+      enhanceTableSorting(doc, current);
       removeNativeNotificationNotice(doc);
       if (!doc.body.classList.contains('status') || !/\/status\.cgi$/.test(current.pathname)) return;
       enhanceStatusGroups(doc, current);
       addLiveIndicator(doc);
       addStatusDashboard(doc);
       addProblemHandlingFilter(doc, current);
-      var table = doc.querySelector('body.status > table.status:has(> tbody > tr > th:nth-child(7))');
+      var table = doc.querySelector('body.status > table.status:has(> tbody > tr > th:nth-child(7)), body.status > div > table.status:has(> tbody > tr > th:nth-child(5)):not(:has(> tbody > tr > th:nth-child(6)))');
       if (!table) return;
       var toolbar = doc.getElementById('pagelimit');
       var summary = Array.from(doc.querySelectorAll('body > table.pageTitle .statusSort')).find(function (node) {
@@ -921,44 +982,7 @@
         toolbar.classList.add('has-sort-summary');
         toolbar.appendChild(summary);
       }
-      var direction = lastParam(current, 'sorttype');
-      var option = lastParam(current, 'sortoption');
       var headers = table.querySelectorAll(':scope > tbody > tr > th');
-      if (!option && headers.length) {
-        var hostLink = headers[0].querySelector('a[href*="sortoption="]');
-        if (hostLink) option = lastParam(new URL(hostLink.href), 'sortoption');
-      }
-
-      headers.forEach(function (header) {
-        header.removeAttribute('aria-sort');
-        header.querySelectorAll('a[href*="sorttype="][href*="sortoption="]').forEach(function (link) {
-          var target = new URL(link.href);
-          var sortDirection = lastParam(target, 'sorttype');
-          if (sortDirection !== '1' && sortDirection !== '2') return;
-          var original = link.querySelector('img');
-          if (!original) return;
-          var label = original.getAttribute('title') || original.getAttribute('alt') ||
-            'Sort ' + header.textContent.trim() + (sortDirection === '1' ? ' ascending' : ' descending');
-          link.classList.add('status-sort-link');
-          link.setAttribute('aria-label', label);
-          link.setAttribute('title', label);
-          if (!link.querySelector('svg')) {
-            var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.setAttribute('viewBox', '0 0 24 24');
-            svg.setAttribute('width', '12');
-            svg.setAttribute('height', '12');
-            svg.setAttribute('aria-hidden', 'true');
-            svg.setAttribute('focusable', 'false');
-            var path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-            path.setAttribute('d', sortDirection === '1' ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6');
-            svg.appendChild(path);
-            link.appendChild(svg);
-          }
-          var active = sortDirection === direction && lastParam(target, 'sortoption') === option;
-          link.classList.toggle('is-active', active);
-          if (active) header.setAttribute('aria-sort', direction === '1' ? 'ascending' : 'descending');
-        });
-      });
       addOutputDivider(doc, table, headers[6]);
     } catch (error) {
       // Preserve native controls on unrelated, unavailable or cross-origin pages.

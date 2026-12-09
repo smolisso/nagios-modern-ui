@@ -57,6 +57,7 @@ if ($theme != 'dark' && $theme != 'light') {
 	<script src="stylesheets/modern-ui-time.js?v=<?= filemtime(__DIR__ . '/stylesheets/modern-ui-time.js') ?>"></script>
 	<script src="stylesheets/host-copy.js?v=<?= filemtime(__DIR__ . '/stylesheets/host-copy.js') ?>"></script>
 	<script src="stylesheets/host-detail.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/host-detail.js'), filemtime(__DIR__ . '/stylesheets/host-detail.css')) ?>"></script>
+	<script src="stylesheets/command-dialog.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/command-dialog.js'), filemtime(__DIR__ . '/stylesheets/command-dialog.css'), filemtime(__DIR__ . '/stylesheets/cmd.css')) ?>"></script>
 	<script src="stylesheets/status-sort.js?v=<?= filemtime(__DIR__ . '/stylesheets/status-sort.js') ?>"></script>
 	<script src="stylesheets/trends.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/trends.js'), filemtime(__DIR__ . '/stylesheets/trends.css')) ?>"></script>
 
@@ -321,9 +322,10 @@ if ($theme != 'dark' && $theme != 'light') {
 					var href = new URL(link.href);
 					var revisions = {
 						'status.css': '<?= filemtime(__DIR__ . '/stylesheets/status.css') ?>',
+						'cmd.css': '<?= filemtime(__DIR__ . '/stylesheets/cmd.css') ?>',
 						'common.css': '<?= filemtime(__DIR__ . '/stylesheets/common.css') ?>'
 					};
-					var stylesheet = href.pathname.match(/\/stylesheets\/(status\.css|common\.css)$/);
+					var stylesheet = href.pathname.match(/\/stylesheets\/(status\.css|common\.css|cmd\.css)$/);
 					if (!stylesheet) return;
 					var revision = revisions[stylesheet[1]];
 					if (href.searchParams.get('modern-ui') === revision) return;
@@ -447,6 +449,7 @@ if ($theme != 'dark' && $theme != 'light') {
 			if (window.enhanceNagiosHostDetail) window.enhanceNagiosHostDetail(this);
 			if (window.enhanceNagiosTrends) window.enhanceNagiosTrends(this);
 			if (window.enhanceNagiosStatusSorting) window.enhanceNagiosStatusSorting(this);
+			if (window.enhanceNagiosCommands) window.enhanceNagiosCommands(this);
 			applyScale();
 			mainBeforeUnloadBound = false;
 			bindMainBeforeUnload();
@@ -497,6 +500,7 @@ if ($theme != 'dark' && $theme != 'light') {
 		if (window.enhanceNagiosHostDetail) window.enhanceNagiosHostDetail(document.querySelector('iframe[name="main"]'));
 		if (window.enhanceNagiosTrends) window.enhanceNagiosTrends(document.querySelector('iframe[name="main"]'));
 		if (window.enhanceNagiosStatusSorting) window.enhanceNagiosStatusSorting(document.querySelector('iframe[name="main"]'));
+		if (window.enhanceNagiosCommands) window.enhanceNagiosCommands(document.querySelector('iframe[name="main"]'));
 		bindMainBeforeUnload();
 
 		if (window.innerWidth > 768) {

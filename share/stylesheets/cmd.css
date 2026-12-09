@@ -347,3 +347,81 @@ html:root body.cmd form :is(input, select, textarea, button):focus-visible {
     outline: 2px solid var(--cgi-link);
     outline-offset: 3px;
 }
+
+/* Command workspace: shared matte palette, one form card and clear actions. */
+html:root body.cmd:not(.navbar) {
+    background-color:var(--cgi-bg)!important;
+    color:var(--cgi-text)!important;
+    background-image:none!important;
+}
+html:root body.cmd:not(.navbar) > .headertable { margin-bottom:24px; }
+html:root body.cmd:not(.navbar) .cmd-eyebrow { max-width:1040px; margin:24px auto 8px; text-align:left; color:var(--cgi-muted); font:650 10px/1.5 system-ui,sans-serif; letter-spacing:.16em; }
+html:root body.cmd:not(.navbar) .cmdType {
+    width:auto; max-width:1040px; margin:12px auto 24px; padding:0;
+    background:transparent!important; border:0!important; box-shadow:none!important;
+    color:var(--cgi-text)!important; text-align:left; font:650 23px/1.35 system-ui,sans-serif;
+}
+html:root body.cmd:not(.navbar) .optBoxTitle,
+html:root body.cmd:not(.navbar) .descriptionTitle {
+    max-width:1040px; margin:24px auto 10px; padding:0;
+    background:transparent!important; border:0!important; text-align:left;
+    color:var(--cgi-text)!important; font:600 14px/1.5 system-ui,sans-serif;
+}
+html:root body.cmd:not(.navbar) table.optBox:has(> tbody > tr > td > form) {
+    zoom:1; width:100%; max-width:1040px; margin:0 auto;
+    border:1px solid var(--cgi-border); border-radius:10px;
+    background:var(--cgi-panel)!important; padding:18px;
+}
+html:root body.cmd:not(.navbar) table.optBox:has(> tbody > tr > td > form) > tbody > tr > td { padding:0; }
+html:root body.cmd:not(.navbar) form table.optBox {
+    width:100%; padding:0; border:0; border-radius:0; background:transparent!important;
+}
+html:root body.cmd:not(.navbar) form table.optBox td { border:0; background:transparent!important; }
+html:root body.cmd:not(.navbar) form .optBoxItem { color:var(--cgi-muted); }
+html:root body.cmd:not(.navbar) form .optBoxRequiredItem { color:var(--state-critical-badge-bg)!important; font-weight:600; }
+html:root body.cmd:not(.navbar) form :is(input[type="text"],input:not([type]),input[type="number"],select,textarea) {
+    min-height:38px; border:1px solid var(--cgi-border)!important; border-radius:6px;
+    background:var(--cgi-panel-alt)!important; color:var(--cgi-text)!important;
+}
+html:root body.cmd:not(.navbar) form textarea { width:100%; min-height:88px; resize:vertical; }
+html:root body.cmd:not(.navbar) form :is(input[type="checkbox"],input[type="radio"]) { width:18px; height:18px; }
+html:root body.cmd:not(.navbar) form :is(input[type="submit"],input[type="reset"],button) {
+    border:1px solid var(--cgi-border)!important; border-radius:6px;
+    background:var(--cgi-panel-alt)!important; color:var(--cgi-text)!important;
+}
+html:root body.cmd:not(.navbar) form input[type="submit"] {
+    background:var(--cgi-link)!important; color:var(--cgi-bg)!important;
+    border-color:var(--cgi-link)!important; padding:9px 22px;
+}
+html:root body.cmd:not(.navbar) table.commandDescription {
+    box-sizing:border-box; width:100%; max-width:1040px; margin:0 auto;
+    border-radius:8px; padding:14px 18px; background:var(--cgi-panel)!important;
+}
+html:root body.cmd:not(.navbar) td.commandDescription { border:0; padding:0; background:transparent!important; color:var(--cgi-muted)!important; }
+html:root body.cmd:not(.navbar) .infoMessage { box-sizing:border-box; max-width:1040px; width:100%; margin:20px auto; padding:14px 18px; background:var(--cgi-panel-alt)!important; color:var(--cgi-text)!important; border-color:var(--cgi-border)!important; border-left:3px solid var(--cgi-link)!important; border-radius:6px; }
+html:root body.cmd:not(.navbar).cmd-embedded { zoom:1!important; margin:0!important; padding:20px!important; }
+html:root body.cmd:not(.navbar).cmd-embedded > .headertable { display:none!important; }
+html:root body.cmd:not(.navbar).cmd-embedded .cmd-eyebrow { margin-top:0; }
+html:root body.cmd:not(.navbar).cmd-embedded .cmdType { font-size:18px; padding:0!important; }
+html:root body.cmd:not(.navbar).cmd-embedded > br { display:none; }
+html:root body.cmd:not(.navbar).cmd-embedded > p:empty { display:none; }
+@media(max-width:600px) {
+    html:root body.cmd:not(.navbar).cmd-embedded { padding:14px!important; }
+    html:root body.cmd:not(.navbar) table.optBox:has(> tbody > tr > td > form) { padding:12px; }
+    html:root body.cmd:not(.navbar) form .optBox > tbody > tr > td { padding:6px 3px; overflow-wrap:anywhere; }
+    html:root body.cmd:not(.navbar) form :is(input[type="text"],input:not([type]),input[type="number"]){ width:100%; min-width:0; }
+    html:root body.cmd:not(.navbar) .cmdType { font-size:19px; }
+}
+
+html:root body.cmd:not(.navbar).cmd-embedded::after { display:none!important; }
+
+/* Embedded commands retain the command heading, form and optional guidance. */
+html:root body.cmd.cmd-embedded :is(table.infoBox,.optBoxTitle,.descriptionTitle,.cmd-native-container) { display:none!important; }
+html:root body.cmd.cmd-embedded .cmd-workspace { margin:0; width:100%; min-width:0; }
+html:root body.cmd.cmd-embedded .cmd-workspace > table.optBox { margin:0!important; width:100%!important; max-width:none; }
+html:root body.cmd.cmd-embedded .cmd-help { margin-top:14px; border-top:1px solid var(--cgi-border); color:var(--cgi-muted); }
+html:root body.cmd.cmd-embedded .cmd-help summary { padding:14px 0 0; cursor:pointer; font:600 12px/1.5 system-ui,sans-serif; color:var(--cgi-muted); }
+html:root body.cmd.cmd-embedded .cmd-help summary:hover { color:var(--cgi-link); }
+html:root body.cmd.cmd-embedded .cmd-help summary:focus-visible { outline:2px solid var(--cgi-link); outline-offset:3px; }
+html:root body.cmd.cmd-embedded .cmd-help table.commandDescription { margin:14px 0 0; padding:0; border:0!important; background:transparent!important; }
+html:root body.cmd.cmd-embedded .cmd-help .infoMessage { margin:14px 0 0; font-size:12px; }

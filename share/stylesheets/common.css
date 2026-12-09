@@ -1808,3 +1808,40 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
 ) {
   content: normal;
 }
+
+/* Shared native CGI sort controls: host/service lists and scheduling queue. */
+html:root body:is(.status, .extinfo) table th a.status-sort-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 20px;
+    vertical-align: middle;
+    border-radius: 4px;
+    color: var(--detail-muted, var(--cgi-muted)) !important;
+    text-decoration: none !important;
+}
+
+html:root body:is(.status, .extinfo) table th a.status-sort-link > img {
+    display: none;
+}
+
+html:root body:is(.status, .extinfo) table th a.status-sort-link > svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+html:root body:is(.status, .extinfo) table th a.status-sort-link:is(:hover, :focus-visible, .is-active) {
+    color: var(--detail-text, var(--cgi-text)) !important;
+    background: var(--detail-neutral, var(--cgi-panel-alt));
+}
+
+html:root body:is(.status, .extinfo) table th a.status-sort-link:focus-visible {
+    outline: 2px solid var(--detail-link, var(--cgi-link));
+    outline-offset: 2px;
+}

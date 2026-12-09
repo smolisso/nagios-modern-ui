@@ -622,6 +622,7 @@ $liveDashboard = [
 <link href="stylesheets/common.css" rel="stylesheet">
 <link href="stylesheets/status.css?v=<?= filemtime(__DIR__ . '/stylesheets/status.css') ?>" rel="stylesheet">
 <link href="stylesheets/live-overview.css?v=<?= filemtime(__DIR__ . '/stylesheets/live-overview.css') ?>" rel="stylesheet">
+<script src="stylesheets/command-dialog.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/command-dialog.js'), filemtime(__DIR__ . '/stylesheets/command-dialog.css'), filemtime(__DIR__ . '/stylesheets/cmd.css')) ?>"></script>
 <script src="stylesheets/status-sort.js?v=<?= filemtime(__DIR__ . '/stylesheets/status-sort.js') ?>"></script>
 </head>
 <body class="status live-overview">

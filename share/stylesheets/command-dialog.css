@@ -1,0 +1,31 @@
+html:root body dialog.modern-command-dialog {
+  box-sizing:border-box; width:min(780px,calc(100vw - 32px)); max-width:calc(100% - 24px);
+  max-height:calc(100vh - 32px); padding:22px; overflow:auto;
+  border:1px solid var(--cgi-border); border-radius:12px;
+  background:var(--cgi-panel); color:var(--cgi-text); box-shadow:0 24px 80px #0006;
+  font:13px/1.5 system-ui,sans-serif;
+}
+.modern-command-dialog::backdrop { background:rgba(6,12,20,.7); }
+.modern-command-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.modern-command-heading h2 { margin:0; font-size:19px; font-weight:650; text-transform:none; }
+.modern-command-dialog .modern-command-status { margin:12px 0 18px; color:var(--cgi-muted); }
+.modern-command-frame { box-sizing:border-box; display:block; width:100%; height:280px; border:1px solid var(--cgi-border); border-radius:8px; background:var(--cgi-bg); }
+.modern-command-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; }
+html:root body .modern-command-footer a { color:var(--cgi-link)!important; font-size:12px; }
+html:root body .modern-command-dialog button { appearance:none; padding:8px 14px; border:1px solid var(--cgi-border); border-radius:6px; background:var(--cgi-panel-alt); color:var(--cgi-text); font:600 13px/1.4 system-ui,sans-serif; cursor:pointer; }
+html:root body .modern-command-dialog button:hover { border-color:var(--cgi-link); }
+.modern-command-dialog :is(a,button):focus-visible { outline:2px solid var(--cgi-link); outline-offset:3px; }
+.modern-command-dialog [hidden] { display:none!important; }
+.modern-command-dialog.is-success .modern-command-status { color:var(--cgi-ok); }
+@media(max-width:560px) { html:root body dialog.modern-command-dialog { padding:14px; } .modern-command-heading h2 { font-size:16px; } }
+
+/* Native extinfo command colors/icons must not leak into this utility link. */
+html:root body dialog.modern-command-dialog .modern-command-footer a.modern-command-page {
+  display:inline-flex; align-items:center; gap:7px; padding:5px 0;
+  background:transparent!important; color:var(--cgi-link)!important;
+  border:0!important; box-shadow:none!important; font-weight:550; text-decoration:none;
+}
+html:root body dialog.modern-command-dialog .modern-command-footer a.modern-command-page:is(:hover,:focus-visible) { text-decoration:underline; }
+html:root body dialog.modern-command-dialog .modern-command-footer a.modern-command-page::before,
+html:root body dialog.modern-command-dialog .modern-command-footer a.modern-command-page::after { content:none!important; display:none!important; }
+.modern-command-page svg { flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
