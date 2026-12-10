@@ -154,3 +154,11 @@ html:is(.light,[data-theme=light]) #modern-event-log { color-scheme:light; }
 
 #modern-event-log .lg-state-filter { cursor:pointer; }
 #modern-event-log .lg-state-filter:hover { text-decoration:underline; outline:1px solid currentColor; outline-offset:1px; }
+#modern-event-log .lg-states { width:100%; }
+#modern-event-log .lg-state-choices { max-height:350px; max-height:min(350px,60dvh); overflow-y:auto; }
+#modern-event-log .lg-state-presets { display:flex; flex-wrap:wrap; gap:5px; padding:0 0 8px; margin-bottom:5px; border-bottom:1px solid var(--cgi-border); }
+#modern-event-log .lg-state-presets button { padding:4px 7px; font-size:11px; }
+#modern-event-log .lg-state-choices > button { width:100%; margin-top:10px; }
+#modern-event-log .lg-states .lg-state-choices { left:0; right:auto; max-width:calc(100vw - 48px); }
+#modern-event-log .lg-state-choices label { min-height:40px; }
+#modern-event-log .lg-state-choices { overscroll-behavior:contain; }

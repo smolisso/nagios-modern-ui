@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.12.2] - 2026-12-10
+
+### Fixed
+- Size the shell frames and footer to the visible mobile viewport and bottom safe area instead of a fixed 100vh, keeping page-end controls reachable when browser controls or the keyboard change the available height
+
+### Changed
+- Allow multiple event states in Logs & Alerts, including combined analytics, canonical paginated queries and URL/local-history restoration; retain legacy single states and problem/recovery shortcuts
+
+---
+
 ## [0.12.1] - 2026-12-10
 
 ### Changed

@@ -136,10 +136,24 @@ function modernUiParseLog(string $line): ?array {
     return ['timestamp' => (int) $match[1], 'event' => $event, 'kind' => $kind, 'host' => $host, 'service' => $service, 'state' => $state, 'stateType' => $stateType, 'message' => $message !== '' ? $message : $body, 'raw' => trim($line)];
 }
 
+/** Backward-compatible single states/presets, or an OR-combination of states. */
+function modernUiLogStates(string $value): array {
+    if ($value === '') return [];
+    $states = [];
+    foreach (explode(',', $value) as $state) {
+        if ($state === 'problems') $states = array_merge($states, ['WARNING','CRITICAL','UNKNOWN','DOWN','UNREACHABLE']);
+        elseif ($state === 'recovery') $states = array_merge($states, ['OK','UP','RECOVERY']);
+        elseif (in_array($state, ['CRITICAL','WARNING','UNKNOWN','DOWN','UNREACHABLE','OK','UP','RECOVERY'], true)) $states[] = $state;
+        else throw new InvalidArgumentException('Invalid event state filter.');
+    }
+    $states = array_values(array_unique($states)); sort($states); return $states;
+}
+
 function modernUiLogMatches(array $entry, array $query): bool {
     if (isset($query['_access']) && !modernUiLogVisible($entry, $query['_access'])) return false;
     if (($query['stateType'] ?? '') !== '' && $entry['stateType'] !== $query['stateType']) return false;
-    if (in_array($query['state'], ['CRITICAL','WARNING','UNKNOWN','DOWN','UNREACHABLE','OK','UP'], true) && $entry['state'] !== $query['state']) return false;
+    $states = $query['states'] ?? modernUiLogStates($query['state'] ?? '');
+    if ($states && !in_array($entry['state'], $states, true)) return false;
     if (($query['hour'] ?? '') !== '' || ($query['weekday'] ?? '') !== '') {
         $date = (new DateTimeImmutable('@' . $entry['timestamp']))->setTimezone(new DateTimeZone($query['timezone'] ?? 'UTC'));
         if (($query['hour'] ?? '') !== '' && (int) $date->format('G') !== (int) $query['hour']) return false;
@@ -149,8 +163,6 @@ function modernUiLogMatches(array $entry, array $query): bool {
     if ($query['host'] !== '' && $entry['host'] !== $query['host']) return false;
     if ($query['service'] !== '' && $entry['service'] !== $query['service']) return false;
     if ($query['types'] && !in_array($entry['kind'], $query['types'], true)) return false;
-    if ($query['state'] === 'problems' && !in_array($entry['state'], ['WARNING','CRITICAL','UNKNOWN','DOWN','UNREACHABLE'], true)) return false;
-    if ($query['state'] === 'recovery' && !in_array($entry['state'], ['OK','UP','RECOVERY'], true)) return false;
     return $query['q'] === '' || (function_exists('mb_stripos') ? mb_stripos($entry['raw'], $query['q'], 0, 'UTF-8') : stripos($entry['raw'], $query['q'])) !== false;
 }
 

@@ -19,7 +19,7 @@ if ($theme != 'dark' && $theme != 'light') {
 <html class="<?= $theme ?>">
 <head>
 	<meta name="ROBOTS" content="NOINDEX, NOFOLLOW">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 	<title>Nagios: <?php echo $_SERVER['SERVER_NAME']; ?></title>
 	<link rel="shortcut icon" href="images/favicon.ico" type="image/ico">
 
@@ -52,6 +52,8 @@ if ($theme != 'dark' && $theme != 'light') {
 			--page-bg: #15181d;
 			--sidebar-bg: #1b222c;
 			--footer-height: 34px;
+			--shell-height: 100vh;
+			--shell-footer-height: calc(var(--footer-height) + env(safe-area-inset-bottom, 0px));
 		}
 
 		.light,
@@ -65,6 +67,8 @@ if ($theme != 'dark' && $theme != 'light') {
 		}
 
 		* { box-sizing: border-box; }
+
+		@supports (height: 100dvh) { :root { --shell-height: 100dvh; } }
 
 		body {
 			margin: 0;
@@ -81,7 +85,7 @@ if ($theme != 'dark' && $theme != 'light') {
 			position: fixed;
 			top: 0;
 			left: 0;
-			height: calc(100vh - var(--footer-height));
+			height: calc(var(--shell-height) - var(--shell-footer-height));
 			width: var(--sidebar-width-compact);
 			border: none;
 			border-right: 1px solid var(--border);
@@ -94,7 +98,7 @@ if ($theme != 'dark' && $theme != 'light') {
 			position: fixed;
 			top: 0;
 			left: var(--sidebar-width-compact);
-			height: calc(100vh - var(--footer-height));
+			height: calc(var(--shell-height) - var(--shell-footer-height));
 			width: calc(100% - var(--sidebar-width-compact));
 			border: none;
 			opacity: 1;
@@ -107,14 +111,15 @@ if ($theme != 'dark' && $theme != 'light') {
 
 		.modern-ui-footer {
 			position: fixed;
-			inset: auto 0 0;
-			height: var(--footer-height);
+			inset: auto 0 auto;
+			top: calc(var(--shell-height) - var(--shell-footer-height));
+			height: var(--shell-footer-height);
 			z-index: 101;
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
 			gap: 12px;
-			padding: 0 22px;
+			padding: 0 22px env(safe-area-inset-bottom, 0px);
 			background: #0d1115;
 			border-top: 1px solid #303a42;
 			box-shadow: 0 -5px 20px #00000014;
@@ -159,7 +164,7 @@ if ($theme != 'dark' && $theme != 'light') {
 		.light .modern-ui-footer-author span { color: #2d8967; }
 		.light .modern-ui-footer-separator { background: #c0ced7; }
 		@media (max-width: 650px) {
-			.modern-ui-footer { padding: 0 12px; }
+			.modern-ui-footer { padding: 0 12px env(safe-area-inset-bottom, 0px); }
 			.modern-ui-footer-engine { font-size: 8px; letter-spacing: 1px; gap: 6px; }
 			.modern-ui-footer-signature { gap: 9px; }
 			.modern-ui-footer-product { font-size: 8px; letter-spacing: 1px; }
@@ -290,6 +295,23 @@ if ($theme != 'dark' && $theme != 'light') {
 			} catch (e) {
 				// Cross-origin or timing issue.
 			}
+		}
+
+		// Mobile browser controls and keyboards change the visible viewport
+		// independently of 100vh. Keep both frames and the footer in that area.
+		function updateShellViewport() {
+			var viewport = window.visualViewport;
+			if (viewport && Math.abs(viewport.scale - 1) > 0.02) return;
+			var height = window.innerHeight;
+			if (viewport && viewport.height > 0) height = Math.min(height, viewport.height + viewport.offsetTop);
+			if (height > 0) document.documentElement.style.setProperty('--shell-height', Math.round(height) + 'px');
+		}
+		updateShellViewport();
+		window.addEventListener('resize', updateShellViewport);
+		window.addEventListener('pageshow', updateShellViewport);
+		if (window.visualViewport) {
+			window.visualViewport.addEventListener('resize', updateShellViewport);
+			window.visualViewport.addEventListener('scroll', updateShellViewport);
 		}
 
 		// Applica zoom al contenuto dell'iframe main per adattarlo alla finestra

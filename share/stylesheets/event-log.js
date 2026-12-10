@@ -93,8 +93,24 @@
     }
     var hostSuggestions = suggestions('host','Matching hosts'), serviceSuggestions = suggestions('service','Matching services');
     var secondary = el(doc, 'div', 'lg-secondary-fields'); secondary.appendChild(field('q', 'Search text', 'search', 'Message, contact, command or any raw text\u2026')); fields.q.maxLength = 1000;
-    var stateLabel = el(doc, 'label', 'lg-field'); stateLabel.appendChild(el(doc, 'span', '', 'Event state'));
-    var stateSelect = el(doc, 'select'); stateSelect.name = 'state'; [['', 'All states'], ['problems', 'Problems only'], ['recovery', 'Recoveries only'], ['CRITICAL', 'Critical'], ['WARNING', 'Warning'], ['UNKNOWN', 'Unknown'], ['DOWN', 'Down'], ['UNREACHABLE', 'Unreachable'], ['OK', 'OK'], ['UP', 'Up']].forEach(function (item) { var option = el(doc, 'option', '', item[1]); option.value = item[0]; stateSelect.appendChild(option); }); fields.state = stateSelect; stateLabel.appendChild(stateSelect); secondary.appendChild(stateLabel);
+    var stateLabel = el(doc, 'div', 'lg-field'); stateLabel.appendChild(el(doc, 'span', '', 'Event state'));
+    var stateInput = el(doc, 'input'); stateInput.type = 'hidden'; stateInput.name = 'state'; fields.state = stateInput;
+    var states = el(doc,'details','lg-types lg-states'); var statesSummary = el(doc,'summary','','All states'); statesSummary.setAttribute('aria-label','Event states: All states'); states.appendChild(statesSummary);
+    var stateChoices = el(doc,'div','lg-type-choices lg-state-choices'); var stateNames = {CRITICAL:'Critical',WARNING:'Warning',UNKNOWN:'Unknown',DOWN:'Down',UNREACHABLE:'Unreachable',OK:'OK',UP:'Up',RECOVERY:'Recovery'};
+    var statePresets = el(doc,'div','lg-state-presets'); stateChoices.appendChild(statePresets);
+    function setStates(value) {
+      var selected = (value || '').split(',').flatMap(function (state) { return state === 'problems' ? ['CRITICAL','WARNING','UNKNOWN','DOWN','UNREACHABLE'] : state === 'recovery' ? ['OK','UP','RECOVERY'] : Object.prototype.hasOwnProperty.call(stateNames,state) ? [state] : []; });
+      selected = Array.from(new Set(selected)).sort(); fields.state.value = selected.join(',');
+      stateChoices.querySelectorAll('input[type=checkbox]').forEach(function (input) { input.checked = selected.includes(input.value); });
+      statesSummary.textContent = !selected.length ? 'All states' : selected.length <= 2 ? selected.map(function (key) { return stateNames[key]; }).join(' + ') : selected.length + ' states selected';
+      statesSummary.setAttribute('aria-label','Event states: ' + (!selected.length ? 'All states' : selected.map(function (key) { return stateNames[key]; }).join(', ')));
+    }
+    [['All states',''],['Problems','problems'],['Recoveries','recovery']].forEach(function (item) { var button = el(doc,'button','',item[0]); button.type = 'button'; button.addEventListener('click',function () { setStates(item[1]); }); statePresets.appendChild(button); });
+    Object.keys(stateNames).forEach(function (key) { var label = el(doc,'label'); var input = el(doc,'input'); input.type = 'checkbox'; input.value = key; label.append(input,doc.createTextNode(stateNames[key])); stateChoices.appendChild(label); });
+    stateChoices.addEventListener('change',function () { setStates(Array.from(stateChoices.querySelectorAll('input:checked')).map(function (input) { return input.value; }).join(',')); });
+    var applyStates = el(doc,'button','lg-primary','Apply states'); applyStates.type = 'button'; applyStates.addEventListener('click',function () { submit(); }); stateChoices.appendChild(applyStates);
+    states.addEventListener('keydown',function (event) { if (event.key === 'Escape') { states.open = false; statesSummary.focus(); } });
+    states.appendChild(stateChoices); stateLabel.append(stateInput,states); secondary.appendChild(stateLabel);
     var advanced = el(doc, 'details', 'lg-advanced'); advanced.appendChild(el(doc, 'summary', '', 'Advanced filters'));
     var advancedFields = el(doc, 'div', 'lg-advanced-fields');
     function selectField(name, title, values) { var label = el(doc, 'label', 'lg-field'); label.appendChild(el(doc, 'span', '', title)); var select = el(doc, 'select'); select.name = name; values.forEach(function (item) { var option = el(doc, 'option', '', item[1]); option.value = item[0]; select.appendChild(option); }); fields[name] = select; label.appendChild(select); advancedFields.appendChild(label); }
@@ -212,7 +228,7 @@
         var badges = el(doc, 'div', 'lg-event-kind'); badges.appendChild(el(doc, 'span', 'lg-kind', kinds[entry.kind] || 'Other'));
         if (entry.stateType) badges.appendChild(el(doc, 'span', 'lg-state-type', entry.stateType));
         if (entry.state) {
-          var filterState = entry.state === 'RECOVERY' ? 'recovery' : entry.state;
+          var filterState = entry.state;
           var clickableState = ['WARNING','CRITICAL','UNKNOWN','OK','DOWN','UP','UNREACHABLE','RECOVERY'].includes(entry.state);
           var badge = el(doc, clickableState ? 'button' : 'span', 'lg-state', entry.state);
           if (clickableState) {
@@ -288,6 +304,7 @@
     function setForm(saved) {
       fields.from.value = wall(Number(saved.from)); fields.to.value = wall(Number(saved.to));
       ['host','service','q','state','stateType','hour','weekday'].forEach(function (key) { fields[key].value = saved[key] || ''; });
+      setStates(saved.state || '');
       var selected = (saved.types || '').split(','); typeChoices.querySelectorAll('input').forEach(function (input) { input.checked = selected.includes(input.value); }); typeLabel();
       advanced.open = !!(fields.stateType.value || fields.hour.value || fields.weekday.value);
     }
@@ -295,7 +312,7 @@
       if (index < 0 || index >= visits.length) return;
       checkpoint(); if (controller) controller.abort(); generation++; if (analyticsController) analyticsController.abort(); analyticsGeneration++; busy = analyticsBusy = false;
       visitIndex = index; var visit = visits[index]; query = Object.assign({},visit.query); mode = visit.mode; size.value = visit.size; page = visit.page; pages = visit.pages || []; lines = visit.lines || 0;
-      setForm(query); hostSuggestions.close(); serviceSuggestions.set([]); options(); types.open = false;
+      setForm(query); hostSuggestions.close(); serviceSuggestions.set([]); options(); types.open = false; states.open = false;
       analyticsData = visit.analytics || null; analyticsCursor = visit.analyticsCursor || ''; analyticsQuery = visit.analyticsQuery || Object.assign({},query); analyticsLines = visit.analyticsLines || 0; analyticsComplete = !!visit.analyticsComplete;
       showError(visit.error || ''); updateMode(); stop.hidden = true;
       if (mode === 'events') { renderEntries(pages[page] ? pages[page].items : []); summarize(false); navigation(); }
@@ -305,11 +322,12 @@
     historyBack.addEventListener('click',function () { revisit(visitIndex-1); }); historyForward.addEventListener('click',function () { revisit(visitIndex+1); });
     function submit() {
       try {
+        setStates(fields.state.value);
         var candidate = { from: epoch(fields.from.value), to: epoch(fields.to.value) + 59, host: fields.host.value.trim(), service: fields.service.value.trim(), q: fields.q.value.trim(), state: fields.state.value, types: selectedTypes().join(','), timezone:zone, stateType:fields.stateType.value, hour:fields.hour.value, weekday:fields.weekday.value };
         if (candidate.to < candidate.from || candidate.to - candidate.from > 31 * 86400) throw new Error('Choose a valid interval of 31 days or less.');
         checkpoint(); if (controller) controller.abort(); generation++; busy = false;
         if (analyticsController) analyticsController.abort(); analyticsGeneration++; analyticsBusy = false;
-        hostSuggestions.close(); serviceSuggestions.close(); query = candidate; pages = []; page = 0; lines = 0; analyticsData = null; analyticsComplete = false; analyticsCursor = ''; analyticsLines = 0; types.open = false; remember(); saveHash(); updateMode(); if (mode === 'analytics') analyze(false); else loadPage(0, false);
+        hostSuggestions.close(); serviceSuggestions.close(); query = candidate; pages = []; page = 0; lines = 0; analyticsData = null; analyticsComplete = false; analyticsCursor = ''; analyticsLines = 0; types.open = false; states.open = false; remember(); saveHash(); updateMode(); if (mode === 'analytics') analyze(false); else loadPage(0, false);
       } catch (error) { showError(error.message); }
     }
     function range(hours) {
@@ -370,7 +388,7 @@
       if (!/^\d{1,12}$/.test(params.get('from') || '') || !/^\d{1,12}$/.test(params.get('to') || '') || Number(params.get('from')) >= 253402300800 || Number(params.get('to')) >= 253402300800) return;
       setForm(Object.fromEntries(params)); mode = params.get('view') === 'analytics' ? 'analytics' : 'events'; if (['25','50','100'].includes(params.get('size'))) size.value = params.get('size'); options(); submit();
     });
-    options(); submit();
+    setStates(fields.state.value); options(); submit();
   }
   window.enhanceNagiosEventLog = function (frame) {
     try {

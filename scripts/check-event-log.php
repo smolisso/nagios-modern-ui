@@ -129,6 +129,15 @@ try {
     unlink($cache);
     try {modernUiLogAccess([], $main, ['REMOTE_USER'=>'alice']);checkLog(false,'missing permission cache');} catch(RuntimeException $expected){checkLog(true,'missing object permissions fail closed');}
     checkLog(modernUiLogAccess(['authorized_for_system_information'=>'alice'],$main,['REMOTE_USER'=>'alice'])['system'],'system-log entitlement retained when object cache unavailable');
+    checkLog(modernUiLogStates('WARNING,CRITICAL,WARNING')===['CRITICAL','WARNING'],'multi-state filter canonicalizes order and duplicates');
+    checkLog(modernUiLogStates('problems')===['CRITICAL','DOWN','UNKNOWN','UNREACHABLE','WARNING'],'legacy problems preset retained');
+    checkLog(modernUiLogStates('recovery')===['OK','RECOVERY','UP'],'legacy recovery preset retained');
+    $mixed=$query;$mixed['state']='CRITICAL,WARNING';
+    checkLog(modernUiLogMatches($alert,$mixed)&&!modernUiLogMatches($recovery,$mixed),'multi-state match uses OR semantics and excludes other states');
+    $warning=modernUiParseLog("[$b] SERVICE ALERT: host-a;HTTP API;WARNING;HARD;1;warning");
+    checkLog(modernUiLogMatches($warning,$mixed),'multi-state match includes second state');
+    try {modernUiLogStates('CRITICAL,bogus');checkLog(false,'invalid state combination');} catch(InvalidArgumentException $expected){checkLog(true,'invalid member rejects whole state selection');}
+    try {modernUiLogStates('CRITICAL,');checkLog(false,'empty state member');} catch(InvalidArgumentException $expected){checkLog(true,'empty state member rejected');}
     echo "Event log checks passed: $count\n";
 } finally {
     foreach (glob($dir.'/archives/*') as $file) unlink($file);

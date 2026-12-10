@@ -35,8 +35,7 @@ try {
     if ($from === false || $to === false || $from < 0 || $to < $from || $to - $from > 31 * 86400) throw new InvalidArgumentException('Choose a valid interval of 31 days or less.');
     $types = $string('types', 200); $types = $types === '' ? [] : explode(',', $types);
     if (array_diff($types, ['alerts','notifications','downtime','commands','handlers','passive','states','flapping','system','other'])) throw new InvalidArgumentException('Invalid event type.');
-    sort($types); $state = $string('state', 20);
-    if (!in_array($state, ['', 'problems', 'recovery', 'CRITICAL', 'WARNING', 'UNKNOWN', 'DOWN', 'UNREACHABLE', 'OK', 'UP'], true)) throw new InvalidArgumentException('Invalid event state filter.');
+    sort($types); $states = modernUiLogStates($string('state', 200)); $state = implode(',', $states);
     $stateType = $string('stateType', 10);
     if (!in_array($stateType, ['', 'HARD', 'SOFT'], true)) throw new InvalidArgumentException('Invalid state type.');
     $hour = $string('hour', 2); $weekday = $string('weekday', 1);
@@ -47,7 +46,7 @@ try {
     if (!in_array($action, ['', 'analytics'], true)) throw new InvalidArgumentException('Invalid action.');
     $limit = $string('limit', 3); $limit = $limit === '' ? 100 : filter_var($limit, FILTER_VALIDATE_INT);
     if ($limit === false || $limit < 1 || $limit > 100) throw new InvalidArgumentException('Invalid page size.');
-    $query = ['from' => $from, 'to' => $to, 'host' => $string('host'), 'service' => $string('service'), 'q' => $string('q', 1000), 'types' => $types, 'state' => $state, 'stateType' => $stateType, 'hour' => $hour, 'weekday' => $weekday, 'timezone' => $timezone, '_access' => $access];
+    $query = ['from' => $from, 'to' => $to, 'host' => $string('host'), 'service' => $string('service'), 'q' => $string('q', 1000), 'types' => $types, 'state' => $state, 'states' => $states, 'stateType' => $stateType, 'hour' => $hour, 'weekday' => $weekday, 'timezone' => $timezone, '_access' => $access];
     if ($action === 'analytics') {
         $query['_timezone'] = $timezone; $query['_mode'] = 'analytics';
         $result = modernUiSearchLogs($main, $query, $string('cursor', 4096), 2000);

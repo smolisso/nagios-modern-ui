@@ -1,6 +1,6 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.12.1-blue)
+![Version](https://img.shields.io/badge/version-0.12.2-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
@@ -233,6 +233,11 @@ in a URL such as `/nagios/#/live.php` or
 reloading it restores the destination inside the shell. No web-server rewrite
 rules are required. The router accepts same-origin pages under the installation
 path and rejects recursive shell/sidebar destinations and external URL schemes.
+Frame heights and the footer follow the visible viewport, including mobile
+browser controls/keyboards and bottom safe-area insets, so page-end controls stay
+above the footer. Pinch zoom does not force the layout into the smaller zoomed
+viewport.
+
 Normal links and GET forms use the shell history, avoiding duplicate iframe
 steps; native POST forms and command-dialog handlers retain their existing flow.
 In-page History API changes also synchronize the outer address.
@@ -273,6 +278,11 @@ Enter and Escape support keyboard selection. Selecting a suggestion applies the
 filter; exact historical names can still be entered manually. Service suggestions
 depend on the host. Dates use the interface timezone shown
 beneath the filters; hourly/weekday charts and drilldowns use that same timezone.
+Event states support checkbox multi-selection (for example Critical + Warning),
+with All states, Problems and Recoveries shortcuts. A record matches any selected
+state, combined with the other filters. Single-state badges/chart drilldowns and
+older state-filter links remain supported.
+
 Applied filters and the selected view survive pagination and reload through the
 URL fragment. Historical names can be entered manually, subject to permissions.
 
