@@ -1995,19 +1995,19 @@ html:root body.status:has(> table.status > tbody > tr > th:nth-child(7)) > table
     object-fit: contain;
 }
 
-/* Neutral host/service cells need their own visible surface in dark
-   mode. Restrict this to the outer two columns so nested CGI tables do
-   not create extra patches or override WARNING/CRITICAL state colors. */
+/* All neutral detail cells share the matte surface in dark mode.
+   Target outer neutral cells only; nested tables and severity cells keep
+   their dedicated presentation. */
 html:not(.light):not([data-theme="light"]) body.status:has(> table.status > tbody > tr > th:nth-child(7)) > table.status,
 html:not(.light):not([data-theme="light"]) body.status > div > table.status:has(> tbody > tr > th:nth-child(5)):not(:has(> tbody > tr > th:nth-child(6))) {
     background-color: #15181d;
 }
-html:not(.light):not([data-theme="light"]) body.status:has(> table.status > tbody > tr > th:nth-child(7)) > table.status > tbody > tr > :is(td.statusOdd, td.statusEven):nth-child(-n+2) {
-    background-color: #242d3b !important;
-    box-shadow: inset 0 0 0 1px #2d3849;
+html:not(.light):not([data-theme="light"]) body.status:has(> table.status > tbody > tr > th:nth-child(7)) > table.status > tbody > tr > :is(td.statusOdd, td.statusEven) {
+    background-color: var(--cgi-panel-alt) !important;
+    box-shadow: inset 0 0 0 1px var(--cgi-border);
 }
-html:not(.light):not([data-theme="light"]) body.status:has(> table.status > tbody > tr > th:nth-child(7)) > table.status > tbody > tr > :is(td.statusOdd, td.statusEven):nth-child(-n+2):hover {
-    background-color: #2b3749 !important;
+html:not(.light):not([data-theme="light"]) body.status:has(> table.status > tbody > tr > th:nth-child(7)) > table.status > tbody > tr > :is(td.statusOdd, td.statusEven):hover {
+    background-color: var(--cgi-hover) !important;
 }
 html:not(.light):not([data-theme="light"]) body.status:has(> table.status > tbody > tr > th:nth-child(7)) > table.status > tbody > tr > :is(td.statusOdd, td.statusEven):nth-child(-n+2) :is(table, td) {
     background: transparent !important;

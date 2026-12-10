@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.12.1] - 2026-12-10
+
+### Changed
+- Align all neutral service-detail columns with the shared matte palette, including check time, duration, attempt and status information; retain severity colors
+
+---
+
 ## [0.12.0] - 2026-12-10
 
 ### Added
