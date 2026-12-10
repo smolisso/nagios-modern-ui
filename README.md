@@ -1,6 +1,6 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.11.3-blue)
+![Version](https://img.shields.io/badge/version-0.12.0-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
@@ -18,11 +18,13 @@ the server-provided `SSL_CLIENT_S_DN_CN`. Forwarded identity headers are not use
 Keep the existing Apache/Nginx authentication configuration in place, including
 protection of static monitoring data such as `live_trend_snapshot.json`.
 
-The gate checks authentication only. Modern pages retain their existing object
-visibility; they do not implement CGI contact/contactgroup filtering for individual
-hosts and services. This patch does not make those views suitable for separating
-users with different object permissions. Commands still go through native Nagios
-CGI authorization; the browser updater retains its own admin and CSRF checks.
+The shared gate checks authentication only. Most modern pages retain their
+existing object visibility and do not implement CGI contact/contactgroup filtering
+for individual hosts/services. Those views are not suitable for separating users
+with different object permissions. Logs & Alerts additionally enforces native
+system-log or object-history entitlements as described below. Commands still go
+through native Nagios CGI authorization; the browser updater retains its own
+admin and CSRF checks.
 
 Distributed helper includes and default PHP configuration files return HTTP 404
 on direct requests, while normal PHP inclusion continues to work. Preserved local
@@ -111,6 +113,18 @@ Desktop and mobile are both supported:
 |---|---|
 | ![Status overview](screenshots/status-all.png) | ![Service status](screenshots/status-service-all.png) |
 
+| Logs & Alerts | Logs & Alerts — light |
+|---|---|
+| ![Logs & Alerts](screenshots/logs_and_alerts.png) | ![Logs & Alerts — light](screenshots/logs_and_alerts_light.png) |
+
+| Analytics |
+|---|
+| ![Logs & Alerts — Analytics](screenshots/logs_and_alerts_analytics.png) |
+
+| Performance Information | Process Information |
+|---|---|
+| ![Performance Information](screenshots/performance_info.png) | ![Process Information](screenshots/process_info.png) |
+
 ## Installation
 
 Replace the relevant files in your Nagios Core installation.
@@ -121,6 +135,9 @@ Core shell and modern pages:
 [nagios_root_path]/share/index.php
 [nagios_root_path]/share/side.php
 [nagios_root_path]/share/live.php
+[nagios_root_path]/share/event_log.php
+[nagios_root_path]/share/modern_ui_logs.php
+[nagios_root_path]/share/modern_ui_logs.inc.php
 [nagios_root_path]/share/live_trend_snapshot.php
 [nagios_root_path]/share/problems.php
 [nagios_root_path]/share/modern_ui_status.php
@@ -207,6 +224,90 @@ Live Overview includes the shared Status cockpit, active incidents grouped by ho
 The default layout places the cockpit first, then active incidents beside impacted hosts, the host health map beside the operational summary, and oldest problems beside ownership and incident age. Saved custom layouts are preserved; use **Reset layout** to apply the new default. The host map adapts its column count to the widget width, keeping its square tiles compact when resized or moved. Live Overview uses its responsive layout without the shell scaling applied to legacy CGI pages.
 
 Summary numbers link to classic Service/Host Problems and severity filters in `status.cgi`. The affected-host count also includes UP hosts with service problems, while classic Host Problems lists DOWN and UNREACHABLE hosts. Health-map detail links open the classic service status view for the selected host. The service flapping counter includes services currently OK and is independent of the active-problem total; its link filters the actual Nagios flapping flag across all service states, and its tooltip identifies up to five counted services. The health map shows the worst host or service state for each host. Handled problems are acknowledged or in scheduled downtime, counted once even when both apply. The age histogram includes all active host and service problems; missing or future state-change timestamps are reported as unknown age.
+
+## Addressable framed navigation
+
+The shared shell keeps its sidebar and theme while mirroring the current page
+in a URL such as `/nagios/#/live.php` or
+`/nagios/#/cgi-bin/status.cgi?host=all`. Copying/bookmarking this address or
+reloading it restores the destination inside the shell. No web-server rewrite
+rules are required. The router accepts same-origin pages under the installation
+path and rejects recursive shell/sidebar destinations and external URL schemes.
+Normal links and GET forms use the shell history, avoiding duplicate iframe
+steps; native POST forms and command-dialog handlers retain their existing flow.
+In-page History API changes also synchronize the outer address.
+
+Logs & Alerts additionally offers **Back / Forward** controls beside the view
+tabs. These navigate the last 40 applied filter, Events/Analytics and result-page
+states within the current open document, restoring cached results and completed
+analytics without adding browser-history entries. Applying a new filter after
+Back starts a new branch. Reloading retains the URL filters and selected tab,
+while resetting this temporary local history. Browser Back/Forward continue to
+navigate between site pages.
+
+## Logs & Alerts
+
+**Logs & Alerts** is the single navigation entry for event search and alert
+reporting. It opens `event_log.php`, avoiding the legacy CGI's initial full-file
+render. Two views share the same date, host/service and text filters:
+
+- **Events** searches log records, with an **Alerts only** shortcut, problem or
+  recovery/exact-state filters, event categories, and advanced HARD/SOFT,
+  hour-of-day and weekday filters.
+- **Analytics** scans the entire selected interval in bounded continuation
+  batches. It shows matching events, alert records, problem/recovery alerts and
+  notifications separately, daily totals, alert states, top 10 hosts/services,
+  an hourly histogram, weekdays and HARD/SOFT distribution. Click a chart bar
+  to open the corresponding filtered events. Repeated alerts/retries count as
+  records, not distinct incidents. Stopped/failed analysis is explicitly partial;
+  only a completed scan claims complete totals for available logs.
+
+The former Alerts menu (History, Summary, Histogram) is consolidated here.
+Existing `history.cgi`, `summary.cgi` and `histogram.cgi` links opened inside the
+shared shell route to Events or Analytics with host/service context retained.
+Append `#native` to keep a native report. Native CGI files are not removed.
+
+Host/service suggestions appear only after typing, match names without case
+sensitivity, and show at most 10 results in a compact scrollable list. Arrow keys,
+Enter and Escape support keyboard selection. Selecting a suggestion applies the
+filter; exact historical names can still be entered manually. Service suggestions
+depend on the host. Dates use the interface timezone shown
+beneath the filters; hourly/weekday charts and drilldowns use that same timezone.
+Applied filters and the selected view survive pagination and reload through the
+URL fragment. Historical names can be entered manually, subject to permissions.
+
+Searches cover the current configured `log_file` and uncompressed
+`nagios-MM-DD-YYYY-HH.log` files under `log_archive_path`, over intervals of up to
+31 days. The read-only `modern_ui_logs.php` endpoint streams files backwards in
+bounded blocks instead of loading entire archives into browser memory. Event
+counts are per page; **More logs to search** does not claim an exhaustive total.
+Sparse searches continue across scan batches and can be stopped/resumed.
+Concurrent rotation invalidates affected cursors and asks for a fresh search.
+Compressed archives are not searched. Analysis completeness refers to available
+logs, not a guarantee of archival retention or logging configuration coverage.
+
+Full event-log access retains native `showlog.cgi` system-information permission:
+`authorized_for_system_information` or an authorized contact group. Users without
+this permission can access alert/downtime/flapping history only for their current
+authorized hosts/services, using native all-host/all-service grants, contact and
+contact-group membership, inherited host access and escalation contacts from
+`object_cache_file`. The same restriction applies to suggestions, searches and
+analytics. System events, commands and notification records remain unavailable
+to object-only users. Existing authentication/SSL/default-user rules apply.
+PHP needs read access to configured logs and object data; no file permissions are
+changed. Missing permission data fails closed for object-only access. Unreadable
+log sources and denied access produce errors, never a successful empty result.
+Unknown event formats remain searchable as raw text for system-log users without
+guessing host/service identities.
+
+Expand an event to see its complete message, source and raw log line. Clicking
+a host name filters events for that host and clears the service filter; clicking
+a service name filters by both its host and service. Other applied filters remain
+active and the results reload in the same page. State badges (CRITICAL, WARNING,
+UNKNOWN, OK and host states) likewise apply the matching state filter. **Native log view**, available
+to full-log users, retains the original CGI and its archive navigation. No log or
+monitoring state is modified. Developer regressions:
+`php scripts/check-event-log.php` and `php scripts/check-security.php`.
 
 ## Status cockpit
 

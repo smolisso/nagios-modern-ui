@@ -8,30 +8,6 @@ $modernUiConfig = require __DIR__ . '/modern-ui-config.php';
 // Allow specifying main window URL for permalinks, etc.
 $url = 'main.php';
 
-if ("no" == "yes" && isset($_GET['corewindow'])) {
-
-	// The default window url may have been overridden with a permalink...
-	// Parse the URL and remove permalink option from base.
-	$a = parse_url($_GET['corewindow']);
-
-	// Build the base url.
-	$url = htmlentities($a['path']).'?';
-	$url = (isset($a['host'])) ? $a['scheme'].'://'.$a['host'].$url : '/'.$url;
-
-	$query = isset($a['query']) ? $a['query'] : '';
-	$pairs = explode('&', $query);
-	foreach ($pairs as $pair) {
-		$v = explode('=', $pair);
-		if (is_array($v)) {
-			$key = urlencode($v[0]);
-			$val = urlencode(isset($v[1]) ? $v[1] : '');
-			$url .= "&$key=$val";
-		}
-	}
-	if (preg_match("/^http:\/\/|^https:\/\/|^\//", $url) != 1)
-		$url = "main.php";
-}
-
 $this_year = '2026';
 $theme = $cfg['theme'] ?? 'dark';
 if ($theme != 'dark' && $theme != 'light') {
@@ -53,10 +29,14 @@ if ($theme != 'dark' && $theme != 'light') {
 	</script>
 	<script src="nagiosgraph_modern/popup.js"></script>
 	<script src="stylesheets/theme.js"></script>
+	<script defer src="stylesheets/shell-navigation.js?v=<?= filemtime(__DIR__ . '/stylesheets/shell-navigation.js') ?>"></script>
 	<script>window.NagiosModernUIConfig = <?= json_encode($modernUiConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
 	<script src="stylesheets/modern-ui-time.js?v=<?= filemtime(__DIR__ . '/stylesheets/modern-ui-time.js') ?>"></script>
 	<script src="stylesheets/host-copy.js?v=<?= filemtime(__DIR__ . '/stylesheets/host-copy.js') ?>"></script>
 	<script src="stylesheets/host-detail.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/host-detail.js'), filemtime(__DIR__ . '/stylesheets/host-detail.css')) ?>"></script>
+	<script src="stylesheets/event-log.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/event-log.js'), filemtime(__DIR__ . '/stylesheets/event-log.css')) ?>"></script>
+	<script src="stylesheets/process-info.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/process-info.js'), filemtime(__DIR__ . '/stylesheets/process-info.css')) ?>"></script>
+	<script src="stylesheets/performance-info.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/performance-info.js'), filemtime(__DIR__ . '/stylesheets/performance-info.css')) ?>"></script>
 	<script src="stylesheets/command-dialog.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/command-dialog.js'), filemtime(__DIR__ . '/stylesheets/command-dialog.css'), filemtime(__DIR__ . '/stylesheets/cmd.css')) ?>"></script>
 	<script src="stylesheets/status-sort.js?v=<?= filemtime(__DIR__ . '/stylesheets/status-sort.js') ?>"></script>
 	<script src="stylesheets/trends.js?v=<?= max(filemtime(__DIR__ . '/stylesheets/trends.js'), filemtime(__DIR__ . '/stylesheets/trends.css')) ?>"></script>
@@ -273,7 +253,7 @@ if ($theme != 'dark' && $theme != 'light') {
 	<button id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle navigazione">&#9776;</button>
 	<div id="sidebar-overlay" onclick="toggleSidebar()"></div>
 	<iframe src="side.php" name="side"></iframe>
-	<iframe src="<?php echo $url; ?>" name="main"></iframe>
+	<iframe src="about:blank" data-default-src="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>" name="main"></iframe>
 	<footer class="modern-ui-footer" aria-label="Nagios Modern UI">
 		<div id="modern-ui-footer-progress" aria-hidden="true" hidden></div>
 		<div class="modern-ui-footer-engine"><span class="modern-ui-footer-light" aria-hidden="true"></span>NAGIOS CORE</div>
@@ -341,7 +321,7 @@ if ($theme != 'dark' && $theme != 'light') {
 				if (old) old.remove();
 				// Live Overview, graphs, group views and enhanced Host/Service Information own their responsive
 				// layout; legacy CGI scaling would shrink their mobile controls.
-				var responsivePage = doc.body && (doc.body.classList.contains('live-overview') || doc.body.classList.contains('modern-host-detail') || doc.body.classList.contains('modern-graphs') || doc.body.classList.contains('modern-trends') || doc.body.classList.contains('modern-hostgroups') || doc.body.classList.contains('modern-servicegroups'));
+				var responsivePage = doc.body && (doc.body.hasAttribute('data-log-entry') || doc.body.classList.contains('modern-event-log') || doc.body.classList.contains('live-overview') || doc.body.classList.contains('modern-host-detail') || doc.body.classList.contains('modern-graphs') || doc.body.classList.contains('modern-trends') || doc.body.classList.contains('modern-hostgroups') || doc.body.classList.contains('modern-servicegroups'));
 				if (!responsivePage && w > 0 && w < NATIVE_WIDTH) {
 					var s = doc.createElement('style');
 					s.id = '__rscale';
@@ -450,6 +430,9 @@ if ($theme != 'dark' && $theme != 'light') {
 			if (window.enhanceNagiosTrends) window.enhanceNagiosTrends(this);
 			if (window.enhanceNagiosStatusSorting) window.enhanceNagiosStatusSorting(this);
 			if (window.enhanceNagiosCommands) window.enhanceNagiosCommands(this);
+			if (window.enhanceNagiosPerformanceInfo) window.enhanceNagiosPerformanceInfo(this);
+			if (window.enhanceNagiosProcessInfo) window.enhanceNagiosProcessInfo(this);
+			if (window.enhanceNagiosEventLog) window.enhanceNagiosEventLog(this);
 			applyScale();
 			mainBeforeUnloadBound = false;
 			bindMainBeforeUnload();
@@ -501,6 +484,9 @@ if ($theme != 'dark' && $theme != 'light') {
 		if (window.enhanceNagiosTrends) window.enhanceNagiosTrends(document.querySelector('iframe[name="main"]'));
 		if (window.enhanceNagiosStatusSorting) window.enhanceNagiosStatusSorting(document.querySelector('iframe[name="main"]'));
 		if (window.enhanceNagiosCommands) window.enhanceNagiosCommands(document.querySelector('iframe[name="main"]'));
+		if (window.enhanceNagiosPerformanceInfo) window.enhanceNagiosPerformanceInfo(document.querySelector('iframe[name="main"]'));
+		if (window.enhanceNagiosProcessInfo) window.enhanceNagiosProcessInfo(document.querySelector('iframe[name="main"]'));
+		if (window.enhanceNagiosEventLog) window.enhanceNagiosEventLog(document.querySelector('iframe[name="main"]'));
 		bindMainBeforeUnload();
 
 		if (window.innerWidth > 768) {

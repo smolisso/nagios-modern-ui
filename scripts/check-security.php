@@ -81,16 +81,16 @@ try {
     verify($ready, 'HTTP fixture starts');
     $pages = ['index.php', 'side.php', 'live.php', 'problems.php',
         'nagiosgraph_modern/show.php'];
-    $apis = ['modern_ui_status.php', 'modern_ui_update.php', 'nagiosgraph_modern/data.php'];
+    $apis = ['event_log.php', 'modern_ui_logs.php', 'modern_ui_status.php', 'modern_ui_update.php', 'nagiosgraph_modern/data.php'];
     foreach (array_merge($pages, $apis) as $page) {
         [$status, $body] = request($page);
         verify($status === 403, $page . ' rejects anonymous requests before doing work');
-        if (in_array($page, $apis, true)) verify(json_decode($body, true)['success'] === false, $page . ' returns JSON denial');
+        if ($page !== 'event_log.php' && in_array($page, $apis, true)) verify(json_decode($body, true)['success'] === false, $page . ' returns JSON denial');
     }
     [$status] = request('live.php', 'GET', ['X-Remote-User: admin', 'Remote-User: admin', 'X-Forwarded-User: admin', 'Authorization: Basic ' . base64_encode('admin:fake')]);
     verify($status === 403, 'Untrusted identity headers cannot authenticate');
     verify(request('modern_ui_update.php?action=install', 'POST')[0] === 403, 'Anonymous updater POST denied');
-    $internal = ['modern_ui_security.inc.php', 'modern_ui_graphs.inc.php', 'modern_ui_live_widgets.inc.php',
+    $internal = ['modern_ui_logs.inc.php', 'modern_ui_security.inc.php', 'modern_ui_graphs.inc.php', 'modern_ui_live_widgets.inc.php',
         'modern_ui_updater.inc.php', 'modern-ui-config.php', 'nagiosgraph_modern/config.example.php'];
     copy($fixture . '/share/nagiosgraph_modern/config.example.php', $fixture . '/share/nagiosgraph_modern/config.php');
     $internal[] = 'nagiosgraph_modern/config.php';

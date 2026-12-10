@@ -1040,16 +1040,8 @@ html.light .update-status.is-error,
 			<li><a class="navlink" data-icon="availability" href="<?php echo $cfg["cgi_base_url"];?>/avail.cgi" target="<?php echo $link_target;?>" title="Availability"><?= modernUiSidebarIcon('availability') ?><span class="navlink-text">Availability</span></a></li>
 			<li><a class="navlink" data-icon="graphs" href="/nagios/nagiosgraph_modern/show.php" target="<?php echo $link_target;?>" title="Nagiosgraph"><?= modernUiSidebarIcon('graphs') ?><span class="navlink-text">Nagiosgraph</span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
 			<li><a class="navlink" data-icon="trends" href="<?php echo $cfg["cgi_base_url"];?>/trends.cgi" target="<?php echo $link_target;?>" title="Trends"><?= modernUiSidebarIcon('trends') ?><span class="navlink-text">Trends</span></a></li>
-			<li class="navgroup is-collapsed">
-				<button class="navgroup-label" data-icon="alerts" type="button" aria-expanded="false" title="Alerts"><?= modernUiSidebarIcon('alerts') ?><span class="label-main">Alerts</span><span class="navgroup-caret">▾</span></button>
-			<ul>
-				<li><a class="navlink" data-icon="history" title="Alerts: History" href="<?php echo $cfg["cgi_base_url"];?>/history.cgi?host=all" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('history') ?><span class="navlink-text">History</span></a></li>
-				<li><a class="navlink" data-icon="summary" title="Alerts: Summary" href="<?php echo $cfg["cgi_base_url"];?>/summary.cgi" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('summary') ?><span class="navlink-text">Summary</span></a></li>
-				<li><a class="navlink" data-icon="histogram" title="Alerts: Histogram" href="<?php echo $cfg["cgi_base_url"];?>/histogram.cgi" target="<?php echo $link_target;?>"><?= modernUiSidebarIcon('histogram') ?><span class="navlink-text">Histogram</span></a></li>
-			</ul>
-			</li>
 			<li><a class="navlink" data-icon="notifications" href="<?php echo $cfg["cgi_base_url"];?>/notifications.cgi?contact=all" target="<?php echo $link_target;?>" title="Notifications"><?= modernUiSidebarIcon('notifications') ?><span class="navlink-text">Notifications</span></a></li>
-			<li><a class="navlink" data-icon="log" href="<?php echo $cfg["cgi_base_url"];?>/showlog.cgi" target="<?php echo $link_target;?>" title="Event Log"><?= modernUiSidebarIcon('log') ?><span class="navlink-text">Event Log</span></a></li>
+			<li><a class="navlink" data-icon="log" href="event_log.php" target="<?php echo $link_target;?>" title="Logs &amp; Alerts"><?= modernUiSidebarIcon('log') ?><span class="navlink-text">Logs &amp; Alerts</span></a></li>
 		</ul>
 	</div>
 </div>
@@ -1233,6 +1225,11 @@ window.syncActiveNav = function () {
 
 	var currentPath = current.pathname;
 	var currentParams = current.searchParams;
+	if (/\/(showlog|history|summary|histogram)\.cgi$/.test(currentPath)) {
+		var eventLogLink = document.querySelector('a[href="event_log.php"]');
+		if (eventLogLink) eventLogLink.classList.add('is-active');
+		return;
+	}
 	var hostsLink = document.querySelector('a[href*="status.cgi?hostgroup=all"][href*="style=hostdetail"]');
 
 	if (

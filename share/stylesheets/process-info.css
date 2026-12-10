@@ -1,0 +1,71 @@
+/* Process Info shares the matte surfaces and controls of Host and Performance. */
+html:root body.extinfo.modern-process-info { margin:0; padding:24px 26px 34px; zoom:.85; background-color:var(--cgi-bg)!important; color:var(--cgi-text)!important; font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+body.modern-process-info > .pr-native-hidden { display:none!important; }
+#modern-process-info { max-width:1800px; margin:0 auto; }
+#modern-process-info * { box-sizing:border-box; }
+#modern-process-info :is(h1,h2,h3,p,dl,dd) { margin:0; }
+#modern-process-info .pr-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
+#modern-process-info .pr-eyebrow { color:var(--cgi-muted); font:650 10px/1.5 system-ui,sans-serif; letter-spacing:.16em; margin-bottom:8px; }
+#modern-process-info h1 { color:var(--cgi-text); font-size:29px; font-weight:650; letter-spacing:-.7px; line-height:1.3; }
+#modern-process-info .pr-lead { color:var(--cgi-muted); font-size:13px; margin-top:8px; }
+#modern-process-info .pr-scope { color:var(--cgi-link); border:1px solid var(--cgi-border); background:var(--cgi-panel); border-radius:6px; padding:6px 12px; font-size:11px; font-weight:600; }
+#modern-process-info .pr-updated { flex-basis:100%; color:var(--cgi-muted); font-size:11px; }
+#modern-process-info .pr-panel { min-width:0; padding:20px; border:1px solid var(--cgi-border); border-radius:12px; background:var(--cgi-panel); }
+#modern-process-info .pr-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:22px; }
+#modern-process-info .pr-kpi { display:flex; gap:16px; align-items:center; min-height:114px; }
+#modern-process-info svg { width:21px; height:21px; flex:none; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; color:var(--cgi-link); }
+#modern-process-info .pr-kpi > svg { width:27px; height:27px; }
+#modern-process-info .pr-kpi > div { min-width:0; }
+#modern-process-info .pr-kpi-label { display:block; color:var(--cgi-muted); font-size:12px; margin-bottom:6px; }
+#modern-process-info .pr-kpi strong { display:block; color:var(--cgi-text); font-size:25px; font-weight:650; letter-spacing:-.4px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+#modern-process-info .pr-kpi-date strong { font-size:18px; letter-spacing:0; }
+#modern-process-info .pr-columns { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr); align-items:start; gap:16px; }
+#modern-process-info .pr-main { display:grid; gap:16px; min-width:0; }
+#modern-process-info h2 { color:var(--cgi-text); font-size:15px; font-weight:600; margin-bottom:12px; }
+#modern-process-info .pr-note { color:var(--cgi-muted); font-size:12px; line-height:1.6; margin-bottom:20px; }
+#modern-process-info .pr-control-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#modern-process-info .pr-control { display:flex; align-items:center; gap:10px; min-width:0; padding:14px 12px; border:1px solid var(--cgi-border); border-radius:7px; background:var(--cgi-panel-alt); }
+#modern-process-info .pr-control > svg { color:var(--cgi-muted); width:18px; height:18px; }
+#modern-process-info .pr-control-label { color:var(--cgi-text); font-size:12px; flex:1; min-width:0; overflow-wrap:anywhere; }
+#modern-process-info .pr-control-state { flex:none; display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:650; text-transform:uppercase; color:var(--cgi-muted); }
+#modern-process-info .pr-control-state::before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+#modern-process-info .pr-control[data-state=enabled] .pr-control-state { color:var(--cgi-ok); }
+#modern-process-info .pr-control[data-state=disabled] .pr-control-state { color:#f29a9a; }
+html:is(.light,[data-theme=light]) #modern-process-info .pr-control[data-state=enabled] .pr-control-state { color:#16794f; }
+html:is(.light,[data-theme=light]) #modern-process-info .pr-control[data-state=disabled] .pr-control-state { color:#bf3542; }
+#modern-process-info .pr-detail-row { display:grid; grid-template-columns:minmax(140px,1fr) minmax(0,1.3fr); gap:18px; padding:12px 0; border-bottom:1px solid var(--cgi-border); font-size:12px; }
+#modern-process-info .pr-detail-row:last-child { border-bottom:0; padding-bottom:0; }
+#modern-process-info dt { color:var(--cgi-muted); }
+#modern-process-info dd { color:var(--cgi-text); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+#modern-process-info .pr-action-group { margin-top:22px; }
+#modern-process-info h3 { color:var(--cgi-muted); font:650 10px/1.5 system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px; }
+#modern-process-info a.pr-action { display:flex; gap:10px; align-items:center; width:100%; min-height:42px; margin-top:7px; padding:11px 12px; border:1px solid var(--cgi-border); border-radius:7px; background:var(--cgi-panel-alt)!important; color:var(--cgi-text)!important; font:550 12px/1.5 system-ui,sans-serif; text-decoration:none; }
+#modern-process-info a.pr-action span { flex:1; min-width:0; overflow-wrap:anywhere; }
+#modern-process-info a.pr-action::before,#modern-process-info a.pr-action::after { content:none!important; display:none!important; }
+#modern-process-info a.pr-action svg { width:17px; height:17px; color:var(--cgi-muted); }
+#modern-process-info a.pr-action svg:last-child { width:14px; height:14px; }
+#modern-process-info a.pr-action:hover { background:var(--cgi-hover)!important; border-color:var(--cgi-link); }
+#modern-process-info a.pr-process-action > svg:first-child { color:#f29a9a; }
+html:is(.light,[data-theme=light]) #modern-process-info a.pr-process-action > svg:first-child { color:#bf3542; }
+#modern-process-info :is(a,summary):focus-visible { outline:2px solid var(--cgi-link); outline-offset:3px; }
+#modern-process-info .pr-empty { color:var(--cgi-muted); font-size:12px; }
+#modern-process-info .pr-notices { margin-bottom:20px; }
+#modern-process-info .pr-notices :is(.infoMessage,.errorMessage,.errorDescription) { display:block; box-sizing:border-box; margin:8px 0!important; padding:14px 18px; border:1px solid var(--cgi-border); border-left:3px solid var(--cgi-link); border-radius:7px; background:var(--cgi-panel)!important; color:var(--cgi-text)!important; text-align:left; font:13px/1.6 system-ui,sans-serif; }
+#modern-process-info .pr-metadata { margin-top:20px; color:var(--cgi-muted); font-size:12px; }
+#modern-process-info .pr-metadata summary { cursor:pointer; font-weight:550; }
+#modern-process-info .pr-native-info { margin-top:14px; border:0; padding:0; background:transparent!important; }
+#modern-process-info .pr-native-info :is(td,div) { background:transparent!important; color:var(--cgi-muted)!important; padding:0; font-size:12px; border:0; }
+@media(max-width:1100px) { #modern-process-info .pr-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } #modern-process-info .pr-control-grid { grid-template-columns:1fr; } }
+@media(max-width:800px) { #modern-process-info .pr-columns { grid-template-columns:1fr; } #modern-process-info .pr-control-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:550px) {
+  html:root body.extinfo.modern-process-info { padding:18px 14px 26px; }
+  #modern-process-info .pr-panel { padding:16px; }
+  #modern-process-info .pr-kpis { gap:10px; }
+  #modern-process-info .pr-kpi { min-height:112px; }
+  #modern-process-info .pr-kpi > svg { display:none; }
+  #modern-process-info .pr-kpi strong { font-size:20px; }
+  #modern-process-info .pr-kpi-date strong { font-size:16px; }
+  #modern-process-info h1 { font-size:25px; }
+  #modern-process-info .pr-control-grid { grid-template-columns:1fr; }
+  #modern-process-info .pr-detail-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+}

@@ -4,6 +4,29 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.12.0] - 2026-12-10
+
+### Added
+- Unify Event Log and Alerts History/Summary/Histogram in **Logs & Alerts**, with Events and Analytics views, shared filters and modern dark/light layouts
+- Search current and archived uncompressed logs by date/time, host, service, text, event category, exact state and HARD/SOFT state type; support historical object names, timezone-aware hourly/weekday filters and bounded server-side pagination
+- Analyze the full selected interval with separate alert/recovery/notification counts, daily totals, top hosts/services and hourly/weekday distributions; chart drilldowns open matching events, and interrupted analyses remain explicitly partial
+- Add five screenshots covering Logs & Alerts, Analytics, light theme, Performance Information and Process Information
+
+### Changed
+- Replace the old Alerts submenu with a single Logs & Alerts entry; existing report links inside the shell retain host/service context and route to the unified views
+- Add compact type-to-suggest host/service filters, clickable object names and severity badges, and subtle state-colored event rows
+- Add local Back/Forward controls for log filters, views and cached result pages; preserve filters/view in shareable URLs while keeping local navigation out of browser history
+- Synchronize framed pages with bookmarkable shell URLs, restore destinations on reload and support browser Back/Forward without duplicate iframe steps; retain native POSTs and command dialogs
+- Rebuild Performance Information with check coverage, execution/latency summaries, full metric tables and buffer capacity indicators
+- Redesign Process Information with version/PID/uptime summaries, monitoring feature states, grouped native command links and complete process details
+- Keep Logs & Alerts responsive inside the shell instead of applying legacy fixed-width CGI scaling
+
+### Access and validation
+- Retain native system-information permission for full logs; object-only users see authorized alert/downtime/flapping history using host/service grants, contacts, contact groups and escalations, including in suggestions and analytics
+- Add log parser, archive pagination, aggregation, permission and cursor regression checks; unreadable sources, rotation and denied access remain explicit errors
+
+---
+
 ## [0.11.3] - 2026-12-09
 
 ### Changed
