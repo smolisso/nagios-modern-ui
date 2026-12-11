@@ -999,7 +999,18 @@
       row.classList.add('status-incident-row');
       state = ({ up: 'ok', down: 'critical', unreachable: 'unknown' })[state] || state;
       row.dataset.severity = state;
-      var leading = Array.from(row.cells).find(function (node) { return node.rowSpan === 1; });
+      // Native service lists leave an empty host cell on continuation rows.
+      // Preserve that gap instead of painting it as another independent host.
+      var hostCell = !hostDetail && row.cells.length === 7 ? row.cells[0] : null;
+      if (hostCell) hostCell.classList.add('status-incident-host');
+      if (hostCell && hostCell.rowSpan === 1 && !hostCell.textContent.trim() &&
+          !hostCell.querySelector('a[href], img, svg, input, button, select')) {
+        hostCell.classList.add('status-incident-gap');
+      }
+      var leading = Array.from(row.cells).find(function (node) {
+        return node.rowSpan === 1 && !node.classList.contains('status-incident-host') &&
+          !node.classList.contains('status-incident-gap');
+      });
       if (leading) leading.classList.add('status-incident-leading');
       Array.from(row.cells).forEach(function (node) {
         if (node.rowSpan > 1 || node.rowSpan === 0) node.classList.add('status-incident-shared');

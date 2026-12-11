@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.12.6] - 2026-12-11
+
+### Fixed
+- Keep host identity cells in separate neutral boxes in service lists, reserve host red tint and red leading bar for native DOWN states, and always start service severity tints and leading accents at the service column; preserve empty host gaps on continuation rows
+
+---
+
 ## [0.12.5] - 2026-12-11
 
 ### Fixed
