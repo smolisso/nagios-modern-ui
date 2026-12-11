@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.12.9] - 2026-12-12
+
+### Fixed
+- Fill the available Active incidents panel width even with short service names, while preserving aligned columns, single-line alarms and horizontal scrolling for longer content
+
+---
+
 ## [0.12.8] - 2026-12-11
 
 ### Changed

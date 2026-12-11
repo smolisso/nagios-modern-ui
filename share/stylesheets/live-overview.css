@@ -279,7 +279,7 @@ body.live-overview .incident-handled-toggle:focus-visible { outline:2px solid va
 }
 
 /* Active incidents share the native Problems list's host/service hierarchy. */
-body.live-overview .incidents-panel #live-incidents-list { display:grid; grid-template-columns:max-content max-content max-content max-content max-content max-content; overflow:auto; max-width:100%; scrollbar-width:thin; scrollbar-color:var(--detail-muted) var(--detail-neutral); overscroll-behavior-x:contain; }
+body.live-overview .incidents-panel #live-incidents-list { display:grid; grid-template-columns:max-content minmax(max-content,1fr) max-content max-content max-content max-content; overflow:auto; max-width:100%; scrollbar-width:thin; scrollbar-color:var(--detail-muted) var(--detail-neutral); overscroll-behavior-x:contain; }
 body.live-overview .incidents-panel .incident-host-group { display:grid; grid-column:1/-1; grid-template-columns:subgrid; column-gap:4px; row-gap:3px; margin-bottom:8px; align-items:center; }
 body.live-overview .incidents-panel .incident-host-heading { grid-column:1; grid-row:1; position:static; flex-direction:row; align-items:center; gap:10px; padding:10px; margin:0; border:0; border-left:4px solid var(--detail-border); border-radius:5px; background:var(--detail-neutral); }
 body.live-overview .incidents-panel .incident-host-heading[data-host-state="up"] { border-left-color:#6bc497; }
