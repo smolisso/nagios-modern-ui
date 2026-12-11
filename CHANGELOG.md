@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.12.8] - 2026-12-11
+
+### Changed
+- Show matching service-problem counts beside host names in native service Problems lists, using the filtered rows on the current page
+- Align Live Overview Active incidents with the native Problems lists: separate host boxes with host-state accents, compact severity badges with SVG icons, matching row tints and single-line host/service rows with horizontally scrollable Last check, Duration and Attempt columns, and expandable Status Information details
+
+---
+
 ## [0.12.7] - 2026-12-11
 
 ### Changed

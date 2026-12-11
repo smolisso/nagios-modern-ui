@@ -1035,6 +1035,52 @@
     });
   }
 
+  function addHostProblemCounts(doc, table, current) {
+    var mask = Number(lastParam(current, 'servicestatustypes'));
+    if ((lastParam(current, 'style') || 'detail') !== 'detail' || !mask || (mask & ~28) ||
+        !table.querySelector(':scope > tbody > tr > th:nth-child(7)')) return;
+    var groups = new Map();
+    var previousHost = '';
+    table.querySelectorAll('.status-host-problem-count').forEach(function (badge) { badge.remove(); });
+    Array.from(table.rows).forEach(function (row) {
+      var state = Array.from(row.cells).find(function (cell) {
+        return /^(CRITICAL|WARNING|UNKNOWN)$/.test(cell.textContent.trim()) &&
+          cell.querySelector('.status-incident-badge');
+      });
+      if (!state) return;
+      var hostCell = row.cells.length === 7 ? row.cells[0] : null;
+      var nameLink = hostCell && Array.from(hostCell.querySelectorAll('a[href]')).find(function (link) {
+        var url = new URL(link.href, current.href);
+        return url.searchParams.has('host') && !url.searchParams.has('service');
+      });
+      var serviceLink = row.querySelector('a[href*="service="][href*="host="]');
+      var host = nameLink ? new URL(nameLink.href, current.href).searchParams.get('host') :
+        serviceLink ? new URL(serviceLink.href, current.href).searchParams.get('host') :
+        hostCell && !hostCell.classList.contains('status-incident-gap') ?
+          (hostCell.dataset.incidentHost || hostCell.textContent.trim()) : previousHost;
+      if (!host) return;
+      previousHost = host;
+      if (!groups.has(host)) groups.set(host, { count: 0, labels: [] });
+      var group = groups.get(host);
+      group.count++;
+      if (hostCell && !hostCell.classList.contains('status-incident-gap')) {
+        hostCell.dataset.incidentHost = host;
+        group.labels.push({ cell: hostCell, link: nameLink });
+      }
+    });
+    groups.forEach(function (group, host) {
+      group.labels.forEach(function (label) {
+        var badge = doc.createElement('span');
+        badge.className = 'status-host-problem-count';
+        badge.textContent = group.count + (group.count === 1 ? ' problem' : ' problems');
+        badge.title = 'Service problems matching the current filters on this page.';
+        badge.setAttribute('aria-label', badge.textContent + ' on this page for ' + host);
+        if (label.link) label.link.after(badge);
+        else label.cell.appendChild(badge);
+      });
+    });
+  }
+
   window.enhanceNagiosStatusSorting = function (frame) {
     try {
       var doc = frame && frame.contentDocument;
@@ -1052,6 +1098,7 @@
       var table = doc.querySelector('body.status > table.status:has(> tbody > tr > th:nth-child(7)), body.status > div > table.status:has(> tbody > tr > th:nth-child(5)):not(:has(> tbody > tr > th:nth-child(6)))');
       if (!table) return;
       modernizeStatusRows(doc, table);
+      addHostProblemCounts(doc, table, current);
       var toolbar = doc.getElementById('pagelimit');
       var summary = Array.from(doc.querySelectorAll('body > table.pageTitle .statusSort')).find(function (node) {
         return /^Entries sorted by\b/.test(node.textContent.trim());

@@ -447,6 +447,7 @@ foreach ($services as $service) {
         'age_seconds' => $ageSeconds,
         'age_label' => format_duration($ageSeconds),
         'changed_at' => timestamp_html($lastStateChange),
+        'last_check' => value_int($service, 'last_check'),
         'severity_weight' => severity_weight($state, 'service'),
         'attempt' => value_int($service, 'current_attempt') . '/' . max(1, value_int($service, 'max_attempts')),
         'unhandled' => $unhandled,
@@ -530,6 +531,7 @@ foreach ($hosts as $host) {
         'age_seconds' => $ageSeconds,
         'age_label' => format_duration($ageSeconds),
         'changed_at' => timestamp_html($lastStateChange),
+        'last_check' => value_int($host, 'last_check'),
         'severity_weight' => severity_weight($state, 'host'),
         'attempt' => value_int($host, 'current_attempt') . '/' . max(1, value_int($host, 'max_attempts')),
         'unhandled' => $unhandled,
@@ -684,10 +686,16 @@ $liveDashboard = [
 
                     <div class="empty-state" data-incidents-empty<?= $unhandledIncidents !== [] ? ' hidden' : '' ?>><?= $statusFileMtime === false ? 'Live data is unavailable.' : ($incidents === [] ? 'No active host or service incidents right now.' : 'No unhandled incidents. Include handled to view acknowledged problems and maintenance.') ?></div>
                         <div id="live-incidents-list" class="list" tabindex="0" role="region" aria-label="Active incidents list"<?= $unhandledIncidents === [] ? ' hidden' : '' ?>>
+                            <div class="incident-columns" aria-hidden="true"><span>Host</span><span>Service</span><span>Status</span><span>Last check</span><span>Duration</span><span>Attempt</span></div>
                             <?php foreach ($activeIncidentGroups as $groupIndex => $group): ?>
-                                <?php $groupUnhandledCount = count(array_filter($group['incidents'], static function (array $incident): bool { return $incident['unhandled']; })); ?>
+                                <?php
+                                $groupUnhandledCount = count(array_filter($group['incidents'], static function (array $incident): bool { return $incident['unhandled']; }));
+                                $incidentHost = $hostsByName[$group['host_name']] ?? null;
+                                $incidentHostState = $incidentHost === null ? 'unavailable' :
+                                    ((isset($incidentHost['has_been_checked']) && value_int($incidentHost, 'has_been_checked') === 0) ? 'pending' : strtolower(state_label(value_int($incidentHost, 'current_state'), 'host')));
+                                ?>
                                 <section class="incident-host-group" aria-labelledby="incident-host-<?= $groupIndex ?>"<?= $groupUnhandledCount === 0 ? ' hidden' : '' ?>>
-                                    <header class="incident-host-heading">
+                                    <header class="incident-host-heading" data-host-state="<?= htmlspecialchars($incidentHostState, ENT_QUOTES, 'UTF-8') ?>">
                                         <h3 id="incident-host-<?= $groupIndex ?>" class="incident-host-title">
                                             <span class="host-link-wrap">
                                                 <?php $incidentHostIcon = host_icon_url($hostIconMap, $hostIconBaseUrl, $group['host_name']); ?>
@@ -699,11 +707,13 @@ $liveDashboard = [
                                         </h3>
                                         <span class="range" data-incident-group-count><?= $groupUnhandledCount ?> <?= $groupUnhandledCount === 1 ? 'problem' : 'problems' ?></span>
                                     </header>
-                                    <?php foreach ($group['incidents'] as $incident): ?>
+                                    <?php foreach ($group['incidents'] as $incidentIndex => $incident): ?>
                                         <?php
                                         $incidentSeverityClass = '';
-                                        if (($incident['type'] === 'host' && in_array($incident['state'], [1, 2], true)) || ($incident['type'] === 'service' && $incident['state'] === 2)) {
+                                        if (($incident['type'] === 'host' && $incident['state'] === 1) || ($incident['type'] === 'service' && $incident['state'] === 2)) {
                                             $incidentSeverityClass = 'critical';
+                                        } elseif ($incident['type'] === 'host' && $incident['state'] === 2) {
+                                            $incidentSeverityClass = 'unknown';
                                         } elseif ($incident['state'] === 1) {
                                             $incidentSeverityClass = 'warning';
                                         } elseif ($incident['state'] === 3) {
@@ -715,7 +725,10 @@ $liveDashboard = [
                                             data-unhandled="<?= $incident['unhandled'] ? 'true' : 'false' ?>"<?= !$incident['unhandled'] ? ' hidden' : '' ?>
                                             data-card-url="<?= htmlspecialchars(host_detail_url($hostDetailBaseUrl, $incident['host_name']), ENT_QUOTES, 'UTF-8') ?>"
                                         >
-                                            <div>
+                                            <div class="incident-service">
+                                                <button type="button" class="incident-expand" aria-expanded="false" aria-controls="live-incident-<?= (int) $groupIndex ?>-<?= (int) $incidentIndex ?>" aria-label="Show status information for <?= htmlspecialchars($incident['title'], ENT_QUOTES, 'UTF-8') ?>">
+                                                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+                                                </button>
                                                 <?php if ($incident['type'] === 'service'): ?>
                                                     <div class="incident-title-row">
                                                         <h4 class="incident-title">
@@ -742,14 +755,20 @@ $liveDashboard = [
                                                 <?php else: ?>
                                                     <h4 class="incident-title">Host status</h4>
                                                 <?php endif; ?>
-                                                <div class="incident-meta">
+                                            </div>
+                                            <div class="incident-last-check"><?= timestamp_html($incident['last_check'], 'd M H:i:s') ?></div>
+                                            <div class="incident-duration"><?= htmlspecialchars($incident['age_label'], ENT_QUOTES, 'UTF-8') ?></div>
+                                            <div class="incident-attempt"><?= htmlspecialchars($incident['attempt'], ENT_QUOTES, 'UTF-8') ?></div>
+                                            <div class="incident-details" id="live-incident-<?= (int) $groupIndex ?>-<?= (int) $incidentIndex ?>" hidden>
+                                                <strong class="incident-detail-label">Status Information</strong>
+                                                <div class="incident-meta incident-change">
                                                     Changed <?= htmlspecialchars($incident['age_label'], ENT_QUOTES, 'UTF-8') ?> ago
                                                     • at <?= $incident['changed_at'] ?>
                                                     • attempt <?= htmlspecialchars($incident['attempt'], ENT_QUOTES, 'UTF-8') ?>
                                                     • <?= $incident['hard_state'] ? 'hard state' : 'soft state' ?>
                                                 </div>
                                                 <?php if ($incident['plugin_output'] !== ''): ?>
-                                                    <div class="incident-meta"><?= htmlspecialchars($incident['plugin_output'], ENT_QUOTES, 'UTF-8') ?></div>
+                                                    <div class="incident-meta incident-output"><?= htmlspecialchars($incident['plugin_output'], ENT_QUOTES, 'UTF-8') ?></div>
                                                 <?php endif; ?>
                                                 <div class="incident-flags">
                                                     <?php if ($incident['acknowledged']): ?>
@@ -770,8 +789,11 @@ $liveDashboard = [
                                                     <span class="chip"><?= htmlspecialchars(strtoupper($incident['type']), ENT_QUOTES, 'UTF-8') ?></span>
                                                 </div>
                                             </div>
-                                            <div>
-                                                <span class="<?= htmlspecialchars($incident['badge_class'], ENT_QUOTES, 'UTF-8') ?>">
+                                            <div class="incident-state">
+                                                <span class="<?= htmlspecialchars($incident['badge_class'], ENT_QUOTES, 'UTF-8') ?> incident-state-badge">
+                                                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="<?= $incidentSeverityClass === 'warning' ? 'M12 3 2 21h20L12 3Z M12 9v5 M12 17h.01' : ($incidentSeverityClass === 'unknown' ? 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4 M12 17h.01' : 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 7v6 M12 17h.01') ?>" />
+                                                    </svg>
                                                     <?= htmlspecialchars($incident['state_label'], ENT_QUOTES, 'UTF-8') ?>
                                                 </span>
                                             </div>
@@ -1025,7 +1047,7 @@ document.addEventListener('click', function (event) {
         return;
     }
 
-    if (event.target.closest('a, button, input, select, textarea, label')) {
+    if (event.target.closest('a, button, input, select, textarea, label, .incident-details')) {
         return;
     }
 

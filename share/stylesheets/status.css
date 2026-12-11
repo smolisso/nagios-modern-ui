@@ -3278,3 +3278,8 @@ html:root body.status :is(#top_page_numbers, #bottom_page_numbers) .inner_number
     background:var(--cgi-hover); border-color:var(--cgi-link); color:var(--cgi-link);
 }
 html:root body.status :is(#top_page_numbers, #bottom_page_numbers) .inner_numbers a:focus-visible { outline:2px solid var(--cgi-link); outline-offset:2px; }
+
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row[data-severity] > td.status-incident-host .status-host-problem-count {
+    display:inline-block; margin-left:8px; white-space:nowrap; vertical-align:middle;
+    color:var(--cgi-muted) !important; font:500 10px/1.4 system-ui,sans-serif;
+}

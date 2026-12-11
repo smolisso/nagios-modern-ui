@@ -3,6 +3,18 @@
   const root = document.querySelector('body.live-overview');
   const incidents = root?.querySelector('[data-widget="incidents"]');
   const handledToggle = incidents?.querySelector('.incident-handled-toggle');
+  incidents?.addEventListener('click', event => {
+    const button = event.target.closest('.incident-expand');
+    if (!button || !incidents.contains(button)) return;
+    const detail = document.getElementById(button.getAttribute('aria-controls'));
+    if (!detail) return;
+    const expanded = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(expanded));
+    detail.hidden = !expanded;
+    const title = button.closest('.incident-row').querySelector('.incident-title').textContent.trim();
+    button.setAttribute('aria-label', (expanded ? 'Hide' : 'Show') + ' status information for ' + title);
+  });
+
   if (handledToggle) {
     const groups = [...incidents.querySelectorAll('.incident-host-group')];
     const list = incidents.querySelector('#live-incidents-list');
