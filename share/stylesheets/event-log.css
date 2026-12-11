@@ -54,7 +54,9 @@ html:is(.light,[data-theme=light]) #modern-event-log .lg-event:is([data-state=OK
 #modern-event-log .lg-time { display:grid; gap:3px; color:var(--cgi-text); font-variant-numeric:tabular-nums; }
 #modern-event-log .lg-time strong { font-size:13px; font-weight:550; }
 #modern-event-log .lg-time span { color:var(--cgi-muted); font-size:11px; }
-#modern-event-log .lg-event-kind { display:flex; flex-wrap:wrap; align-items:start; gap:6px; }
+#modern-event-log .lg-event-kind { display:grid; grid-template-columns:minmax(0,max-content) max-content; align-items:start; justify-content:start; gap:6px; min-width:0; }
+#modern-event-log .lg-event-kind > .lg-state-type { grid-column:2; grid-row:1; }
+#modern-event-log .lg-event-kind > .lg-state { grid-column:1/-1; grid-row:2; justify-self:start; }
 #modern-event-log .lg-kind { color:var(--cgi-muted); font-size:11px; }
 #modern-event-log .lg-state { padding:2px 6px; border:1px solid var(--cgi-border); border-radius:4px; background:var(--cgi-panel-alt); color:var(--cgi-text); font-size:9px; font-weight:650; overflow-wrap:anywhere; }
 #modern-event-log .lg-event:is([data-state=CRITICAL],[data-state=DOWN],[data-state=UNREACHABLE]) .lg-state { color:#f29a9a; border-color:#9c383866; background:#9c38381a; }
@@ -89,7 +91,8 @@ html:is(.light,[data-theme=light]) #modern-event-log .lg-error { color:#ad2934; 
   #modern-event-log .lg-list-header { display:none; }
   #modern-event-log .lg-event { grid-template-columns:1fr 1fr; gap:10px; }
   #modern-event-log .lg-time { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; }
-  #modern-event-log .lg-event-kind { justify-content:flex-end; }
+  #modern-event-log .lg-event-kind { justify-content:end; }
+  #modern-event-log .lg-event-kind > .lg-state { justify-self:end; }
   #modern-event-log .lg-event-content { grid-column:1/-1; }
   #modern-event-log .lg-primary-fields { grid-template-columns:1fr; }
 }

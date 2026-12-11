@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.12.5] - 2026-12-11
+
+### Fixed
+- Align all Logs & Alerts state badges on a dedicated second line below the event kind and HARD/SOFT metadata, consistently across desktop and mobile
+
+---
+
 ## [0.12.4] - 2026-12-11
 
 ### Changed
