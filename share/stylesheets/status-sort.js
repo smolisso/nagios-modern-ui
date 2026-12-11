@@ -869,7 +869,11 @@
     if (doc.querySelector('.status-handled-toggle')) return;
     var style = lastParam(current, 'style') || 'detail';
     var hosts = style === 'hostdetail' && lastParam(current, 'hoststatustypes') === '12';
-    var services = style === 'detail' && lastParam(current, 'servicestatustypes') === '28';
+    var serviceState = lastParam(current, 'servicestatustypes');
+    var allServiceProblems = style === 'detail' && lastParam(current, 'host') === 'all' &&
+      ['28', '16', '4', '8'].indexOf(serviceState) !== -1 &&
+      !lastParam(current, 'hostgroup') && !lastParam(current, 'servicegroup');
+    var services = style === 'detail' && (serviceState === '28' || allServiceProblems);
     if (!hosts && !services) return;
     var title = doc.querySelector('table.pageTitle .statusTitle');
     if (!title) return;
@@ -903,7 +907,30 @@
       : unhandledOnly ? 'Unhandled only. Include acknowledged incidents and maintenance.'
       : 'Custom handling filters are active. Include acknowledged incidents and maintenance.';
     toggle.addEventListener('click', function () { doc.defaultView.location.assign(target.href); });
-    row.append(label, toggle);
+    row.appendChild(label);
+    if (allServiceProblems) {
+      var filters = doc.createElement('div');
+      filters.className = 'status-severity-filters';
+      filters.setAttribute('role', 'group');
+      filters.setAttribute('aria-label', 'Filter service problems by severity');
+      [['CRITICAL', '16'], ['WARNING', '4'], ['UNKNOWN', '8']].forEach(function (item) {
+        var active = serviceState === item[1];
+        var button = doc.createElement('button');
+        button.type = 'button';
+        button.className = 'status-severity-toggle';
+        button.dataset.severity = item[0].toLowerCase();
+        button.textContent = item[0];
+        button.setAttribute('aria-pressed', String(active));
+        button.title = active ? 'Show all service problems' : 'Show only ' + item[0] + ' service problems';
+        var destination = new URL(current.href);
+        destination.searchParams.set('servicestatustypes', active ? '28' : item[1]);
+        destination.searchParams.delete('start');
+        button.addEventListener('click', function () { doc.defaultView.location.assign(destination.href); });
+        filters.appendChild(button);
+      });
+      row.appendChild(filters);
+    }
+    row.appendChild(toggle);
     title.appendChild(row);
   }
 

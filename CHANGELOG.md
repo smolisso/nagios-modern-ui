@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.12.3] - 2026-12-11
+
+### Added
+- Add toggleable CRITICAL, WARNING and UNKNOWN severity buttons beside the Services > All problems title, using native server-side filtering while preserving handling, sorting and page-size settings
+
+---
+
 ## [0.12.2] - 2026-12-10
 
 ### Fixed
