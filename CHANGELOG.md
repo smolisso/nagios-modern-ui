@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.12.7] - 2026-12-11
+
+### Changed
+- Add a green leading bar to UP host identity boxes in service lists, keeping their background neutral and preserving the red bar for DOWN hosts
+
+---
+
 ## [0.12.6] - 2026-12-11
 
 ### Fixed

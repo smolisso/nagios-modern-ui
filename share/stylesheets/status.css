@@ -3248,6 +3248,9 @@ html:root body.status table.status.modern-status-list > tbody > tr.status-incide
     background:var(--cgi-panel-alt) !important; border-radius:5px !important;
     border-right:4px solid var(--cgi-bg) !important;
 }
+/* Native service lists use ordinary Even/Odd host cells for UP hosts. */
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row[data-severity] > td.status-incident-host:is(.statusEven, .statusOdd, .statusHOSTUP, .statusBGUP):not(.status-incident-gap):not([class*="DOWN"]):not([class*="UNREACHABLE"]):not([class*="PENDING"]) { border-left:4px solid #6bc497 !important; }
+html:root:is(.light, [data-theme="light"]) body.status table.status.modern-status-list > tbody > tr.status-incident-row[data-severity] > td.status-incident-host:is(.statusEven, .statusOdd, .statusHOSTUP, .statusBGUP):not(.status-incident-gap):not([class*="DOWN"]):not([class*="UNREACHABLE"]):not([class*="PENDING"]) { border-left-color:#31865c !important; }
 html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row[data-severity] > td.status-incident-host:is(.statusHOSTDOWN, .statusHOSTDOWNACK, .statusHOSTDOWNSCHED, .statusBGDOWN, .statusBGDOWNACK, .statusBGDOWNSCHED) { background:#332b32 !important; border-left:4px solid #ed777b !important; }
 html:root:is(.light, [data-theme="light"]) body.status table.status.modern-status-list > tbody > tr.status-incident-row[data-severity] > td.status-incident-host:is(.statusHOSTDOWN, .statusHOSTDOWNACK, .statusHOSTDOWNSCHED, .statusBGDOWN, .statusBGDOWNACK, .statusBGDOWNSCHED) { background:#fcf0f1 !important; border-left-color:#cb434e !important; }
 html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row[data-severity] > td.status-incident-gap { background:var(--cgi-bg) !important; }
