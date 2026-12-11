@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.12.4] - 2026-12-11
+
+### Changed
+- Align native status pagination surfaces, links and the active page with the shared matte palette
+- Apply the same state-row design to native host details, including UP, DOWN, UNREACHABLE and PENDING
+- Restyle OK, CRITICAL, WARNING and UNKNOWN service-detail rows with subtle severity tints, a leading accent and compact SVG state badges in dark and light themes; preserve native links, handling icons and shared host cells
+
+---
+
 ## [0.12.3] - 2026-12-11
 
 ### Added

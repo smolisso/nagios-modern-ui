@@ -984,6 +984,46 @@
     });
   }
 
+  // Decorate native service detail rows without replacing links, icons or CGI controls.
+  function modernizeStatusRows(doc, table) {
+    var hostDetail = !table.querySelector(':scope > tbody > tr > th:nth-child(7)');
+    table.classList.add('modern-status-list');
+    Array.from(table.rows).forEach(function (row) {
+      var cell = Array.from(row.cells).find(function (node, index) {
+        if (hostDetail && index !== 1) return false;
+        return /^(CRITICAL|WARNING|UNKNOWN|OK|UP|DOWN|UNREACHABLE|PENDING)$/.test(node.textContent.trim()) &&
+          Array.from(node.classList).some(function (name) { return /^status(?:HOST)?(?:CRITICAL|WARNING|UNKNOWN|OK|UP|DOWN|UNREACHABLE|PENDING)(?:ACK|SCHED)?$/.test(name); });
+      });
+      if (!cell || cell.querySelector('.status-incident-badge')) return;
+      var state = cell.textContent.trim().toLowerCase();
+      row.classList.add('status-incident-row');
+      state = ({ up: 'ok', down: 'critical', unreachable: 'unknown' })[state] || state;
+      row.dataset.severity = state;
+      var leading = Array.from(row.cells).find(function (node) { return node.rowSpan === 1; });
+      if (leading) leading.classList.add('status-incident-leading');
+      Array.from(row.cells).forEach(function (node) {
+        if (node.rowSpan > 1 || node.rowSpan === 0) node.classList.add('status-incident-shared');
+      });
+      var badge = doc.createElement('span');
+      badge.className = 'status-incident-badge';
+      var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('width', '16'); svg.setAttribute('height', '16');
+      svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+      svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.8'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
+      var path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', state === 'warning' ? 'M12 3 2 21h20L12 3Z M12 9v5 M12 17h.01' :
+        state === 'ok' ? 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M7 12l3 3 7-7' :
+        state === 'pending' ? 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 6v6l4 2' :
+        state === 'unknown' ? 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4 M12 17h.01' :
+        'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 7v6 M12 17h.01');
+      svg.appendChild(path); badge.appendChild(svg);
+      while (cell.firstChild) badge.appendChild(cell.firstChild);
+      cell.appendChild(badge);
+    });
+  }
+
   window.enhanceNagiosStatusSorting = function (frame) {
     try {
       var doc = frame && frame.contentDocument;
@@ -1000,6 +1040,7 @@
       addProblemHandlingFilter(doc, current);
       var table = doc.querySelector('body.status > table.status:has(> tbody > tr > th:nth-child(7)), body.status > div > table.status:has(> tbody > tr > th:nth-child(5)):not(:has(> tbody > tr > th:nth-child(6)))');
       if (!table) return;
+      modernizeStatusRows(doc, table);
       var toolbar = doc.getElementById('pagelimit');
       var summary = Array.from(doc.querySelectorAll('body > table.pageTitle .statusSort')).find(function (node) {
         return /^Entries sorted by\b/.test(node.textContent.trim());
