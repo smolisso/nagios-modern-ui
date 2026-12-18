@@ -2991,6 +2991,16 @@ body.status .statusTitle .status-refresh-countdown {
 body.status .status-refresh-caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
 body.status .status-refresh-remaining { color: var(--detail-text, var(--cgi-text)); font-weight: 650; font-variant-numeric: tabular-nums; }
 body.status .status-refresh-track { height: 4px; border-radius: 999px; background: var(--detail-border, var(--cgi-border)); overflow: hidden; }
+body.status .status-refresh-button {
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-top: 10px; padding: 6px 12px; min-height: 34px;
+    border: 1px solid var(--detail-border, var(--cgi-border)); border-radius: 8px;
+    background: var(--cgi-panel-alt); color: var(--detail-text, var(--cgi-text));
+    font: 600 12px/1.4 system-ui, sans-serif; cursor: pointer;
+}
+body.status .status-refresh-button:hover { border-color: currentColor; }
+body.status .status-refresh-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+body.status .status-refresh-button:disabled { opacity: .6; cursor: wait; }
 body.status .status-refresh-fill { height: 100%; border-radius: inherit; background: #34d399; transform-origin: left; transition: transform 1s linear; }
 html:is(.light, [data-theme="light"]) body.status .status-refresh-fill { background: #0c8b52; }
 @media (prefers-reduced-motion: reduce) {

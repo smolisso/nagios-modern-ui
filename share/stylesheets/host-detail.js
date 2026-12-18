@@ -52,7 +52,7 @@
     function text(node) { return node ? node.textContent.replace(/\s+/g, ' ').trim() : ''; }
     function copyContents(source, target) {
       Array.from(source.childNodes).forEach(function (node) { target.appendChild(node.cloneNode(true)); });
-      target.querySelectorAll('.host-copy-button').forEach(function (button) { button.remove(); });
+      target.querySelectorAll('.host-copy-button, .host-open-button').forEach(function (button) { button.remove(); });
       return target;
     }
     function field(label) { return entries.find(function (row) { return row.label.toLowerCase() === label.toLowerCase(); }); }
@@ -119,6 +119,7 @@
     if (address) {
       var addressNode = el('span', 'hd-address', text(address));
       if (window.addNagiosCopyControl) window.addNagiosCopyControl(doc, addressNode, text(address), 'Copy host address');
+      if (!isService && window.addNagiosHostOpenControl) window.addNagiosHostOpenControl(doc, addressNode, text(address));
       meta.appendChild(addressNode);
     }
     identity.querySelectorAll(isService ? 'a[href*="servicegroup="]' : 'a[href*="hostgroup="]').forEach(function (source) {

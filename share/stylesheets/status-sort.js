@@ -56,6 +56,17 @@
     track.appendChild(fill);
     countdown.appendChild(caption);
     countdown.appendChild(track);
+    var refreshButton = doc.createElement('button');
+    refreshButton.type = 'button';
+    refreshButton.className = 'status-refresh-button';
+    refreshButton.textContent = '↻ Refresh now';
+    refreshButton.title = 'Reload this view and restart the refresh countdown';
+    refreshButton.addEventListener('click', function () {
+      refreshButton.disabled = true;
+      view.clearInterval(timer);
+      view.location.reload();
+    });
+    countdown.appendChild(refreshButton);
     (doc.querySelector('.status-cockpit-refresh') || title).appendChild(countdown);
     var view = doc.defaultView;
     var started = view.performance.timeOrigin || Date.now();

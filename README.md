@@ -1,6 +1,6 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.12.9-blue)
+![Version](https://img.shields.io/badge/version-0.12.10-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
@@ -47,6 +47,7 @@ deployed web server or actual RRD fetching; graph checks cover host/service list
 - Host and service status dashboards with linked donut charts, a local clock and a refresh-aware LIVE indicator
 - Compact global availability trend with 24-hour, 7-day and 30-day selectors, using the same snapshot as Live Overview
 - Digital clock, plus a native-refresh countdown beneath LIVE
+- **Refresh now** beside the countdown reloads the current view, preserving URL filters and restarting the automatic refresh interval (Live Overview and native Status views, including Problems)
 - Gradient-colored digital seconds matching the availability trend and a static neural-network background fading from the lower-right corner
 - Theme-aware transparent interface icons and animated flapping arrows in SVG and legacy GIF formats
 - Responsive `index.php` shell and a modernized `side.php`
@@ -56,6 +57,7 @@ deployed web server or actual RRD fetching; graph checks cover host/service list
 - `problems.php` modern problems view with severity-first triage and host autocomplete in the search filter
 - `nagiosgraph_modern/` modern graph frontend for existing Nagiosgraph RRD data, with host autocomplete in `show.php`
 - Copy icons for the host name and address on classic Host Information pages inside Modern UI, with a temporary green checkmark after copying
+- Open the host website in a new tab using the icon beside its address: uses the host's custom `_associated_url` when configured, otherwise `https://<host-address>` (including IPv6)
 - Modern Host Information layout inside the shell, with host identity/state, live snapshot metrics, grouped native actions, diagnostics and comments; **Schedule a check of all services on this host** stays prominently visible
 - Matching Service Information layout (`extinfo.cgi?type=2`) with the service state and complete check output, parent-host navigation, check metrics, native service actions and comments; acknowledgement is highlighted only when provided by Nagios
 - Native Host Groups and Service Groups Overview, Summary and Grid share the operational cockpit, host/service rings, refresh countdown, clock and availability; group health bars and clickable Grid service chips preserve Nagios filters, state breakdowns and action links
@@ -141,6 +143,8 @@ Core shell and modern pages:
 [nagios_root_path]/share/live_trend_snapshot.php
 [nagios_root_path]/share/problems.php
 [nagios_root_path]/share/modern_ui_status.php
+[nagios_root_path]/share/modern_ui_host_url.php
+[nagios_root_path]/share/modern_ui_host_url.inc.php
 [nagios_root_path]/share/modern_ui_security.inc.php
 [nagios_root_path]/share/modern_ui_graphs.inc.php
 [nagios_root_path]/share/modern_ui_live_widgets.inc.php
@@ -219,7 +223,19 @@ If you want the historical availability trend in `live.php`, add this cron job:
 
 This populates the JSON snapshot data used by the compact availability trend in the clock widget.
 
-Live Overview includes the shared Status cockpit, active incidents grouped by host, oldest incidents, an operational summary with a prominent total and colored cards for affected hosts/services, service severity and flapping, impacted hosts, a host health map, problem ownership and an incident age histogram. Use **Widgets** to choose visible panels and **Edit layout** to move them by dragging the handles, selecting a source and destination, or using arrow keys and Enter (Escape cancels). **Reset layout** restores the defaults. Layout preferences are stored in this browser for this installation path. Automatic refresh pauses while the layout editor or widget picker is open and resumes when both are closed.
+Live Overview includes the shared Status cockpit, active incidents grouped by host, oldest incidents, an operational summary with a prominent total and colored cards for affected hosts/services, service severity and flapping, impacted hosts, a host health map, problem ownership and an incident age histogram. Use **Widgets** to choose visible panels and **Edit layout** to move them by dragging the handles, selecting a source and destination, or using arrow keys and Enter (Escape cancels). **Reset layout** restores the defaults. Layout preferences are stored in this browser for this installation path. Automatic refresh pauses while the layout editor or widget picker is open and resumes when both are closed. **Refresh now** remains available during editing and reloads the page immediately.
+
+The external-link icon beside the Host Information address opens a new tab. To override the default HTTPS address, add the custom `_associated_url` variable to the existing host definition, for example:
+
+```cfg
+# Inside the existing PBS-TIRANA host definition:
+_associated_url https://192.168.181.10:8007/
+
+# Inside the existing Snipe-IT host definition:
+_associated_url https://snipeit.collextion.cloud
+```
+
+Validate and reload the Nagios configuration after changing it. A read-only authenticated endpoint reads this host's `_associated_url` from `object_cache_file` configured in `nagios.cfg` (falling back to `../var/objects.cache`), after checking host visibility using the same contact, contact-group and escalation permission helper used by Logs. This effective cache includes template inheritance, so the UI does not need to parse individual `.cfg` files. Use a complete, literal HTTP(S) URL without embedded credentials; macros in this custom URL are not expanded. Missing, invalid or unavailable values retain the HTTPS address fallback. The host's existing `action_url` remains dedicated to graphs or other native actions. Custom Nagios fields require a leading underscore; plain `associated_url` is not a standard host directive.
 
 The default layout places the cockpit first, then active incidents beside impacted hosts, the host health map beside the operational summary, and oldest problems beside ownership and incident age. Saved custom layouts are preserved; use **Reset layout** to apply the new default. The host map adapts its column count to the widget width, keeping its square tiles compact when resized or moved. Live Overview uses its responsive layout without the shell scaling applied to legacy CGI pages.
 

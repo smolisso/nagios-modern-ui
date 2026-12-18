@@ -81,7 +81,7 @@ try {
     verify($ready, 'HTTP fixture starts');
     $pages = ['index.php', 'side.php', 'live.php', 'problems.php',
         'nagiosgraph_modern/show.php'];
-    $apis = ['event_log.php', 'modern_ui_logs.php', 'modern_ui_status.php', 'modern_ui_update.php', 'nagiosgraph_modern/data.php'];
+    $apis = ['event_log.php', 'modern_ui_logs.php', 'modern_ui_status.php', 'modern_ui_host_url.php', 'modern_ui_update.php', 'nagiosgraph_modern/data.php'];
     foreach (array_merge($pages, $apis) as $page) {
         [$status, $body] = request($page);
         verify($status === 403, $page . ' rejects anonymous requests before doing work');
@@ -90,7 +90,7 @@ try {
     [$status] = request('live.php', 'GET', ['X-Remote-User: admin', 'Remote-User: admin', 'X-Forwarded-User: admin', 'Authorization: Basic ' . base64_encode('admin:fake')]);
     verify($status === 403, 'Untrusted identity headers cannot authenticate');
     verify(request('modern_ui_update.php?action=install', 'POST')[0] === 403, 'Anonymous updater POST denied');
-    $internal = ['modern_ui_logs.inc.php', 'modern_ui_security.inc.php', 'modern_ui_graphs.inc.php', 'modern_ui_live_widgets.inc.php',
+    $internal = ['modern_ui_logs.inc.php', 'modern_ui_host_url.inc.php', 'modern_ui_security.inc.php', 'modern_ui_graphs.inc.php', 'modern_ui_live_widgets.inc.php',
         'modern_ui_updater.inc.php', 'modern-ui-config.php', 'nagiosgraph_modern/config.example.php'];
     copy($fixture . '/share/nagiosgraph_modern/config.example.php', $fixture . '/share/nagiosgraph_modern/config.php');
     $internal[] = 'nagiosgraph_modern/config.php';
@@ -144,6 +144,20 @@ try {
     verify(substr_count($problemLinks, '<a ') === 2 && substr_count($problemLinks, '>All problems<') === 2 && strpos($problemLinks, '>Unhandled<') === false, 'Problems menu has one entry for services and hosts');
     verify(strpos($problemLinks, 'servicestatustypes=28&amp;serviceprops=10&amp;hostprops=10') !== false && strpos($problemLinks, 'hoststatustypes=12&amp;hostprops=10') !== false, 'Both problem menu entries default to unacknowledged results outside own/parent maintenance');
     verify(request('modern_ui_status.php')[0] === 200, 'Authenticated program status works');
+    verify(request('modern_ui_host_url.php?host=fixture-host')[0] === 403, 'Authentication alone does not grant host URL access');
+    verify(request('modern_ui_host_url.php?host[]=fixture-host')[0] === 400, 'Host URL rejects non-scalar host input');
+    $originalObjects = file_get_contents($fixture . '/var/objects.cache');
+    file_put_contents($fixture . '/var/objects.cache', "define contact {\ncontact_name admin\n}\ndefine host {\nhost_name fixture-host\ncontacts admin\naction_url https://graphs.example/fixture-host\n_associated_url https://192.0.2.1:8007/\n}\ndefine host {\nhost_name private\n_associated_url https://private.example/\n}\ndefine host {\nhost_name no-url\ncontacts admin\naction_url https://graphs.example/no-url\n}\n");
+    [$status, $body, $headers] = request('modern_ui_host_url.php?host=fixture-host');
+    verify($status === 200 && json_decode($body, true) === ['success' => true, 'associated_url' => 'https://192.0.2.1:8007/'], 'Authorized host URL returns only the custom website URL');
+    verify(stripos(implode("\n", $headers), 'Cache-Control: no-store') !== false, 'Host URL response is not cached');
+    verify(request('modern_ui_host_url.php?host=private')[0] === 403, 'Other host URLs remain private');
+    [$status, $body] = request('modern_ui_host_url.php?host=no-url');
+    verify($status === 200 && json_decode($body, true)['associated_url'] === null, 'Absent website variable does not reuse graph action');
+    file_put_contents($fixture . '/etc/cgi.cfg', $cgiBase . "use_authentication=1\nauthorized_for_system_information=admin\nauthorized_for_all_services=admin\n");
+    verify(request('modern_ui_host_url.php?host=private')[0] === 403, 'System and service privileges cannot disclose a host website');
+    file_put_contents($fixture . '/var/objects.cache', $originalObjects);
+    file_put_contents($fixture . '/etc/cgi.cfg', $cgiBase . "use_authentication=1\n");
     [$status, $body] = request('modern_ui_update.php?action=install', 'POST');
     verify($status === 403 && strpos($body, 'Only users authorized') !== false, 'Authenticated non-admin cannot install');
     file_put_contents($fixture . '/etc/cgi.cfg', $cgiBase . "use_authentication=1\nauthorized_for_system_commands=admin\n");

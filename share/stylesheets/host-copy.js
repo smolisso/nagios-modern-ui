@@ -1,8 +1,12 @@
 (function () {
   'use strict';
 
+  var associatedEndpoint = new URL('../modern_ui_host_url.php', document.currentScript.src);
+  var associatedRequests = new WeakMap();
+
   var copyIcon = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
   var checkIcon = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+  var openIcon = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg>';
 
   // Install alongside the controls so cached CGI styles cannot hide the icons.
   function installStyle(doc) {
@@ -10,17 +14,17 @@
     var style = doc.createElement('style');
     style.id = 'nagios-host-copy-style';
     style.textContent = `
-      html:root body.extinfo button.host-copy-button[type="button"] {
+      html:root body.extinfo :is(button.host-copy-button[type="button"], a.host-open-button) {
         display: inline-flex; align-items: center; justify-content: center;
         vertical-align: middle; box-sizing: border-box; flex: 0 0 auto;
         width: 30px; height: 30px; margin: 0 0 0 6px; padding: 6px;
         border: 0; border-radius: 50%; background: transparent;
         color: var(--cgi-muted, #94a3b8); cursor: pointer;
       }
-      html:root body.extinfo button.host-copy-button[type="button"]:hover {
+      html:root body.extinfo :is(button.host-copy-button[type="button"], a.host-open-button):hover {
         background: var(--cgi-panel-alt, #263242); color: var(--cgi-text, #e2e8f0);
       }
-      html:root body.extinfo button.host-copy-button[type="button"]:focus-visible {
+      html:root body.extinfo :is(button.host-copy-button[type="button"], a.host-open-button):focus-visible {
         outline: 2px solid currentColor; outline-offset: 2px;
       }
       html:root body.extinfo button.host-copy-button[type="button"].is-copied {
@@ -29,7 +33,7 @@
       html:root:is(.light, [data-theme="light"]) body.extinfo button.host-copy-button[type="button"].is-copied {
         color: #15803d; background: rgba(21, 128, 61, .08);
       }
-      html:root body.extinfo button.host-copy-button[type="button"] svg {
+      html:root body.extinfo :is(button.host-copy-button[type="button"], a.host-open-button) svg {
         display: block; flex: 0 0 18px; width: 18px; height: 18px;
         fill: none; stroke: currentColor; stroke-width: 1.8;
         stroke-linecap: round; stroke-linejoin: round;
@@ -105,6 +109,53 @@
     addButton(doc, field, value, label);
   };
 
+  window.addNagiosHostOpenControl = function (doc, field, address) {
+    if (field.querySelector('.host-open-button')) return;
+    var target;
+    try {
+      address = address.trim();
+      if (!address || /[\s\/@?#]/.test(address)) return;
+      // Nagios addresses can be DNS names, IPv4 or bare IPv6 literals.
+      if (address.includes(':') && !address.startsWith('[')) address = '[' + address + ']';
+      target = new URL('https://' + address);
+      if (!['https:', 'http:'].includes(target.protocol) || target.username || target.password) return;
+    } catch (error) { return; }
+    installStyle(doc);
+    var link = doc.createElement('a');
+    link.className = 'host-open-button';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.innerHTML = openIcon;
+    function setTarget(url) {
+      link.href = url;
+      link.title = 'Open host website in a new tab: ' + url;
+      link.setAttribute('aria-label', link.title);
+    }
+    setTarget(target.href);
+    field.appendChild(link);
+    // action_url belongs to graphs. A separate authenticated endpoint reads
+    // only this host's custom _ASSOCIATED_URL from Nagios' effective cache.
+    try {
+      var current = new URL(doc.location.href);
+      var host = current.searchParams.get('host');
+      if (!current.pathname.endsWith('/extinfo.cgi') || current.searchParams.get('type') !== '1' || !host) return;
+      if (!associatedRequests.has(doc)) {
+        var endpoint = new URL(associatedEndpoint.href);
+        endpoint.searchParams.set('host', host);
+        associatedRequests.set(doc, fetch(endpoint.href, { credentials: 'same-origin', cache: 'no-store' })
+          .then(function (response) { return response.ok ? response.json() : null; })
+          .catch(function () { return null; }));
+      }
+      associatedRequests.get(doc).then(function (data) {
+        if (!data || !data.success || !data.associated_url) return;
+        try {
+          var custom = new URL(data.associated_url);
+          if (['https:', 'http:'].includes(custom.protocol) && !custom.username && !custom.password) setTarget(custom.href);
+        } catch (error) { /* Keep the HTTPS address fallback. */ }
+      });
+    } catch (error) { /* Keep the address link on unavailable pages. */ }
+  };
+
   window.addNagiosHostCopyButtons = function (frame) {
     try {
       var doc = frame.contentDocument;
@@ -128,6 +179,7 @@
       if (addressField && !addressField.querySelector('.host-copy-button')) {
         addButton(doc, addressField, addressField.textContent.trim(), 'Copy host address');
       }
+      if (addressField) window.addNagiosHostOpenControl(doc, addressField, addressField.textContent.trim());
     } catch (error) {
       // Leave unrelated or cross-origin pages untouched.
     }

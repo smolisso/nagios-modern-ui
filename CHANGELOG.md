@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.12.10] - 2026-12-18
+
+### Added
+- Add a Refresh now button to the shared Live Overview and native Status countdown, including Host/Service Problems; reload the current URL and restart the automatic refresh interval
+- Add an external-link icon beside the host address in Host Information, opening the HTTPS host address in a new tab by default
+- Support a separate, case-insensitive `_associated_url` custom host variable for website URLs with custom ports or DNS names, read from the effective Nagios object cache through an authenticated endpoint with host permission checks; preserve existing graph `action_url` links
+
+---
+
 ## [0.12.9] - 2026-12-12
 
 ### Fixed
