@@ -186,7 +186,7 @@ body.navbar::after {
 	flex: 1 1 auto;
 	text-align: left;
 	color: rgba(194, 209, 229, 0.82);
-	font-size: 9px;
+	font-size: 11px;
 	font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
 	font-weight: 600;
 	letter-spacing: 0.02em;
@@ -200,7 +200,7 @@ body.navbar::after {
 	flex: 0 0 100%;
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 6px;
 	align-items: flex-start;
 	margin-top: 1px;
 	padding: 0 4px 0 2px;
@@ -213,16 +213,16 @@ body.navbar::after {
 	align-self: flex-start;
 	flex: 0 0 auto;
 	width: auto;
-	height: 22px;
-	padding: 0 8px;
+	min-height: 30px;
+	padding: 5px 10px;
 	border: 1px solid var(--cgi-border);
 	border-radius: 8px;
 	background: var(--cgi-panel-alt);
 	color: var(--cgi-text);
-	font-size: 9px;
+	font-size: 11px;
 	font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
-	font-weight: 700;
-	line-height: 1;
+	font-weight: 600;
+	line-height: 1.3;
 	cursor: pointer;
 	transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
 }
@@ -248,11 +248,11 @@ body.navbar::after {
 	max-width: 100%;
 	padding: 0;
 	text-align: left;
-	font-size: 8px;
+	font-size: 11px;
 	font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
-	font-weight: 600;
+	font-weight: 500;
 	letter-spacing: 0.01em;
-	line-height: 1.2;
+	line-height: 1.45;
 	color: rgba(187, 202, 222, 0.86);
 	white-space: normal;
 	overflow-wrap: anywhere;

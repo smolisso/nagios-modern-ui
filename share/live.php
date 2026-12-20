@@ -596,6 +596,7 @@ $ownedAngle = $widgetData['total'] ? $widgetData['handled'] / $widgetData['total
 $liveDashboard = [
     'refreshSeconds' => $refreshSeconds,
     'manageRefresh' => true,
+    'available' => $statusFileMtime !== false,
     'host' => [
         'counts' => [$summary['hosts_up'], $summary['hosts_down'], $summary['hosts_unreachable'], $summary['hosts_pending']],
         'links' => array_map(static function (int $state): string {
@@ -632,13 +633,10 @@ $liveDashboard = [
     <div class="wrap">
         <header class="live-page-heading">
             <div>
-                <div class="live-eyebrow">MONITORING / OVERVIEW</div>
                 <h1 id="live-dashboard-title">Live Overview <span class="status-live-badge <?= $statusFileMtime === false ? 'is-unavailable' : '' ?>"><span class="status-live-dot" aria-hidden="true"></span><?= $statusFileMtime === false ? 'NO DATA' : 'LIVE' ?></span></h1>
+                <p class="live-subtitle">Infrastructure at a glance</p>
             </div>
-            <nav class="live-view-links" aria-label="Monitoring views">
-                <a href="/nagios/cgi-bin/status.cgi?hostgroup=all&style=hostdetail">Host details ↗</a>
-                <a href="/nagios/cgi-bin/status.cgi?host=all">Service details ↗</a>
-            </nav>
+            <div class="live-heading-actions"><span>Updated <?= $lastUpdateLabel ?></span><span id="live-refresh-action"></span></div>
         </header>
 
         <?php if ($statusFileMtime === false): ?>
@@ -987,6 +985,10 @@ $liveDashboard = [
                 <?php endif; ?>
             </section>
         </div>
+        <nav class="live-view-links" aria-label="Monitoring views">
+            <a href="/nagios/cgi-bin/status.cgi?hostgroup=all&style=hostdetail">Host details ↗</a>
+            <a href="/nagios/cgi-bin/status.cgi?host=all">Service details ↗</a>
+        </nav>
         <div class="live-bottom-note">Live monitoring · Refresh every <?= (int) $refreshSeconds ?> seconds</div>
     </div>
 </div>

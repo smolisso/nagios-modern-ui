@@ -164,6 +164,7 @@
       return node;
     }
     var charts = [];
+    var chartMetrics = {};
     function createChart(isHost) {
       var data = source && (isHost ? source.host : source.service);
       var totals = !source && header.querySelector('table.' + (isHost ? 'hostTotals' : 'serviceTotals'));
@@ -178,11 +179,19 @@
       var labels = isHost ? ['Up', 'Down', 'Unreachable', 'Pending'] : ['OK', 'Warning', 'Unknown', 'Critical', 'Pending'];
       var colors = isHost ? ['ok', 'down', 'unreachable', 'pending'] : ['ok', 'warning', 'unknown', 'critical', 'pending'];
       var total = counts.reduce(function (sum, count) { return sum + count; }, 0);
+      chartMetrics[isHost ? 'host' : 'service'] = {
+        counts: counts,
+        total: total,
+        links: labels.map(function (label, index) {
+          var original = headers[index] && headers[index].querySelector('a');
+          return data ? data.links[index] : original && original.getAttribute('href');
+        })
+      };
       var problems = counts.slice(1, -1).reduce(function (sum, count) { return sum + count; }, 0);
       var chart = element('section', 'status-dashboard-card status-dashboard-chart');
       chart.setAttribute('aria-label', isHost ? 'Host status distribution' : 'Service status distribution');
       var heading = element('div', 'status-cockpit-instrument-heading');
-      heading.appendChild(element('div', 'status-dashboard-label', isHost ? 'HOST STATUS' : 'SERVICE STATUS'));
+      heading.appendChild(element('div', 'status-dashboard-label', isHost ? 'Host status' : 'Service status'));
       var flag = element('span', 'status-cockpit-chart-flag', !total ? 'NO DATA' :
         problems ? problems.toLocaleString('en-US') + ' PROBLEMS' : counts[counts.length - 1] ? 'PENDING' : isHost ? 'ALL UP' : 'ALL OK');
       if (!total) flag.classList.add('is-unavailable');
@@ -191,22 +200,6 @@
       chart.appendChild(heading);
       var chartBody = element('div', 'status-dashboard-chart-body');
       var dial = element('div', 'status-cockpit-dial');
-      var ticks = element('span', 'status-cockpit-dial-ticks');
-      ticks.setAttribute('aria-hidden', 'true');
-      dial.appendChild(ticks);
-      dial.addEventListener('pointermove', function (event) {
-        if (event.pointerType !== 'mouse') return;
-        var box = dial.getBoundingClientRect();
-        var x = (event.clientX - box.left) / box.width;
-        var y = (event.clientY - box.top) / box.height;
-        dial.style.setProperty('--dial-light-angle', (Math.atan2(y - .5, x - .5) * 180 / Math.PI + 30) + 'deg');
-        dial.style.setProperty('--dial-light-x', (x * 100) + '%');
-        dial.style.setProperty('--dial-light-y', (y * 100) + '%');
-        dial.classList.add('is-lit');
-      });
-      function clearDialLight() { dial.classList.remove('is-lit'); }
-      dial.addEventListener('pointerleave', clearDialLight);
-      dial.addEventListener('pointercancel', clearDialLight);
       var donut = element('div', 'status-dashboard-donut');
       donut.setAttribute('role', 'img');
       donut.setAttribute('aria-label', labels.map(function (label, index) {
@@ -259,6 +252,65 @@
     if (!charts.length) return;
 
     var cockpit = element('div', 'status-cockpit');
+    if (chartMetrics.host && chartMetrics.service) {
+      var flatHeading;
+      var flatHeadingActions;
+      if (!source && !groupView) {
+        flatHeading = element('div', 'status-flat-heading');
+        flatHeadingActions = element('div', 'status-flat-heading-actions');
+        var updatedSource = infoCell.querySelector('td.infoBox');
+        if (updatedSource) {
+          var updatedText = updatedSource.cloneNode(true);
+          updatedText.querySelectorAll('br').forEach(function (br) { br.replaceWith('\n'); });
+          var updatedMatch = /Last Updated:\s*([^\n]+)/i.exec(updatedText.textContent);
+          if (updatedMatch) {
+            var updatedTime = /\b\d{1,2}:\d{2}:\d{2}\b/.exec(updatedMatch[1]);
+            flatHeadingActions.appendChild(element('span', 'status-flat-updated', 'Updated ' +
+              (updatedTime ? updatedTime[0] : updatedMatch[1].trim())));
+          }
+        }
+        flatHeading.appendChild(flatHeadingActions);
+        cockpit.appendChild(flatHeading);
+      }
+      var metrics = element('div', 'status-flat-metrics');
+      metrics.setAttribute('aria-label', 'Current host and service totals');
+      [
+        { kind: 'hosts', value: chartMetrics.host.counts[0], label: 'Hosts up',
+          note: chartMetrics.host.total ? (chartMetrics.host.counts[0] / chartMetrics.host.total * 100).toFixed(0) + '% available' : 'No data',
+          href: chartMetrics.host.links[0] },
+        { kind: 'services', value: chartMetrics.service.counts[0], label: 'Services OK',
+          note: chartMetrics.service.total.toLocaleString('en-US') + ' total', href: chartMetrics.service.links[0] },
+        { kind: 'warning', value: chartMetrics.service.counts[1], label: 'Warning', href: chartMetrics.service.links[1] },
+        { kind: 'critical', value: chartMetrics.service.counts[3], label: 'Critical', href: chartMetrics.service.links[3] }
+      ].forEach(function (metric) {
+        var tile = element(metric.href ? 'a' : 'div', 'status-flat-metric status-flat-metric-' + metric.kind);
+        if (metric.href) tile.setAttribute('href', metric.href);
+        tile.appendChild(element('span', 'status-flat-metric-value', source && source.available === false ? '—' : metric.value.toLocaleString('en-US')));
+        tile.appendChild(element('span', 'status-flat-metric-label', metric.label));
+        if (metric.note || source && source.available === false) tile.appendChild(element('small', 'status-flat-metric-note', source && source.available === false ? 'No data' : metric.note));
+        var icon = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        icon.setAttribute('class', 'status-flat-metric-icon');
+        icon.setAttribute('viewBox', '0 0 64 64');
+        icon.setAttribute('aria-hidden', 'true');
+        var shapes = {
+          hosts: ['rect:9,10,46,12,3', 'rect:9,26,46,12,3', 'rect:9,42,46,12,3', 'circle:46,16,1', 'circle:46,32,1', 'circle:46,48,1'],
+          services: ['polyline:5,34 18,34 25,16 35,48 43,29 49,34 59,34'],
+          warning: ['path:M32 7 59 55 H5 Z', 'path:M32 24 V39', 'circle:32,47,1'],
+          critical: ['path:M22 6 H42 L58 22 V42 L42 58 H22 L6 42 V22 Z', 'path:M24 24 L40 40 M40 24 L24 40']
+        };
+        shapes[metric.kind].forEach(function (shape) {
+          var parts = shape.split(':');
+          var node = doc.createElementNS('http://www.w3.org/2000/svg', parts[0]);
+          if (parts[0] === 'rect') ['x', 'y', 'width', 'height', 'rx'].forEach(function (name, index) { node.setAttribute(name, parts[1].split(',')[index]); });
+          else if (parts[0] === 'circle') ['cx', 'cy', 'r'].forEach(function (name, index) { node.setAttribute(name, parts[1].split(',')[index]); });
+          else node.setAttribute(parts[0] === 'path' ? 'd' : 'points', parts[1]);
+          icon.appendChild(node);
+        });
+        tile.appendChild(icon);
+        metrics.appendChild(tile);
+      });
+      cockpit.appendChild(metrics);
+    }
     var operations = element('section', 'status-dashboard-card status-cockpit-ops');
     operations.setAttribute('aria-label', 'Current network status');
     var operationsHeading = element('div', 'status-cockpit-ops-heading');
@@ -291,7 +343,18 @@
       indicator.node.type = 'button';
       indicator.node.disabled = true;
       indicator.node.setAttribute('aria-haspopup', 'dialog');
-      indicator.node.appendChild(element('span', '', indicator.label));
+      var indicatorIcon = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      indicatorIcon.setAttribute('class', 'status-flat-indicator-icon');
+      indicatorIcon.setAttribute('viewBox', '0 0 24 24');
+      indicatorIcon.setAttribute('aria-hidden', 'true');
+      var indicatorPath = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+      indicatorPath.setAttribute('d', indicator.label === 'NOTIFICATIONS' ?
+        'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4' :
+        'M4 12l5 5L20 6');
+      indicatorIcon.appendChild(indicatorPath);
+      indicator.node.appendChild(indicatorIcon);
+      indicator.node.appendChild(element('span', '',
+        indicator.label.toLowerCase().replace(/\b\w/g, function (letter) { return letter.toUpperCase(); })));
       indicator.value = element('strong', '', '—');
       indicator.node.appendChild(indicator.value);
       indicator.node.title = 'Program status unavailable';
@@ -306,11 +369,28 @@
     var refreshPanel = element('div', 'status-cockpit-refresh');
     var countdown = title.querySelector('.status-refresh-countdown');
     if (countdown) refreshPanel.appendChild(countdown);
-    operations.appendChild(refreshPanel);
+    if (!source && !groupView && flatHeading) {
+      var nativeTitleText = title.textContent.trim();
+      if (nativeTitleText) {
+        flatHeading.insertBefore(element('h1', 'status-flat-title', nativeTitleText), flatHeadingActions);
+        title.textContent = '';
+      }
+      var refreshNow = countdown && countdown.querySelector('.status-refresh-button');
+      if (refreshNow) flatHeadingActions.appendChild(refreshNow);
+    }
     var nativeInfo = element('div', 'status-cockpit-native-info');
     if (source) nativeInfo.appendChild(source.info);
     else while (infoCell.firstChild) nativeInfo.appendChild(infoCell.firstChild);
-    operations.appendChild(nativeInfo);
+    if (!source) {
+      var nativeInfoDetails = element('details', 'status-flat-native-info');
+      nativeInfoDetails.appendChild(element('summary', '', 'Nagios information and links'));
+      nativeInfoDetails.appendChild(nativeInfo);
+    } else if (source && cockpit.querySelector('.status-flat-metrics')) {
+      var sourceInfoDetails = element('details', 'status-flat-native-info');
+      sourceInfoDetails.appendChild(element('summary', '', 'Nagios information and links'));
+      sourceInfoDetails.appendChild(nativeInfo);
+      operations.appendChild(sourceInfoDetails);
+    } else operations.appendChild(nativeInfo);
     if (header) header.querySelectorAll(':scope > tbody > tr > td').forEach(function (cell) {
       if (cell.querySelector('table.hostTotals, table.serviceTotals')) {
         cell.classList.add('status-cockpit-total-cell');
@@ -321,6 +401,7 @@
       }
     });
     cockpit.appendChild(operations);
+    cockpit.appendChild(refreshPanel);
     var instruments = element('div', 'status-cockpit-instruments');
     var gauges = element('div', 'status-cockpit-gauges');
     gauges.classList.toggle('status-cockpit-single-gauge', charts.length === 1);
@@ -343,6 +424,8 @@
           var disabled = available && states.every(function (state) { return !state; });
           indicator.node.disabled = !available;
           indicator.value.textContent = !available ? '—' : enabled ? 'ENABLED' : disabled ? 'DISABLED' : 'MIXED';
+          if (available) indicator.value.textContent =
+            indicator.value.textContent.toLowerCase().replace(/^\w/, function (letter) { return letter.toUpperCase(); });
           indicator.node.classList.toggle('is-enabled', enabled);
           indicator.node.classList.toggle('is-disabled', available && !enabled);
           indicator.node.title = !available ? 'Program status unavailable' : indicator.keys.length === 1 ?
@@ -515,7 +598,7 @@
     var clockDetails = element('div', 'status-dashboard-clock-details');
     var clockToolbar = element('div', 'status-dashboard-clock-toolbar');
     var clockHeading = element('div', 'status-dashboard-clock-heading');
-    clockHeading.appendChild(element('div', 'status-dashboard-label', 'LOCAL TIME'));
+    clockHeading.appendChild(element('div', 'status-dashboard-label', 'Local time'));
     clockToolbar.appendChild(clockHeading);
     clockDetails.appendChild(clockToolbar);
     var time = element('time', 'status-dashboard-time');
@@ -535,7 +618,8 @@
     clockDetails.appendChild(date);
     clockHeading.appendChild(zone);
     var trend = element('div', 'status-dashboard-mini-trend');
-    trend.appendChild(element('div', 'status-dashboard-label', 'AVAILABILITY'));
+    var trendHeading = element('div', 'status-dashboard-trend-heading');
+    trendHeading.appendChild(element('div', 'status-dashboard-label', 'Availability'));
     var history = [];
     var selectedRange = '24h';
     var ranges = { '24h': 86400, '7gg': 604800, '30gg': 2592000 };
@@ -563,8 +647,9 @@
     var trendBars = element('div', 'status-dashboard-trend-bars');
     trendBars.setAttribute('aria-label', 'Disponibilità complessiva');
     var trendNote = element('div', 'status-dashboard-trend-note', 'Caricamento…');
+    trendHeading.appendChild(rangeControls);
+    trend.appendChild(trendHeading);
     trend.appendChild(trendValue);
-    trend.appendChild(rangeControls);
     trend.appendChild(trendBars);
     trend.appendChild(trendNote);
     clock.appendChild(trend);
@@ -659,10 +744,16 @@
     if (source) source.mount.replaceChildren(cockpit);
     else {
       header.before(cockpit);
-      instruments.appendChild(header);
+      var nativeTotals = element('details', 'status-cockpit-native-totals');
+      nativeTotals.appendChild(element('summary', '', 'All host and service totals'));
+      nativeTotals.appendChild(header);
     }
     instruments.appendChild(gauges);
     gauges.appendChild(clock);
+    if (!source) {
+      doc.body.appendChild(nativeInfoDetails);
+      doc.body.appendChild(nativeTotals);
+    }
     doc.body.classList.add('status-dashboard');
     updateClock();
     // The timer belongs to the CGI window and ends when that page reloads.

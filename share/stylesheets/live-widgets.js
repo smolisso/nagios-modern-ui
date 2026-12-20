@@ -57,17 +57,23 @@
   if (!app || !grid || !root.classList.contains('status-dashboard')) return;
   const cockpit = document.getElementById('live-cockpit');
   const charts = cockpit.querySelectorAll('.status-dashboard-chart');
-  const instruments = [cockpit.querySelector('.status-cockpit-ops'), charts[0], charts[1], cockpit.querySelector('.status-dashboard-clock')];
+  const metrics = cockpit.querySelector('.status-flat-metrics');
+  const refresh = cockpit.querySelector('.status-cockpit-refresh');
+  const instruments = [cockpit.querySelector('.status-cockpit-ops'), refresh, charts[0], charts[1], cockpit.querySelector('.status-dashboard-clock')];
   if (instruments.some(node => !node)) return;
+  if (metrics) root.querySelector('.live-page-heading').after(metrics);
+  const refreshButton = refresh.querySelector('.status-refresh-button');
+  if (refreshButton) root.querySelector('#live-refresh-action').append(refreshButton);
+  refresh.setAttribute('aria-label','Next refresh');
   grid.className = 'status-cockpit lw-grid';
-  instruments.forEach((node,index) => { node.dataset.widget = ['network','hosts','services','clock'][index]; grid.append(node); });
+  instruments.forEach((node,index) => { node.dataset.widget = ['network','refresh','hosts','services','clock'][index]; grid.append(node); });
   ['incidents','impacted','host-map','summary','oldest','ownership','incident-age'].forEach(id => grid.append(root.querySelector('[data-widget="'+id+'"]')));
   cockpit.remove();
   root.querySelectorAll('.layout,.live-section-heading').forEach(node => node.remove());
   root.querySelector('.lw-toolbar').hidden = false;
   const edit = root.querySelector('.lw-edit'), reset = root.querySelector('.lw-reset'), status = root.querySelector('.lw-layout-status');
   const widgets = new Map([...grid.children].map(node => [node.dataset.widget,node]));
-  const defaults = [...widgets.keys()], spans = [3,3,3,3,8,4,8,4,4,4,4];
+  const defaults = [...widgets.keys()], spans = [8,4,4,4,4,8,4,8,4,4,4,4];
   widgets.forEach(node => { node.classList.add('lw-widget'); if (!node.hasAttribute('aria-label')) node.setAttribute('aria-label',node.querySelector('h2').textContent); });
   const choose = root.querySelector('.lw-choose'), picker = root.querySelector('.lw-picker'), choiceInputs = new Map();
   const storageKey = 'nagios.live.widgets.v1:'+location.pathname;
@@ -77,6 +83,7 @@
     if (!Array.isArray(list)) return null;
     const known = list.filter(id => widgets.has(id));
     if (new Set(known).size !== known.length) return null;
+    if (!known.includes('refresh') && known.includes('network')) known.splice(known.indexOf('network') + 1,0,'refresh');
     return [...known,...defaults.filter(id => !known.includes(id))];
   }
   function refreshChoices() {
@@ -129,7 +136,7 @@
     handle.setAttribute('aria-label','Move '+node.getAttribute('aria-label'));
     handle.setAttribute('aria-pressed','false');
     handle.textContent = '⠿';
-    const heading = node.querySelector('.panel-head,.status-cockpit-ops-heading,.status-cockpit-instrument-heading,.status-dashboard-clock-toolbar');
+    const heading = node.querySelector('.panel-head,.status-cockpit-ops-heading,.status-refresh-caption,.status-cockpit-instrument-heading,.status-dashboard-clock-toolbar');
     heading.classList.add('lw-widget-header');
     heading.prepend(handle);
     const label = document.createElement('label'), input = document.createElement('input'), name = document.createElement('span');

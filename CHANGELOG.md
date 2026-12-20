@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.13.0] - 2026-12-20
+
+### Changed
+- Give Live Overview, native Host/Service Status and Host/Service Group views a shared flat dashboard with colored summary tiles, compact network controls, status rings, refresh timing and availability history
+- Keep network controls visibly clickable with green enabled and amber disabled states, and preserve readable white text on summary tiles in the light theme
+- Increase the sidebar version, update-button and update-message text sizes
+- Refresh ten dashboard, status and group screenshots for the new layout
+
+---
+
 ## [0.12.10] - 2026-12-18
 
 ### Added

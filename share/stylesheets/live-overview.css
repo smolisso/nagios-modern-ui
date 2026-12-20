@@ -226,6 +226,35 @@ body.live-overview .lw-age-note { display:flex; align-items:center; gap:10px; ma
 body.live-overview .lw-age-note strong { color:var(--live-warning); font-size:25px; font-weight:600; }
 
 body.live-overview [hidden] { display: none !important; }
+/* Keep the Live Overview on the same flat visual system as the status pages. */
+body.live-overview .page { padding: 16px 20px 18px; }
+body.live-overview .live-page-heading {
+    min-height: 48px; margin-bottom: 12px; padding: 2px 2px 6px 12px;
+    border-left: 4px solid #3c9ce7;
+}
+body.live-overview h1 { font: 400 28px/1.2 system-ui,sans-serif; letter-spacing: 0; }
+body.live-overview .live-subtitle { margin-top: 2px; color: var(--detail-muted); font-size: 13px; }
+body.live-overview .live-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--detail-muted); font-size: 12px; }
+body.live-overview .live-heading-actions .status-refresh-button { margin: 0; border: 0; border-radius: 3px; background: #2d75bd; color: #fff; font-weight: 500; }
+body.live-overview .status-flat-metrics { margin-bottom: 12px; }
+body.live-overview #live-widget-grid.lw-grid { gap: 12px; }
+body.live-overview #live-widget-grid.lw-grid > .lw-widget { grid-column: span var(--lw-span,3); }
+body.live-overview #live-widget-grid.lw-grid > :is(.status-cockpit-ops,.status-cockpit-refresh) { min-height: 136px; }
+body.live-overview .panel { border: 0; border-radius: 3px; box-shadow: none; }
+body.live-overview .panel-head h2 { font-weight: 500; }
+body.live-overview .summary-total, body.live-overview .summary-item { border-radius: 3px; background-image: none; }
+body.live-overview :is(.summary-total,.summary-item,.lw-ownership-ring,.lw-age-bars) strong { font-weight: 400; }
+body.live-overview .lw-picker { border-radius: 3px; }
+body.live-overview .live-view-links { margin: 16px 0 0; }
+body.live-overview p.lw-layout-status:empty { display: none; }
+@media (max-width: 1100px) {
+    body.live-overview #live-widget-grid.lw-grid > .lw-widget { grid-column: span var(--lw-tablet-span,3); }
+}
+@media (max-width: 560px) {
+    body.live-overview .page { padding: 14px 10px; }
+    body.live-overview .live-page-heading { padding-left: 12px; }
+    body.live-overview #live-widget-grid.lw-grid > .lw-widget { grid-column: auto; }
+}
 body.live-overview .wrap { position: relative; }
 body.live-overview .lw-toolbar { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
 body.live-overview :is(.lw-toolbar,.lw-picker) button, body.live-overview .lw-handle { font:500 12px/1.4 system-ui,sans-serif; color:var(--detail-text); background:var(--detail-panel); border:1px solid var(--detail-border); border-radius:6px; padding:7px 10px; cursor:pointer; }
@@ -233,7 +262,7 @@ body.live-overview :is(.lw-toolbar,.lw-picker) button:hover { background:var(--d
 body.live-overview :is(.lw-toolbar,.lw-picker) button:focus-visible, body.live-overview .lw-handle:focus-visible { outline:2px solid var(--detail-link); outline-offset:3px; }
 body.live-overview .lw-edit[aria-pressed="true"] { border-color:var(--detail-link); color:var(--live-ok); }
 body.live-overview p.lw-layout-status { color:var(--detail-muted); font-size:11px; min-height:22px; margin-bottom:8px; }
-body.live-overview #live-widget-grid.lw-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:16px; align-items:stretch; }
+body.live-overview #live-widget-grid.lw-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:12px; align-items:stretch; }
 body.live-overview .lw-widget { grid-column:span var(--lw-span,3); min-width:0; }
 body.live-overview .lw-widget-header { min-width:0; }
 body.live-overview .lw-widget-header > div { min-width:0; }

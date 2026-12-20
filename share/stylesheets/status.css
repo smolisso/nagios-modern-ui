@@ -2968,6 +2968,227 @@ body.status .status-cockpit-command-choice strong { color: var(--detail-link); f
 body.status :is(.status-cockpit-command-close, .status-cockpit-command-choice):hover { border-color: var(--detail-link); }
 body.status :is(.status-cockpit-command-close, .status-cockpit-command-choice):focus-visible { outline: 2px solid var(--detail-link); outline-offset: 3px; }
 body.status .status-cockpit-command-frame { display: block; width: 100%; height: min(440px, 60vh); min-height: 240px; border: 1px solid var(--detail-border); border-radius: 8px; background: var(--detail-bg); }
+
+/* Flat status overview. Native CGI totals remain available in the details panel. */
+body.status.status-dashboard .status-cockpit {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+body.status.status-dashboard .status-flat-heading,
+body.status.status-dashboard .status-flat-metrics,
+body.status.status-dashboard .status-cockpit-instruments { grid-column: 1 / -1; }
+body.status.status-dashboard .status-flat-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 2px 2px 6px 12px;
+    border-left: 4px solid #3c9ce7;
+}
+body.status.status-dashboard .status-flat-title { min-width: 0; margin: 0; color: var(--detail-text); font: 400 28px/1.2 system-ui, sans-serif; }
+body.status.status-dashboard .pageTitle .statusTitle:empty,
+body.status.status-dashboard .status-problem-title-label:empty { display: none; }
+body.status.status-dashboard .status-flat-heading-actions { display: flex; align-items: center; gap: 18px; color: var(--detail-muted); font-size: 12px; }
+body.status.status-dashboard .status-flat-heading .status-refresh-button { margin: 0; border: 0; border-radius: 3px; background: #2d75bd; color: #fff; font-weight: 500; }
+body.status.status-dashboard .status-flat-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+body.status.status-dashboard .status-flat-metric {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 110px;
+    padding: 16px 20px;
+    border-radius: 3px;
+    color: #fff !important;
+    background: #00a89a;
+    text-decoration: none;
+}
+/* Classic light-theme link rules must not recolor text on solid metric tiles. */
+html:root body.status.status-dashboard .status-flat-metric,
+html:root body.status.status-dashboard .status-flat-metric :is(.status-flat-metric-value, .status-flat-metric-label, .status-flat-metric-note) {
+    color: #fff !important;
+}
+body.status.status-dashboard .status-flat-metric-services { background: #2d75bd; }
+body.status.status-dashboard .status-flat-metric-warning { background: #ef9417; }
+body.status.status-dashboard .status-flat-metric-critical { background: #d93850; }
+body.status.status-dashboard .status-flat-metric:is(:hover, :focus-visible) {
+    color: #fff !important;
+    filter: brightness(1.1);
+    text-decoration: none;
+}
+body.status.status-dashboard .status-flat-metric:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
+body.status.status-dashboard .status-flat-metric-value {
+    font: 400 clamp(34px, 3.5vw, 52px)/1.05 system-ui, sans-serif;
+    letter-spacing: -1.5px;
+    font-variant-numeric: tabular-nums;
+}
+body.status.status-dashboard .status-flat-metric-label {
+    margin-top: 5px;
+    font: 400 19px/1.25 system-ui, sans-serif;
+    text-transform: uppercase;
+}
+body.status.status-dashboard .status-flat-metric-note { margin-top: 4px; font: 400 14px/1.3 system-ui, sans-serif; opacity: .9; }
+body.status.status-dashboard .status-flat-metric { position: relative; overflow: hidden; }
+body.status.status-dashboard .status-flat-metric-icon { position: absolute; right: 18px; top: 50%; width: 68px; height: 68px; transform: translateY(-50%); fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .5; pointer-events: none; }
+body.status.status-dashboard .status-flat-metric-icon circle { fill: #fff; }
+body.status.status-dashboard .status-dashboard-card,
+body.status.status-dashboard .status-cockpit-native-totals {
+    border: 0;
+    border-radius: 3px;
+    background: var(--detail-panel);
+    box-shadow: none;
+}
+body.status.status-dashboard .status-cockpit-ops {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 18px;
+}
+body.status.status-dashboard .status-cockpit-ops-heading .infoBoxTitle,
+body.status.status-dashboard .status-dashboard-label {
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    color: var(--detail-text) !important;
+    font: 500 19px/1.4 system-ui, sans-serif;
+    letter-spacing: 0;
+    text-align: left;
+}
+body.status.status-dashboard .status-cockpit .status-live-badge {
+    border: 0;
+    border-radius: 3px;
+    font-weight: 500;
+    letter-spacing: .3px;
+}
+body.status.status-dashboard .status-cockpit .status-live-dot { box-shadow: none; }
+body.status.status-dashboard .status-cockpit-annunciators {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 4px 0 0;
+}
+html:root body.status.status-dashboard .status-cockpit-lamp {
+    position: relative;
+    min-height: 68px;
+    padding: 9px 10px 9px 42px;
+    border: 1px solid var(--detail-border);
+    border-radius: 4px;
+    background: var(--detail-neutral);
+    justify-content: center;
+    gap: 2px;
+}
+html:root body.status.status-dashboard .status-cockpit .status-cockpit-lamp.is-enabled {
+    border-color: color-mix(in srgb, var(--cockpit-green) 48%, var(--detail-border));
+    background: var(--cockpit-green-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cockpit-green) 18%, transparent),
+                0 0 12px color-mix(in srgb, var(--cockpit-green) 12%, transparent);
+}
+html:root body.status.status-dashboard .status-cockpit .status-cockpit-lamp.is-disabled {
+    border-color: color-mix(in srgb, var(--cockpit-amber) 55%, var(--detail-border));
+    background: var(--cockpit-amber-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cockpit-amber) 20%, transparent),
+                0 0 12px color-mix(in srgb, var(--cockpit-amber) 12%, transparent);
+}
+html:root body.status.status-dashboard .status-cockpit button.status-cockpit-lamp:not(:disabled):hover {
+    border-color: currentColor;
+    box-shadow: inset 0 0 0 1px currentColor, 0 0 18px color-mix(in srgb, currentColor 20%, transparent);
+}
+html:root body.status.status-dashboard .status-cockpit-lamp > span { color: var(--detail-text); font-size: 14px; letter-spacing: 0; }
+html:root body.status.status-dashboard .status-cockpit-lamp > strong { font-size: 15px; font-weight: 500; letter-spacing: 0; }
+html:root body.status.status-dashboard .status-cockpit-lamp > strong::before { display: none; }
+body.status.status-dashboard .status-flat-indicator-icon { position: absolute; left: 10px; top: 50%; width: 23px; height: 23px; transform: translateY(-50%); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+body.status.status-dashboard .status-cockpit-refresh { padding: 14px 18px; border: 0; align-self: stretch; background: var(--detail-panel); border-radius: 3px; }
+body.status.status-dashboard .status-cockpit-refresh .status-refresh-caption { display: block; }
+body.status.status-dashboard .status-cockpit-refresh .status-refresh-caption > span:first-of-type { display: block; margin-bottom: 5px; font: 500 19px/1.4 system-ui, sans-serif; color: var(--detail-text); letter-spacing: 0; text-transform: none; }
+body.status.status-dashboard .status-cockpit-refresh .status-refresh-remaining { font-size: 28px; }
+body.status.status-dashboard .status-cockpit .status-refresh-fill { background: #53d9b2; }
+body.status.status-dashboard .status-cockpit .status-refresh-remaining { font-weight: 400; }
+body.status.status-dashboard .status-cockpit-native-info {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--detail-border);
+}
+body.status.status-dashboard .status-flat-native-info { margin-top: auto; }
+body.status.status-dashboard .status-flat-native-info summary,
+body.status.status-dashboard .status-cockpit-native-totals summary { padding: 5px 0; cursor: pointer; color: var(--detail-muted); font: 400 11px/1.4 system-ui, sans-serif; }
+body.status.status-dashboard .status-cockpit-instruments { gap: 12px; }
+body.status.status-dashboard .status-cockpit-gauges { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+body.status.status-dashboard .status-cockpit-gauges > .status-dashboard-card { min-height: 240px; padding: 14px 18px; }
+body.status.status-dashboard .status-cockpit-chart-flag { display: none; }
+body.status.status-dashboard .status-dashboard-chart-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    margin-top: 8px;
+}
+body.status.status-dashboard .status-cockpit-dial { flex: 0 0 190px; width: 190px; }
+body.status.status-dashboard { --status-chart-ok: #53e3b4; --status-chart-warning: #ffbd3e; --status-chart-critical: #ed4e67; --status-chart-down: #ed4e67; }
+body.status.status-dashboard .status-cockpit-dial-ticks,
+body.status.status-dashboard .status-cockpit-dial::before,
+body.status.status-dashboard .status-dashboard-donut::before,
+body.status.status-dashboard .status-dashboard-donut::after { display: none; }
+body.status.status-dashboard .status-dashboard-donut { inset: 5px; }
+body.status.status-dashboard .status-dashboard-donut-center { inset: 10px; box-shadow: none; }
+body.status.status-dashboard .status-dashboard-donut-center strong { font-size: 39px; font-weight: 400; letter-spacing: -1.5px; }
+body.status.status-dashboard .status-dashboard-donut-center span { font-size: 13px; letter-spacing: .3px; }
+body.status.status-dashboard .status-cockpit-ratio { font-size: 14px; }
+html:root body.status.status-dashboard .status-dashboard-legend-item { gap: 10px; font-size: 15px; line-height: 1.6; }
+body.status.status-dashboard .status-dashboard-legend-item strong { font-weight: 400; }
+body.status.status-dashboard .status-dashboard-swatch { width: 11px; height: 11px; flex-basis: 11px; border-radius: 2px; }
+body.status.status-dashboard .status-dashboard-time,
+body.status.status-dashboard .status-dashboard-trend-value { font-weight: 400; }
+body.status.status-dashboard .status-dashboard-seconds { color: #53d9b2; background: none; }
+body.status.status-dashboard .status-dashboard-trend-bar { background: #53d9b2; border-radius: 0; }
+body.status.status-dashboard .status-dashboard-clock-details { text-align: left; }
+body.status.status-dashboard section.status-dashboard-clock { gap: 5px; }
+body.status.status-dashboard .status-dashboard-clock-display { height: 48px; justify-content: flex-start; }
+body.status.status-dashboard .status-dashboard-time { font-size: clamp(29px, 10cqw, 39px); }
+body.status.status-dashboard .status-dashboard-mini-trend { padding-top: 8px; }
+body.status.status-dashboard .status-dashboard-trend-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; }
+body.status.status-dashboard .status-dashboard-trend-heading .status-dashboard-label { text-transform: none; }
+body.status.status-dashboard .status-dashboard-trend-value { margin: 2px 0; font-size: 34px; }
+body.status.status-dashboard .status-dashboard-trend-bars { height: 34px; }
+body.status.status-dashboard .status-dashboard-trend-note { display: none; }
+body.status.status-dashboard .status-dashboard-trend-ranges { margin: 0; gap: 4px; }
+html:root body.status.status-dashboard .status-dashboard-trend-ranges button { border: 0; border-radius: 2px; padding: 4px 9px; color: var(--detail-text); font: 400 12px/1.35 system-ui, sans-serif; }
+html:root body.status.status-dashboard .status-dashboard-trend-ranges button[aria-pressed="true"] { background: #2d75bd; border-color: #2d75bd; color: #fff; opacity: 1; }
+body.status.status-dashboard .status-cockpit-native-totals { padding: 0 16px; }
+body.status.status-dashboard .status-cockpit-native-totals summary { padding: 12px 0; cursor: pointer; color: var(--detail-muted); font: 400 12px/1.4 system-ui, sans-serif; }
+body.status.status-dashboard .status-cockpit-native-totals .headertable { margin-bottom: 14px; }
+html:root body.status.status-dashboard .status-cockpit-native-totals .headertable > tbody > tr > td { border-radius: 3px; }
+@media (max-width: 1300px) {
+    body.status.status-dashboard .status-cockpit-dial { flex-basis: 176px; width: 176px; }
+    body.status.status-dashboard .status-dashboard-chart-body { gap: 14px; }
+    html:root body.status.status-dashboard .status-cockpit-gauges > section.status-dashboard-clock { grid-column: auto; display: flex; }
+    body.status.status-dashboard .status-dashboard-clock-details,
+    body.status.status-dashboard .status-dashboard-mini-trend { grid-column: auto; grid-row: auto; }
+    body.status.status-dashboard .status-dashboard-mini-trend { padding: 8px 0 0; border-top: 1px solid var(--detail-border); border-right: 0; }
+}
+@media (max-width: 850px) {
+    body.status.status-dashboard .status-cockpit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.status.status-dashboard .status-flat-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.status.status-dashboard .status-cockpit-ops { grid-column: 1 / -1; }
+    body.status.status-dashboard .status-cockpit-refresh { grid-column: 1 / -1; }
+    body.status.status-dashboard .status-cockpit-gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html:root body.status.status-dashboard .status-cockpit-gauges > section.status-dashboard-clock { grid-column: 1 / -1; }
+    body.status.status-dashboard .status-cockpit-annunciators { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+    body.status.status-dashboard .status-cockpit { grid-template-columns: minmax(0, 1fr); }
+    body.status.status-dashboard .status-flat-metric { min-height: 90px; padding: 12px; }
+    body.status.status-dashboard .status-flat-metric-value { font-size: 34px; }
+    body.status.status-dashboard .status-cockpit-annunciators { grid-template-columns: minmax(0, 1fr); }
+    body.status.status-dashboard .status-cockpit-gauges { grid-template-columns: minmax(0, 1fr); }
+    body.status.status-dashboard .status-dashboard-chart-body { flex-direction: row; }
+    body.status.status-dashboard .status-cockpit-dial { flex-basis: 140px; width: 140px; }
+    body.status.status-dashboard .status-dashboard-donut-center strong { font-size: 32px; }
+}
 @media (max-width: 560px) {
     body.status .status-cockpit-command-dialog { padding: 14px; }
     body.status .status-cockpit-command-heading h2 { font-size: 15px; }
@@ -3171,6 +3392,32 @@ html:root:is(.light,[data-theme="light"]) body:is(#modern-hostgroups, #modern-se
 :is(#modern-hostgroups, #modern-servicegroups) .hg-host-table > tbody > .hg-member-row > td:last-child > a { color:var(--cgi-muted) !important; }
 :is(#modern-hostgroups, #modern-servicegroups) .status-cockpit :is(div.hostTotals,div.serviceTotals) { border:0 !important; background:transparent !important; padding:0; border-radius:0; }
 :is(#modern-hostgroups, #modern-servicegroups) :is(table,td,th,a,button) { font-family:inherit; }
+
+/* Apply the same flat surfaces and restrained typography to group status views. */
+:is(#modern-hostgroups, #modern-servicegroups) .hg-heading { margin-bottom: 12px; padding: 2px 2px 6px 12px; border-left: 4px solid #3c9ce7; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-eyebrow { display: none; }
+:is(#modern-hostgroups, #modern-servicegroups) h1 { margin: 0; font-weight: 400; letter-spacing: 0; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-heading p { margin-top: 2px; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-nav a { min-height: 36px; border: 0; border-radius: 3px; background: transparent; font-weight: 400; }
+:is(#modern-hostgroups, #modern-servicegroups) .hg-nav a.is-active { color: #fff; background: #2d75bd; }
+:is(#modern-hostgroups, #modern-servicegroups) > :is(.status-flat-native-info, .status-cockpit-native-totals) { max-width: 1800px; margin: 12px auto; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-dashboard-card,
+:is(#modern-hostgroups, #modern-servicegroups) .headertable > tbody > tr > td,
+:is(#modern-hostgroups, #modern-servicegroups) .hg-group-card,
+:is(#modern-hostgroups, #modern-servicegroups) .hg-empty-state { border-radius: 3px; box-shadow: none; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit,
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit-gauges { gap: 12px; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit-dial-ticks,
+:is(#modern-hostgroups, #modern-servicegroups) .status-cockpit-dial::before,
+:is(#modern-hostgroups, #modern-servicegroups) .status-dashboard-donut::before,
+:is(#modern-hostgroups, #modern-servicegroups) .status-dashboard-donut::after { display: none; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-dashboard-donut { inset: 5px; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-dashboard-donut-center { inset: 10px; box-shadow: none; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-dashboard-donut-center strong { font-size: 39px; font-weight: 400; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-dashboard-legend-item { gap: 10px; font-size: 15px; }
+:is(#modern-hostgroups, #modern-servicegroups) .status-dashboard-legend-item strong,
+:is(#modern-hostgroups, #modern-servicegroups) .status-dashboard-time,
+:is(#modern-hostgroups, #modern-servicegroups) .status-dashboard-trend-value { font-weight: 400; }
 
 /* Discreet problem visibility toggle beside the native list title. */
 body.status .status-problem-title-row { width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; text-align:left; }
