@@ -3109,6 +3109,10 @@ html:root body.status.status-dashboard .status-cockpit-refresh .status-refresh-b
     border: 0; border-radius: 3px; background: #2d75bd; color: #fff;
     font-weight: 500;
 }
+html:root body.status.status-dashboard .status-cockpit-refresh .status-refresh-button.is-icon-only {
+    width: 34px; min-height: 34px; padding: 0;
+    font-size: 21px; line-height: 1;
+}
 body.status.status-dashboard .status-cockpit-refresh .status-refresh-caption { display: block; }
 body.status.status-dashboard .status-cockpit-refresh .status-refresh-caption > span:first-of-type { display: block; margin-bottom: 5px; font: 500 19px/1.4 system-ui, sans-serif; color: var(--detail-text); letter-spacing: 0; text-transform: none; }
 body.status.status-dashboard .status-cockpit-refresh .status-refresh-remaining { font-size: 28px; }

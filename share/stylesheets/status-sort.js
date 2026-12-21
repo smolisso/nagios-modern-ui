@@ -385,6 +385,12 @@
         flatHeadingActions.appendChild(headingRefresh);
       }
     }
+    var panelRefresh = countdown && countdown.querySelector('.status-refresh-button');
+    if (panelRefresh) {
+      panelRefresh.textContent = '↻';
+      panelRefresh.setAttribute('aria-label', 'Refresh now');
+      panelRefresh.classList.add('is-icon-only');
+    }
     var nativeInfo = element('div', 'status-cockpit-native-info');
     if (source) nativeInfo.appendChild(source.info);
     else while (infoCell.firstChild) nativeInfo.appendChild(infoCell.firstChild);

@@ -65,6 +65,8 @@
   const refreshButton = refresh.querySelector('.status-refresh-button');
   if (refreshButton) {
     const headingRefresh = refreshButton.cloneNode(true);
+    headingRefresh.textContent = '↻ Refresh now';
+    headingRefresh.classList.remove('is-icon-only');
     headingRefresh.addEventListener('click', () => {
       headingRefresh.disabled = true;
       refreshButton.click();

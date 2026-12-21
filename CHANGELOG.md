@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.13.2] - 2026-12-21
+
+### Fixed
+- Show only the refresh icon inside the Next refresh card on Live Overview and Status pages; keep the labeled Refresh now action in the page header
+
+---
+
 ## [0.13.1] - 2026-12-21
 
 ### Changed
