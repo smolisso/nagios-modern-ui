@@ -63,7 +63,14 @@
   if (instruments.some(node => !node)) return;
   if (metrics) root.querySelector('.live-page-heading').after(metrics);
   const refreshButton = refresh.querySelector('.status-refresh-button');
-  if (refreshButton) root.querySelector('#live-refresh-action').append(refreshButton);
+  if (refreshButton) {
+    const headingRefresh = refreshButton.cloneNode(true);
+    headingRefresh.addEventListener('click', () => {
+      headingRefresh.disabled = true;
+      refreshButton.click();
+    });
+    root.querySelector('#live-refresh-action').append(headingRefresh);
+  }
   refresh.setAttribute('aria-label','Next refresh');
   grid.className = 'status-cockpit lw-grid';
   instruments.forEach((node,index) => { node.dataset.widget = ['network','refresh','hosts','services','clock'][index]; grid.append(node); });

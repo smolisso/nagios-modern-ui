@@ -3103,7 +3103,12 @@ html:root body.status.status-dashboard .status-cockpit-lamp > span { color: var(
 html:root body.status.status-dashboard .status-cockpit-lamp > strong { font-size: 15px; font-weight: 500; letter-spacing: 0; }
 html:root body.status.status-dashboard .status-cockpit-lamp > strong::before { display: none; }
 body.status.status-dashboard .status-flat-indicator-icon { position: absolute; left: 10px; top: 50%; width: 23px; height: 23px; transform: translateY(-50%); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-body.status.status-dashboard .status-cockpit-refresh { padding: 14px 18px; border: 0; align-self: stretch; background: var(--detail-panel); border-radius: 3px; }
+body.status.status-dashboard .status-cockpit-refresh { position: relative; padding: 14px 18px; border: 0; align-self: stretch; background: var(--detail-panel); border-radius: 3px; }
+html:root body.status.status-dashboard .status-cockpit-refresh .status-refresh-button {
+    position: absolute; top: 14px; right: 18px; margin: 0;
+    border: 0; border-radius: 3px; background: #2d75bd; color: #fff;
+    font-weight: 500;
+}
 body.status.status-dashboard .status-cockpit-refresh .status-refresh-caption { display: block; }
 body.status.status-dashboard .status-cockpit-refresh .status-refresh-caption > span:first-of-type { display: block; margin-bottom: 5px; font: 500 19px/1.4 system-ui, sans-serif; color: var(--detail-text); letter-spacing: 0; text-transform: none; }
 body.status.status-dashboard .status-cockpit-refresh .status-refresh-remaining { font-size: 28px; }

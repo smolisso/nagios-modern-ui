@@ -376,7 +376,14 @@
         title.textContent = '';
       }
       var refreshNow = countdown && countdown.querySelector('.status-refresh-button');
-      if (refreshNow) flatHeadingActions.appendChild(refreshNow);
+      if (refreshNow) {
+        var headingRefresh = refreshNow.cloneNode(true);
+        headingRefresh.addEventListener('click', function () {
+          headingRefresh.disabled = true;
+          refreshNow.click();
+        });
+        flatHeadingActions.appendChild(headingRefresh);
+      }
     }
     var nativeInfo = element('div', 'status-cockpit-native-info');
     if (source) nativeInfo.appendChild(source.info);

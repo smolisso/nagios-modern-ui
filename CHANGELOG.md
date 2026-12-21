@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.13.1] - 2026-12-21
+
+### Changed
+- Show a Refresh now button at the right of the Next refresh card on Live Overview and native Status views, while keeping the header refresh action
+- Use the same blue header refresh button on Live Overview as on Status views
+
+---
+
 ## [0.13.0] - 2026-12-20
 
 ### Changed
