@@ -2863,9 +2863,10 @@ html:root body.status a.status-dashboard-legend-item:hover { color: var(--detail
 body.status .status-dashboard-legend-item strong { margin-left: auto; color: var(--detail-text); font-weight: 650; font-variant-numeric: tabular-nums; }
 body.status .status-dashboard-swatch { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 2px; }
 html:root body.status section.status-dashboard-clock { display: flex; flex-direction: column; gap: 12px; }
-body.status .status-dashboard-clock-details { min-width: 0; width: 100%; container-type: inline-size; text-align: right; }
-body.status .status-dashboard-clock-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-body.status .status-dashboard-clock-heading { min-width: 0; text-align: left; }
+body.status .status-dashboard-clock-details { min-width: 0; width: 100%; container-type: inline-size; text-align: right; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+body.status .status-dashboard-local-time { margin-left: auto; max-width: 100%; }
+body.status .status-dashboard-clock-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+body.status .status-dashboard-clock-heading { min-width: 0; }
 body.status .status-dashboard-clock-heading .status-dashboard-label { font-size: 12px; }
 body.status .status-dashboard-clock-heading .status-dashboard-zone { color: var(--detail-muted); font-size: 12px; margin-top: 4px; overflow-wrap: anywhere; }
 html:root body.status .status-dashboard-trend-ranges button:focus-visible { outline: 2px solid var(--detail-link); outline-offset: 3px; }
@@ -3154,10 +3155,35 @@ body.status.status-dashboard .status-dashboard-time,
 body.status.status-dashboard .status-dashboard-trend-value { font-weight: 400; }
 body.status.status-dashboard .status-dashboard-seconds { color: #53d9b2; background: none; }
 body.status.status-dashboard .status-dashboard-trend-bar { background: #53d9b2; border-radius: 0; }
-body.status.status-dashboard .status-dashboard-clock-details { text-align: left; }
 body.status.status-dashboard section.status-dashboard-clock { gap: 5px; }
-body.status.status-dashboard .status-dashboard-clock-display { height: 48px; justify-content: flex-start; }
+body.status.status-dashboard .status-dashboard-clock-display { height: 48px; }
+body.status.status-dashboard .status-dashboard-clock-heading .status-dashboard-label { text-align: inherit; }
 body.status.status-dashboard .status-dashboard-time { font-size: clamp(29px, 10cqw, 39px); }
+body.status .status-refresh-metrics,
+body.status .status-dashboard-program-metrics {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 8px 16px;
+    align-self: center;
+    margin: 0;
+    color: var(--detail-muted);
+    font: 400 12px/1.45 system-ui, sans-serif;
+    text-align: left;
+}
+body.status .status-refresh-metrics { margin-top: 16px; grid-template-columns: 1fr auto; }
+body.status .status-refresh-metrics dd,
+body.status .status-dashboard-program-metrics dd {
+    margin: 0;
+    color: var(--detail-text);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+@container (max-width: 395px) {
+    body.status .status-dashboard-program-metrics { grid-template-columns: auto; gap: 0; font-size: 11px; }
+    body.status .status-dashboard-program-metrics dd { text-align: left; }
+    body.status .status-dashboard-program-metrics dd + dt { margin-top: 5px; }
+}
 body.status.status-dashboard .status-dashboard-mini-trend { padding-top: 8px; }
 body.status.status-dashboard .status-dashboard-trend-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; }
 body.status.status-dashboard .status-dashboard-trend-heading .status-dashboard-label { text-transform: none; }
@@ -3468,16 +3494,39 @@ html:is(.light, [data-theme="light"]) body.status { --status-total-critical: var
 }
 
 /* Native server-side severity filters in Services > All problems. */
-body.status .status-severity-filters { display:flex; flex-wrap:wrap; gap:8px; margin-right:auto; position:relative; top:27px; left:50px; }
-html:root body.status button.status-severity-toggle { font:600 12px/1.4 system-ui,sans-serif; padding:8px 12px; min-height:36px; border:1px solid var(--cgi-border); border-radius:6px; background:var(--cgi-panel-alt); color:var(--cgi-text); cursor:pointer; letter-spacing:normal; }
-html:root body.status button.status-severity-toggle[data-severity="critical"] { --severity-color:#ee9292; --severity-fill:#743838; }
-html:root body.status button.status-severity-toggle[data-severity="warning"] { --severity-color:#f1d76c; --severity-fill:#66561e; }
-html:root body.status button.status-severity-toggle[data-severity="unknown"] { --severity-color:#d6b4dd; --severity-fill:#594261; }
-html:root:is(.light, [data-theme="light"]) body.status button.status-severity-toggle[data-severity="critical"] { --severity-color:#982e2e; --severity-fill:#fae3e3; }
-html:root:is(.light, [data-theme="light"]) body.status button.status-severity-toggle[data-severity="warning"] { --severity-color:#755700; --severity-fill:#fff0bd; }
-html:root:is(.light, [data-theme="light"]) body.status button.status-severity-toggle[data-severity="unknown"] { --severity-color:#694477; --severity-fill:#efdef5; }
-html:root body.status button.status-severity-toggle:hover { border-color:var(--severity-color); }
-html:root body.status button.status-severity-toggle[aria-pressed="true"] { color:var(--severity-color); background:var(--severity-fill); border-color:var(--severity-color); box-shadow:inset 0 0 0 1px var(--severity-color); }
+html:root body.status #pagelimit:has(> .status-severity-filters) {
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    flex-wrap:wrap;
+    gap:8px 24px;
+}
+body.status .status-severity-filters {
+    display:flex;
+    flex-wrap:wrap;
+    gap:2px;
+    margin-right:auto;
+    max-width:100%;
+}
+html:root body.status button.status-severity-toggle {
+    flex:1 0 auto;
+    font:500 14px/1.4 system-ui,sans-serif;
+    padding:7px 16px;
+    min-height:36px;
+    border:1px solid var(--cgi-border);
+    border-radius:3px;
+    background:var(--cgi-panel-alt);
+    color:var(--cgi-text);
+    cursor:pointer;
+    letter-spacing:normal;
+    white-space:nowrap;
+}
+html:root body.status button.status-severity-toggle:hover { border-color:var(--cgi-link); }
+html:root body.status button.status-severity-toggle[aria-pressed="true"] {
+    color:#fff;
+    background:#1474d4;
+    border-color:#2786eb;
+}
 html:root body.status button.status-severity-toggle:focus-visible { outline:2px solid var(--cgi-link); outline-offset:3px; }
 @media (max-width:650px) {
     body.status .status-problem-title-label:has(+ .status-severity-filters) { flex-basis:100%; }

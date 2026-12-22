@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.13.3] - 2026-12-22
+
+### Fixed
+- Keep the severity filters clear of Limit Results in Services > All Problems, including on narrow screens
+
+### Changed
+- Group All services, Critical, Warning and Unknown into a compact selector with native Nagios severity counts
+- Align Local time to the right and show Nagios Core uptime, the latest host or service check and checks per minute alongside it
+- Show the last refresh time and browser page load duration below the Next refresh progress bar
+
+---
+
 ## [0.13.2] - 2026-12-21
 
 ### Fixed

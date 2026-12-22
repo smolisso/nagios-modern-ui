@@ -447,6 +447,7 @@
               (states[1] ? 'enabled' : 'disabled') + '. Click to manage.';
           indicator.node.setAttribute('aria-label', indicator.node.title);
         });
+        setProgramMetrics(payload);
         return programFlags;
       });
     }
@@ -603,9 +604,6 @@
       if (indicator.actions.length === 1) loadCommand(indicator.actions[0]);
     }
 
-    // Only program-wide switches are read here; commands use the original cmd.cgi form.
-    readProgramStatus().catch(function () { /* Unavailable indicators remain disabled. */ });
-
     var clock = element('section', 'status-dashboard-card status-dashboard-clock');
     clock.setAttribute('aria-label', 'Dashboard clock');
     var clockDetails = element('div', 'status-dashboard-clock-details');
@@ -613,7 +611,8 @@
     var clockHeading = element('div', 'status-dashboard-clock-heading');
     clockHeading.appendChild(element('div', 'status-dashboard-label', 'Local time'));
     clockToolbar.appendChild(clockHeading);
-    clockDetails.appendChild(clockToolbar);
+    var localTime = element('div', 'status-dashboard-local-time');
+    localTime.appendChild(clockToolbar);
     var time = element('time', 'status-dashboard-time');
     var timeHoursMinutes = doc.createTextNode('');
     var timeSeconds = element('span', 'status-dashboard-seconds');
@@ -627,8 +626,48 @@
     var zone = element('div', 'status-dashboard-zone', clockTimezone);
     var clockDisplay = element('div', 'status-dashboard-clock-display');
     clockDisplay.appendChild(time);
-    clockDetails.appendChild(clockDisplay);
-    clockDetails.appendChild(date);
+    localTime.appendChild(clockDisplay);
+    localTime.appendChild(date);
+    var metricsList = element('dl', 'status-dashboard-program-metrics');
+    function metric(label, description) {
+      var term = element('dt', '', label);
+      var value = element('dd', '', '—');
+      term.title = value.title = description;
+      metricsList.append(term, value);
+      return value;
+    }
+    var uptime = metric('System uptime', 'Time since Nagios Core started');
+    var lastCheck = metric('Last check', 'Most recent host or service check in the status snapshot');
+    var checkRate = metric('Checks per minute', 'Active and passive host and service checks in the last minute');
+    clockDetails.append(metricsList, localTime);
+
+    // Advance snapshot ages using the server clock, independent of browser clock skew.
+    var snapshotTime, programStart, checkedAt;
+    function setProgramMetrics(payload) {
+      var serverTime = payload.server_time;
+      function validTime(value) {
+        return Number.isSafeInteger(serverTime) && Number.isSafeInteger(value) && value > 0 && value <= serverTime;
+      }
+      snapshotTime = view.performance.now();
+      programStart = validTime(payload.program_start) ? serverTime - payload.program_start : null;
+      checkedAt = validTime(payload.last_check) ? serverTime - payload.last_check : null;
+      var rate = payload.checks_per_minute;
+      setStatusText(checkRate, Number.isSafeInteger(rate) && rate >= 0 ? rate.toLocaleString(clockLocale) : '—');
+      updateProgramTimes();
+    }
+    function updateProgramTimes() {
+      if (snapshotTime === undefined) return;
+      var elapsed = Math.floor((view.performance.now() - snapshotTime) / 1000);
+      var minutes = Math.floor((programStart + elapsed) / 60);
+      setStatusText(uptime, programStart === null ? '—' :
+        Math.floor(minutes / 1440) + 'd ' + Math.floor(minutes / 60) % 24 + 'h ' + minutes % 60 + 'm');
+      var age = checkedAt + elapsed;
+      var amount = age < 60 ? age : Math.floor(age / (age < 3600 ? 60 : age < 86400 ? 3600 : 86400));
+      var unit = age < 60 ? 'second' : age < 3600 ? 'minute' : age < 86400 ? 'hour' : 'day';
+      setStatusText(lastCheck, checkedAt === null ? '—' : amount + ' ' + unit + (amount === 1 ? '' : 's') + ' ago');
+    }
+    readProgramStatus().catch(function () { /* Unavailable indicators remain disabled. */ });
+
     clockHeading.appendChild(zone);
     var trend = element('div', 'status-dashboard-mini-trend');
     var trendHeading = element('div', 'status-dashboard-trend-heading');
@@ -735,7 +774,27 @@
     var timeFormatter = new Intl.DateTimeFormat('en-GB', {
       timeZone: clockTimezone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
     });
+    if (countdown) {
+      var refreshMetrics = element('dl', 'status-refresh-metrics');
+      var origin = view.performance.timeOrigin;
+      var lastRefresh = element('dd', '', Number.isFinite(origin) ? timeFormatter.format(origin) : '—');
+      var loadTime = element('dd', '', '—');
+      refreshMetrics.append(element('dt', '', 'Last refresh'), lastRefresh,
+        element('dt', '', 'Page load time'), loadTime);
+      countdown.appendChild(refreshMetrics);
+
+      // The navigation entry is complete only after the load handlers have returned.
+      function showLoadTime() {
+        var navigation = view.performance.getEntriesByType && view.performance.getEntriesByType('navigation')[0];
+        if (navigation && navigation.loadEventEnd > 0) {
+          setStatusText(loadTime, (navigation.loadEventEnd / 1000).toFixed(3) + ' s');
+        }
+      }
+      if (doc.readyState === 'complete') view.setTimeout(showLoadTime, 0);
+      else view.addEventListener('load', function () { view.setTimeout(showLoadTime, 0); }, { once: true });
+    }
     function updateClock() {
+      updateProgramTimes();
       var now = new Date();
       time.dateTime = now.toISOString();
       var clockParts = {};
@@ -1028,22 +1087,29 @@
       filters.className = 'status-severity-filters';
       filters.setAttribute('role', 'group');
       filters.setAttribute('aria-label', 'Filter service problems by severity');
-      [['CRITICAL', '16'], ['WARNING', '4'], ['UNKNOWN', '8']].forEach(function (item) {
+      // Native totals precede pagination: OK, Warning, Unknown, Critical, Pending.
+      var totals = doc.querySelectorAll('table.serviceTotals > tbody > tr:nth-child(2) > td');
+      [['All services', '28'], ['Critical', '16', 3], ['Warning', '4', 1], ['Unknown', '8', 2]].forEach(function (item) {
         var active = serviceState === item[1];
         var button = doc.createElement('button');
         button.type = 'button';
         button.className = 'status-severity-toggle';
-        button.dataset.severity = item[0].toLowerCase();
-        button.textContent = item[0];
+        var count = totals.length === 5 && totals[item[2]] && totals[item[2]].textContent.trim();
+        button.textContent = item[0] + (/^\d+$/.test(count) ? ' ' + count : '');
         button.setAttribute('aria-pressed', String(active));
-        button.title = active ? 'Show all service problems' : 'Show only ' + item[0] + ' service problems';
+        button.title = active || item[1] === '28' ? 'Show all service problems' : 'Show only ' + item[0] + ' service problems';
         var destination = new URL(current.href);
         destination.searchParams.set('servicestatustypes', active ? '28' : item[1]);
         destination.searchParams.delete('start');
         button.addEventListener('click', function () { doc.defaultView.location.assign(destination.href); });
         filters.appendChild(button);
       });
-      row.appendChild(filters);
+      var toolbar = doc.getElementById('pagelimit');
+      var limit = toolbar && toolbar.querySelector(':scope > #result_limit');
+      if (limit) limit.after(filters);
+      else if (toolbar) toolbar.appendChild(filters);
+      else row.appendChild(filters);
+      toggle.style.marginLeft = 'auto';
     }
     row.appendChild(toggle);
     title.appendChild(row);

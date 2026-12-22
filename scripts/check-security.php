@@ -143,7 +143,30 @@ try {
     $problemLinks = $problemMenu[0] ?? '';
     verify(substr_count($problemLinks, '<a ') === 2 && substr_count($problemLinks, '>All problems<') === 2 && strpos($problemLinks, '>Unhandled<') === false, 'Problems menu has one entry for services and hosts');
     verify(strpos($problemLinks, 'servicestatustypes=28&amp;serviceprops=10&amp;hostprops=10') !== false && strpos($problemLinks, 'hoststatustypes=12&amp;hostprops=10') !== false, 'Both problem menu entries default to unacknowledged results outside own/parent maintenance');
-    verify(request('modern_ui_status.php')[0] === 200, 'Authenticated program status works');
+    [$code, $body] = request('modern_ui_status.php');
+    $program = json_decode($body, true);
+    verify($code === 200 && array_key_exists('program_start', $program) && $program['program_start'] === null, 'Missing start time leaves program status available');
+    verify($program['last_check'] === null && $program['checks_per_minute'] === null, 'Missing checks are not reported as zero');
+    $stats = "cached_host_check_stats=99,99,99\n";
+    foreach (['host', 'service'] as $type) {
+        foreach (['active_scheduled', 'active_ondemand', 'passive'] as $kind) {
+            $stats .= "{$kind}_{$type}_check_stats=2,10,30\n";
+        }
+    }
+    $withChecks = str_replace(['programstatus {', 'hoststatus {', 'servicestatus {'],
+        ["programstatus {\n" . $stats, "hoststatus {\nlast_check=1700000010", "servicestatus {\nlast_check=1700000020"], $originalStatus);
+    file_put_contents($fixture . '/var/status.dat', $withChecks . "hoststatus {\nlast_check=9999999999\n}\n");
+    $program = json_decode(request('modern_ui_status.php')[1], true);
+    verify($program['last_check'] === 1700000020 && $program['checks_per_minute'] === 12, 'Latest valid check and one-minute totals without cache');
+    file_put_contents($fixture . '/var/status.dat', str_replace('=2,10,30', '=0,10,30', $withChecks));
+    verify(json_decode(request('modern_ui_status.php')[1], true)['checks_per_minute'] === 0, 'Zero checks is a valid rate');
+    foreach ([1700000000, 0, 'invalid', time() + 3600] as $start) {
+        file_put_contents($fixture . '/var/status.dat', str_replace('programstatus {', "programstatus {\nprogram_start=$start", $originalStatus));
+        $program = json_decode(request('modern_ui_status.php')[1], true);
+        verify($program['program_start'] === ($start === 1700000000 ? $start : null)
+            && is_int($program['server_time']) && $program['flags']['enable_notifications'] === true, 'Validate program start and retain monitoring flags');
+    }
+    file_put_contents($fixture . '/var/status.dat', $originalStatus);
     verify(request('modern_ui_host_url.php?host=fixture-host')[0] === 403, 'Authentication alone does not grant host URL access');
     verify(request('modern_ui_host_url.php?host[]=fixture-host')[0] === 400, 'Host URL rejects non-scalar host input');
     $originalObjects = file_get_contents($fixture . '/var/objects.cache');
