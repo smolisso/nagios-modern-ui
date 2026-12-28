@@ -1216,6 +1216,149 @@
     });
   }
 
+  function addIncidentActions(doc, table, current) {
+    if (table.classList.contains('status-incident-expandable')) return;
+    var headers = table.querySelectorAll(':scope > tbody > tr > th');
+    var serviceDetail = headers.length === 7;
+    if (!serviceDetail && headers.length !== 5) return;
+    var rows = Array.from(table.querySelectorAll(':scope > tbody > tr.status-incident-row'));
+    if (!rows.length) return;
+    // Keep the native table intact for uncommon CGI variants with shared cells.
+    if (rows.some(function (row) {
+      return row.cells.length !== headers.length ||
+        Array.from(row.cells).some(function (cell) { return cell.rowSpan !== 1; });
+    })) return;
+    var commands = serviceDetail ? [
+      { type: 7, label: 'Re-schedule next check of this service', icon: 'M12 3v4m0 5 4 2 M20 12a8 8 0 1 1-3-6' },
+      { type: 34, label: 'Acknowledge this problem', icon: 'M5 12l4 4L19 6' },
+      { type: 56, label: 'Schedule downtime for this service', icon: 'M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M9 15h6' },
+      { type: 17, label: 'Schedule a check of all services of this host', icon: 'M3 5h12v4H3z M3 11h12v4H3z M3 17h12v4H3z M17 6a5 5 0 1 1-1 8 M17 3v3h-3' }
+    ] : [
+      { type: 96, label: 'Re-schedule next check of this host', icon: 'M12 3v4m0 5 4 2 M20 12a8 8 0 1 1-3-6' },
+      { type: 33, label: 'Acknowledge this problem', icon: 'M5 12l4 4L19 6' },
+      { type: 55, label: 'Schedule downtime for this host', icon: 'M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M9 15h6' },
+      { type: 17, label: 'Schedule a check of all services of this host', icon: 'M3 5h12v4H3z M3 11h12v4H3z M3 17h12v4H3z M17 6a5 5 0 1 1-1 8 M17 3v3h-3' }
+    ];
+    function icon(pathData) {
+      var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      var path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', pathData);
+      svg.appendChild(path);
+      return svg;
+    }
+    var changed = false;
+    rows.forEach(function (row, index) {
+      var cells = Array.from(row.cells);
+      // The native list has a separate output cell even when the host name is blank.
+      var targetCell = cells[serviceDetail ? 1 : 0];
+      var outputCell = cells[cells.length - 1];
+      var targetLink = Array.from(targetCell.querySelectorAll('a[href]')).find(function (link) {
+        var url = new URL(link.href, current.href);
+        return url.searchParams.has('host') && (!serviceDetail || url.searchParams.has('service'));
+      });
+      var target = targetLink && new URL(targetLink.href, current.href);
+      var host = target && target.searchParams.get('host');
+      var service = serviceDetail && target && target.searchParams.get('service');
+      var detailId = 'status-incident-detail-' + index;
+      var detailRow = doc.createElement('tr');
+      detailRow.className = 'status-incident-detail-row';
+      detailRow.dataset.severity = row.dataset.severity;
+      detailRow.hidden = true;
+      detailRow.id = detailId;
+      if (serviceDetail) {
+        detailRow.classList.add('status-incident-service-detail');
+        var hostGap = doc.createElement('td');
+        hostGap.className = 'status-incident-detail-gap';
+        hostGap.setAttribute('aria-hidden', 'true');
+        detailRow.appendChild(hostGap);
+      }
+      var detailCell = doc.createElement('td');
+      detailCell.className = 'status-incident-detail-cell';
+      detailCell.colSpan = headers.length - (serviceDetail ? 1 : 0);
+      var detail = doc.createElement('div');
+      detail.className = 'status-incident-detail-content';
+      var heading = doc.createElement('strong');
+      heading.className = 'status-incident-detail-heading';
+      heading.textContent = 'Status Information';
+      detail.appendChild(heading);
+      var meta = doc.createElement('div');
+      meta.className = 'status-incident-detail-meta';
+      meta.textContent = 'Duration ' + cells[serviceDetail ? 4 : 3].textContent.trim() +
+        (serviceDetail ? ' · attempt ' + cells[5].textContent.trim() : '');
+      detail.appendChild(meta);
+      var output = doc.createElement('div');
+      output.className = 'status-incident-detail-output';
+      while (outputCell.firstChild) output.appendChild(outputCell.firstChild);
+      detail.appendChild(output);
+      detailCell.appendChild(detail);
+      detailRow.appendChild(detailCell);
+      row.after(detailRow);
+      var toggle = doc.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'status-incident-expand';
+      toggle.title = 'Show status information';
+      toggle.setAttribute('aria-label', 'Show status information');
+      toggle.setAttribute('aria-controls', detailId);
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.appendChild(icon('m9 6 6 6-6 6'));
+      toggle.addEventListener('click', function () {
+        var expanded = toggle.getAttribute('aria-expanded') !== 'true';
+        detailRow.hidden = !expanded;
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.title = expanded ? 'Hide status information' : 'Show status information';
+        toggle.setAttribute('aria-label', toggle.title);
+      });
+      targetCell.classList.add('status-incident-target');
+      var targetLine = doc.createElement('div');
+      targetLine.className = 'status-incident-target-line';
+      var targetContent = doc.createElement('div');
+      targetContent.className = 'status-incident-target-content';
+      while (targetCell.firstChild) targetContent.appendChild(targetCell.firstChild);
+      targetLine.appendChild(toggle);
+      targetLine.appendChild(targetContent);
+      targetCell.appendChild(targetLine);
+      outputCell.classList.add('status-incident-actions-cell');
+      var problem = !/^(ok|pending)$/.test(row.dataset.severity || '');
+      if (host && (!serviceDetail || service)) {
+        var actions = doc.createElement('div');
+        actions.className = 'status-incident-actions';
+        commands.forEach(function (command) {
+          if (!problem && (command.type === 33 || command.type === 34)) return;
+          var url = new URL('cmd.cgi', current.href);
+          url.searchParams.set('cmd_typ', String(command.type));
+          url.searchParams.set('host', host);
+          if (serviceDetail && command.type !== 17) url.searchParams.set('service', service);
+          var link = doc.createElement('a');
+          link.className = 'status-incident-action';
+          link.href = url.href;
+          link.title = command.label;
+          link.setAttribute('aria-label', command.label);
+          link.appendChild(icon(command.icon));
+          actions.appendChild(link);
+        });
+        outputCell.appendChild(actions);
+      }
+      changed = true;
+    });
+    if (!changed) return;
+    table.classList.add('status-incident-expandable');
+    headers[headers.length - 1].textContent = 'Quick actions';
+    function positionDetails() {
+      var first = table.querySelector('.status-incident-row .status-incident-expand');
+      if (!first) return;
+      var bounds = (serviceDetail ? first.closest('td') : table).getBoundingClientRect();
+      var scale = table.getBoundingClientRect().width / table.offsetWidth || 1;
+      table.style.setProperty('--status-incident-detail-indent',
+        (serviceDetail ? (first.getBoundingClientRect().left - bounds.left) / scale - 18 :
+          Math.max(0, (first.getBoundingClientRect().left - bounds.left) / scale - 18)) + 'px');
+    }
+    positionDetails();
+    if (doc.defaultView.ResizeObserver) new doc.defaultView.ResizeObserver(positionDetails).observe(table);
+    else doc.defaultView.addEventListener('resize', positionDetails);
+  }
+
   function addHostProblemCounts(doc, table, current) {
     var mask = Number(lastParam(current, 'servicestatustypes'));
     if ((lastParam(current, 'style') || 'detail') !== 'detail' || !mask || (mask & ~28) ||
@@ -1280,6 +1423,7 @@
       if (!table) return;
       modernizeStatusRows(doc, table);
       addHostProblemCounts(doc, table, current);
+      addIncidentActions(doc, table, current);
       var toolbar = doc.getElementById('pagelimit');
       var summary = Array.from(doc.querySelectorAll('body > table.pageTitle .statusSort')).find(function (node) {
         return /^Entries sorted by\b/.test(node.textContent.trim());
@@ -1290,7 +1434,7 @@
         toolbar.appendChild(summary);
       }
       var headers = table.querySelectorAll(':scope > tbody > tr > th');
-      addOutputDivider(doc, table, headers[6]);
+      if (!table.classList.contains('status-incident-expandable')) addOutputDivider(doc, table, headers[6]);
     } catch (error) {
       // Preserve native controls on unrelated, unavailable or cross-origin pages.
     }

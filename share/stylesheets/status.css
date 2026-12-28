@@ -3598,3 +3598,93 @@ html:root body.status table.status.modern-status-list > tbody > tr.status-incide
     display:inline-block; margin-left:8px; white-space:nowrap; vertical-align:middle;
     color:var(--cgi-muted) !important; font:500 10px/1.4 system-ui,sans-serif;
 }
+
+/* Expanded problem details start beneath their own toggle, as on Live Overview. */
+html:root body.status table.status.modern-status-list.status-incident-expandable > tbody > tr.status-incident-row > td.status-incident-target {
+    white-space:normal;
+}
+html:root body.status table.status.modern-status-list .status-incident-target-line {
+    display:flex; align-items:center; gap:10px; min-width:0;
+}
+html:root body.status table.status.modern-status-list .status-incident-target-content {
+    min-width:0; flex:1; text-align:left !important;
+}
+html:root body.status table.status.modern-status-list .status-incident-target-line .status-incident-expand {
+    float:none; flex:none; margin:0;
+}
+html:root body.status table.status.modern-status-list .status-incident-expand {
+    display:inline-grid; float:left; place-items:center; width:30px; height:30px; margin-right:10px;
+    padding:0; vertical-align:middle; border:1px solid var(--cgi-border); border-radius:5px;
+    background:var(--cgi-panel-alt); color:var(--cgi-text); cursor:pointer;
+}
+html:root body.status table.status.modern-status-list .status-incident-expand svg {
+    width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2;
+    stroke-linecap:round; stroke-linejoin:round; transition:transform .18s ease;
+}
+html:root body.status table.status.modern-status-list .status-incident-expand[aria-expanded="true"] svg { transform:rotate(90deg); }
+html:root body.status table.status.modern-status-list .status-incident-expand:is(:hover, :focus-visible) {
+    border-color:var(--cgi-link); color:var(--cgi-link);
+}
+html:root body.status table.status.modern-status-list .status-incident-expand:focus-visible,
+html:root body.status table.status.modern-status-list .status-incident-action:focus-visible {
+    outline:2px solid var(--cgi-link); outline-offset:2px;
+}
+html:root body.status table.status.modern-status-list.status-incident-expandable > tbody > tr.status-incident-row > td.status-incident-actions-cell {
+    min-width:170px; width:170px; text-align:center;
+}
+html:root body.status table.status.modern-status-list .status-incident-actions {
+    display:flex; align-items:center; justify-content:center; gap:7px;
+}
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row > td.status-incident-actions-cell .status-incident-action {
+    display:inline-grid; place-items:center; flex:none; width:32px; height:32px;
+    border:1px solid #47709a; border-radius:5px;
+    background:#25415f !important; color:#b6d8fa !important;
+    text-decoration:none; box-sizing:border-box;
+}
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row > td.status-incident-actions-cell .status-incident-action:is(:hover, :focus-visible) {
+    background:#2878c2 !important; border-color:#75b9ff; color:#fff !important;
+}
+html:root:is(.light, [data-theme="light"]) body.status table.status.modern-status-list > tbody > tr.status-incident-row > td.status-incident-actions-cell .status-incident-action {
+    background:#e9f2fb !important; color:#2067a8 !important; border-color:#b8d2ea;
+}
+html:root:is(.light, [data-theme="light"]) body.status table.status.modern-status-list > tbody > tr.status-incident-row > td.status-incident-actions-cell .status-incident-action:is(:hover, :focus-visible) {
+    background:#2878c2 !important; color:#fff !important; border-color:#2067a8;
+}
+html:root body.status table.status.modern-status-list .status-incident-action svg {
+    width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8;
+    stroke-linecap:round; stroke-linejoin:round;
+}
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-detail-row[hidden] { display:none !important; }
+body.status .status-incident-detail-row[data-severity="ok"] { --incident-row:#25322f; }
+body.status .status-incident-detail-row[data-severity="warning"] { --incident-row:#34332a; }
+body.status .status-incident-detail-row[data-severity="critical"] { --incident-row:#332b32; }
+body.status .status-incident-detail-row[data-severity="unknown"] { --incident-row:#302d3b; }
+html:is(.light, [data-theme="light"]) body.status .status-incident-detail-row[data-severity="ok"] { --incident-row:#edf8f2; }
+html:is(.light, [data-theme="light"]) body.status .status-incident-detail-row[data-severity="warning"] { --incident-row:#fff8e9; }
+html:is(.light, [data-theme="light"]) body.status .status-incident-detail-row[data-severity="critical"] { --incident-row:#fcf0f1; }
+html:is(.light, [data-theme="light"]) body.status .status-incident-detail-row[data-severity="unknown"] { --incident-row:#f4eef9; }
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-detail-row > td.status-incident-detail-gap {
+    padding:0 !important; border:0 !important; background:var(--cgi-bg) !important;
+}
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-detail-row > td.status-incident-detail-cell {
+    box-sizing:border-box; padding:12px 18px 17px !important;
+    border:0; border-top:1px solid var(--cgi-border); border-radius:0 0 5px 5px;
+    background:var(--incident-row, var(--cgi-panel-alt)) !important;
+    color:var(--cgi-text); text-align:left !important; white-space:normal !important;
+    overflow-wrap:anywhere; font:400 12px/1.5 system-ui,sans-serif;
+}
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-detail-row .status-incident-detail-content {
+    max-width:900px; margin-left:var(--status-incident-detail-indent, 0px);
+}
+html:root body.status table.status.modern-status-list .status-incident-detail-heading { display:block; font-size:12px; font-weight:600; }
+html:root body.status table.status.modern-status-list .status-incident-detail-meta { margin:5px 0 6px; color:var(--cgi-muted); font-size:11px; }
+html:root body.status table.status.modern-status-list .status-incident-detail-output { font-size:12px; line-height:1.5; }
+html:root body.status table.status.modern-status-list .status-incident-detail-output a { color:var(--cgi-link) !important; }
+@media (max-width:760px) {
+    html:root body.status table.status.modern-status-list > tbody > tr.status-incident-detail-row .status-incident-detail-content {
+        margin-left:0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html:root body.status table.status.modern-status-list .status-incident-expand svg { transition:none; }
+}

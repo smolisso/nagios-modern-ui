@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.14.0] - 2026-12-28
+
+### Added
+- Expand Status Information beneath each service or host in native Status detail lists, with the control beside the name and service details confined to the service area
+- Add icon-only quick actions for re-scheduling checks, scheduling downtime and checking all services of a host; offer acknowledgement only for active problems and keep the native Nagios confirmation form
+- Include an interactive mockup of the service problem actions
+
+### Fixed
+- Keep host names and their native icons aligned in Host Status after adding the expansion control
+
+---
+
 ## [0.13.3] - 2026-12-22
 
 ### Fixed

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup · Status problems quick actions</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #15181d;
+      --panel: #1b222c;
+      --panel-soft: #222c39;
+      --line: #2d3948;
+      --text: #e2e8f0;
+      --muted: #9daec2;
+      --link: #8bb9ed;
+      --blue: #2d75bd;
+      --blue-hover: #398bd8;
+      --warning-row: #34332a;
+      --warning-edge: #e9c54a;
+      --warning-badge: #ebc746;
+      --critical-row: #332b32;
+      --critical-edge: #ed777b;
+      --critical-badge: #b84248;
+      --host: #25303e;
+      font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page: #f2f6fc;
+      --panel: #fff;
+      --panel-soft: #eef4fa;
+      --line: #d3dfeb;
+      --text: #233346;
+      --muted: #61758e;
+      --link: #286aaa;
+      --blue: #2d75bd;
+      --blue-hover: #2164a7;
+      --warning-row: #fff8e9;
+      --warning-edge: #c18c12;
+      --warning-badge: #efc345;
+      --critical-row: #fcf0f1;
+      --critical-edge: #cb434e;
+      --critical-badge: #b93743;
+      --host: #edf3fa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--page); color: var(--text); }
+    button { font: inherit; }
+    .canvas { max-width: 1630px; margin: 0 auto; padding: 26px 28px 48px; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 22px; }
+    .page-heading > div:first-child { padding-left: 15px; border-left: 4px solid #3c9ce7; }
+    h1 { font-size: 28px; line-height: 1.15; font-weight: 400; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 12px; margin: 5px 0 0; }
+    .heading-controls { display: flex; align-items: center; gap: 14px; padding-top: 3px; }
+    .heading-controls span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .theme-button, .refresh-button, .filter-button { border: 1px solid var(--line); background: var(--panel-soft); color: var(--text); border-radius: 4px; cursor: pointer; }
+    .theme-button { padding: 7px 10px; min-width: 65px; }
+    .refresh-button { padding: 7px 13px; background: var(--blue); border-color: var(--blue); color: #fff; }
+    .refresh-button:hover { background: var(--blue-hover); }
+    .toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 14px; }
+    .toolbar-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .filter-button { padding: 8px 13px; font-size: 12px; }
+    .filter-button.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .toolbar-note { color: var(--muted); font-size: 12px; }
+    .table-shell { border: 1px solid var(--line); border-radius: 9px; overflow: visible; background: var(--panel); }
+    .columns, .problem-main { display: grid; grid-template-columns: minmax(165px, .95fr) minmax(250px, 1.35fr) minmax(120px, .68fr) minmax(150px, .84fr) minmax(95px, .58fr) minmax(65px, .42fr) minmax(180px, 1fr); align-items: center; }
+    .columns { min-height: 44px; padding: 0 12px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .columns > div { padding: 0 9px; }
+    .columns > div:last-child { text-align: center; }
+    .problem { --row: var(--warning-row); --edge: var(--warning-edge); --badge: var(--warning-badge); }
+    .problem.critical { --row: var(--critical-row); --edge: var(--critical-edge); --badge: var(--critical-badge); }
+    .problem + .problem { border-top: 9px solid var(--page); }
+    .problem-main { min-height: 66px; padding: 0 12px; background: var(--row); border-left: 4px solid var(--edge); }
+    .problem-main > div { min-width: 0; padding: 9px; }
+    .host { min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 9px 11px !important; background: var(--host); border-left: 4px solid #6bc497; border-radius: 4px; margin-left: -13px; margin-right: 7px; }
+    .host strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; }
+    .host small { margin-left: auto; color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .host-mark { flex: none; color: #ecb535; font-size: 18px; }
+    .service-cell { display: flex; align-items: center; gap: 11px; }
+    .expand { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel-soft); color: var(--text); cursor: pointer; }
+    .expand svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .18s ease; }
+    .expand[aria-expanded="true"] svg { transform: rotate(90deg); }
+    .service-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+    .service-hint { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .state { display: inline-flex; align-items: center; justify-content: center; min-width: 112px; gap: 6px; border-radius: 4px; padding: 6px 10px; background: var(--badge); color: #302600; font-size: 11px; font-weight: 650; }
+    .critical .state { color: #fff; }
+    .state svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .numeric { font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .actions { display: flex; justify-content: center; align-items: center; gap: 8px; border-left: 1px solid var(--line); }
+    .action { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid #47709a; border-radius: 5px; background: #25415f; color: #b6d8fa; cursor: pointer; }
+    .action:hover, .action:focus-visible { background: var(--blue); border-color: #75b9ff; color: #fff; }
+    .action svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .action::after { content: attr(data-tooltip); position: absolute; z-index: 5; right: 0; bottom: calc(100% + 9px); width: max-content; max-width: 250px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; background: #111923; color: #f5f8fc; box-shadow: 0 8px 20px #0006; font-size: 11px; font-weight: 500; white-space: normal; opacity: 0; visibility: hidden; transform: translateY(3px); pointer-events: none; transition: opacity .12s, transform .12s, visibility .12s; }
+    .action:hover::after, .action:focus-visible::after { opacity: 1; visibility: visible; transform: none; }
+    .details { position:relative; background:linear-gradient(90deg, var(--page) 0 278px, var(--row) 278px); padding: 13px 22px 17px 278px; }
+    .details::before { content:""; position:absolute; top:0; left:278px; right:0; border-top:1px solid color-mix(in srgb, var(--edge) 18%, var(--line)); }
+    .details[hidden] { display: none; }
+    .detail-heading { color: var(--text); font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .detail-meta { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+    .detail-output { margin: 0; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+    .detail-tags { margin-top: 9px; display: flex; gap: 7px; }
+    .detail-tags span { border: 1px solid var(--line); border-radius: 3px; padding: 2px 6px; color: var(--muted); font-size: 10px; }
+    .footer-note { margin: 16px 1px 0; color: var(--muted); font-size: 11px; }
+    dialog { width: min(430px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); box-shadow: 0 24px 70px #0009; }
+    dialog::backdrop { background: #000a; }
+    .dialog-content { padding: 21px 23px; }
+    dialog h2 { font-size: 17px; font-weight: 550; margin: 0 0 11px; }
+    dialog p { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0 0 13px; }
+    dialog .target { background: var(--panel-soft); border: 1px solid var(--line); border-radius: 5px; padding: 11px; font-size: 12px; }
+    .dialog-actions { margin-top: 19px; display: flex; justify-content: flex-end; gap: 8px; }
+    .dialog-actions button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-soft); color: var(--text); cursor: pointer; }
+    button:focus-visible { outline: 2px solid #79baff; outline-offset: 2px; }
+    @media (max-width: 1100px) {
+      .table-shell { overflow-x: auto; }
+      .columns, .problem-main { min-width: 1050px; }
+      .details { min-width: 1050px; }
+    }
+    @media (max-width: 620px) {
+      .canvas { padding: 16px 10px 32px; }
+      .page-heading { flex-wrap: wrap; }
+      .heading-controls { padding-left: 18px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <header class="page-heading">
+      <div>
+        <h1>Service Status Details For All Hosts</h1>
+        <p class="subtitle">Problemi attivi · dettaglio espandibile e azioni rapide</p>
+      </div>
+      <div class="heading-controls">
+        <span>Updated 28 dic 2026 12:06:42</span>
+        <button class="theme-button" id="theme-toggle" type="button" aria-label="Cambia tema">☀︎ Light</button>
+        <button class="refresh-button" type="button" title="Refresh now">↻ Refresh now</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar-left" aria-label="Filtri dei problemi">
+        <button class="filter-button active" type="button">All problems <b>15</b></button>
+        <button class="filter-button" type="button">Critical <b>4</b></button>
+        <button class="filter-button" type="button">Warning <b>4</b></button>
+        <button class="filter-button" type="button">Unknown <b>7</b></button>
+      </div>
+      <span class="toolbar-note">Passa sulle icone per vedere l’azione</span>
+    </div>
+
+    <section class="table-shell" aria-label="Mockup lista problemi">
+      <div class="columns" aria-hidden="true">
+        <div>Host</div><div>Service</div><div>Status</div><div>Last Check</div><div>Duration</div><div>Attempt</div><div>Quick actions</div>
+      </div>
+
+      <article class="problem warning" data-host="FG-TIBURTINA-VM" data-service="Check Sessions">
+        <div class="problem-main">
+          <div class="host"><span class="host-mark">✣</span><strong>FG-TIBURTINA-VM</strong><small>1 problem</small></div>
+          <div class="service-cell"><button class="expand" type="button" aria-expanded="true" aria-controls="detail-1" aria-label="Nascondi Status Information di Check Sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div><div class="service-name">Check Sessions</div><span class="service-hint">Dettaglio disponibile</span></div></div>
+          <div><span class="state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z M12 9v5 M12 17h.01"/></svg> WARNING</span></div>
+          <div class="numeric">28-12-2026 12:05:49</div>
+          <div class="numeric">0d 0h 1m 4s</div>
+          <div class="numeric">1/3</div>
+          <div class="actions" aria-label="Azioni rapide per Check Sessions">
+            <button class="action" type="button" data-action="Re-schedule next check of this service" data-tooltip="Re-schedule next check" aria-label="Re-schedule next check of this service" title="Re-schedule next check of this service"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="12" r="8"/><path d="M11 7v5l3 2M18 5l2 1-1 2"/></svg></button>
+            <button class="action" type="button" data-action="Acknowledge this problem" data-tooltip="Acknowledge this problem" aria-label="Acknowledge this problem" title="Acknowledge this problem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 6v6c0 5-3 8-8 10-5-2-8-5-8-10V6l8-4Z M8.5 12l2.2 2.2 4.8-4.8"/></svg></button>
+            <button class="action" type="button" data-action="Schedule downtime for this service" data-tooltip="Schedule downtime" aria-label="Schedule downtime for this service" title="Schedule downtime for this service"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15h8"/></svg></button>
+          </div>
+        </div>
+        <div class="details" id="detail-1"><div class="detail-heading">Status Information</div><div class="detail-meta">Changed 1m ago · hard state · attempt 1/3</div><p class="detail-output">WARNING: FG-TIBURTINA-VM (Current device: FGVMSLTM24010638) Session IPv4 is warning: 4437</p><div class="detail-tags"><span>SERVICE</span><span>Plugin output</span></div></div>
+      </article>
+
+      <article class="problem warning" data-host="IDRAC-OFCT-01-TIB" data-service="Check Hardware - BATTERY">
+        <div class="problem-main">
+          <div class="host"><span class="host-mark">◉</span><strong>IDRAC-OFCT-01-TIB</strong><small>2 problems</small></div>
+          <div class="service-cell"><button class="expand" type="button" aria-expanded="false" aria-controls="detail-2" aria-label="Mostra Status Information di Check Hardware - BATTERY"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="service-name">Check Hardware - BATTERY</div></div>
+          <div><span class="state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z M12 9v5 M12 17h.01"/></svg> WARNING</span></div>
+          <div class="numeric">28-12-2026 11:51:36</div>
+          <div class="numeric">2d 15h 35m</div>
+          <div class="numeric">4/4</div>
+          <div class="actions" aria-label="Azioni rapide per Check Hardware - BATTERY">
+            <button class="action" type="button" data-action="Re-schedule next check of this service" data-tooltip="Re-schedule next check" aria-label="Re-schedule next check of this service" title="Re-schedule next check of this service"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="12" r="8"/><path d="M11 7v5l3 2M18 5l2 1-1 2"/></svg></button>
+            <button class="action" type="button" data-action="Acknowledge this problem" data-tooltip="Acknowledge this problem" aria-label="Acknowledge this problem" title="Acknowledge this problem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 6v6c0 5-3 8-8 10-5-2-8-5-8-10V6l8-4Z M8.5 12l2.2 2.2 4.8-4.8"/></svg></button>
+            <button class="action" type="button" data-action="Schedule downtime for this service" data-tooltip="Schedule downtime" aria-label="Schedule downtime for this service" title="Schedule downtime for this service"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15h8"/></svg></button>
+          </div>
+        </div>
+        <div class="details" id="detail-2" hidden><div class="detail-heading">Status Information</div><div class="detail-meta">Changed 2d 15h ago · hard state · attempt 4/4</div><p class="detail-output">System Board CMOS Battery: ENABLED/NONCRITICAL(1) (5[!])</p><div class="detail-tags"><span>SERVICE</span><span>Plugin output</span></div></div>
+      </article>
+
+      <article class="problem critical" data-host="PX-MILANO" data-service="Host status">
+        <div class="problem-main">
+          <div class="host"><span class="host-mark">✣</span><strong>PX-MILANO</strong><small>10 problems</small></div>
+          <div class="service-cell"><button class="expand" type="button" aria-expanded="false" aria-controls="detail-3" aria-label="Mostra Status Information di Host status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="service-name">Host status</div></div>
+          <div><span class="state"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg> DOWN</span></div>
+          <div class="numeric">28-12-2026 12:03:55</div>
+          <div class="numeric">3d 8h</div>
+          <div class="numeric">10/10</div>
+          <div class="actions" aria-label="Azioni rapide per Host status">
+            <button class="action" type="button" data-action="Re-schedule next check of this host" data-tooltip="Re-schedule next check" aria-label="Re-schedule next check of this host" title="Re-schedule next check of this host"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="12" r="8"/><path d="M11 7v5l3 2M18 5l2 1-1 2"/></svg></button>
+            <button class="action" type="button" data-action="Acknowledge this host problem" data-tooltip="Acknowledge this problem" aria-label="Acknowledge this host problem" title="Acknowledge this host problem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 6v6c0 5-3 8-8 10-5-2-8-5-8-10V6l8-4Z M8.5 12l2.2 2.2 4.8-4.8"/></svg></button>
+            <button class="action" type="button" data-action="Schedule downtime for this host" data-tooltip="Schedule downtime" aria-label="Schedule downtime for this host" title="Schedule downtime for this host"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15h8"/></svg></button>
+          </div>
+        </div>
+        <div class="details" id="detail-3" hidden><div class="detail-heading">Status Information</div><div class="detail-meta">Changed 3d 8h ago · hard state · attempt 10/10</div><p class="detail-output">CRITICAL - Host Unreachable (192.168.171.2)</p><div class="detail-tags"><span>HOST</span><span>Plugin output</span></div></div>
+      </article>
+    </section>
+    <p class="footer-note">Mockup interattivo: le azioni rapide mostrano solo un’anteprima e non inviano comandi a Nagios.</p>
+  </main>
+
+  <dialog id="action-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-content">
+      <h2 id="dialog-title"></h2>
+      <p>Anteprima dell’azione rapida. Nell’interfaccia reale il clic aprirebbe la conferma del comando Nagios.</p>
+      <div class="target" id="dialog-target"></div>
+      <div class="dialog-actions"><button id="dialog-close" type="button">Chiudi</button></div>
+    </div>
+  </dialog>
+  <script>
+    document.querySelectorAll('.actions').forEach(actions => {
+      const button = document.createElement('button');
+      button.className = 'action';
+      button.type = 'button';
+      button.dataset.action = 'Schedule a check of all services of this host';
+      button.dataset.tooltip = button.dataset.action;
+      button.setAttribute('aria-label', button.dataset.action);
+      button.title = button.dataset.action;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M3 5h12v4H3z M3 11h12v4H3z M3 17h12v4H3z M17 6a5 5 0 1 1-1 8 M17 3v3h-3');
+      svg.appendChild(path);
+      button.appendChild(svg);
+      actions.appendChild(button);
+    });
+    document.querySelectorAll('.expand').forEach(button => button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      const detail = document.getElementById(button.getAttribute('aria-controls'));
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', (open ? 'Nascondi' : 'Mostra') + ' Status Information di ' + button.closest('.problem').dataset.service);
+      detail.hidden = !open;
+    }));
+    const dialog = document.getElementById('action-dialog');
+    document.querySelectorAll('.action').forEach(button => button.addEventListener('click', () => {
+      const problem = button.closest('.problem');
+      document.getElementById('dialog-title').textContent = button.dataset.action;
+      document.getElementById('dialog-target').textContent = problem.dataset.host + '  /  ' + problem.dataset.service;
+      dialog.showModal();
+    }));
+    document.getElementById('dialog-close').addEventListener('click', () => dialog.close());
+    const themeButton = document.getElementById('theme-toggle');
+    themeButton.addEventListener('click', () => {
+      const light = document.documentElement.dataset.theme !== 'light';
+      document.documentElement.dataset.theme = light ? 'light' : 'dark';
+      themeButton.textContent = light ? '◐ Dark' : '☀︎ Light';
+    });
+  </script>
+</body>
+</html>
