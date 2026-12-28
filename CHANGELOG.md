@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Changed
+- The theme now follows the device light/dark setting, including live changes; the theme switch still overrides it, and switching back to the device theme resumes following it
+
+---
+
 ## [0.14.0] - 2026-12-28
 
 ### Added
