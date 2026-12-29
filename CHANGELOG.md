@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.14.4] - 2026-12-29
+
+### Added
+- Open all services for a host from the monitor icon in Services and Service Problems, even when filters hide healthy services.
+
+### Changed
+- Place larger host logos next to host names. Keep the monitor shortcut aligned separately from status indicators in Hosts.
+- Refresh five screenshots of host and service views.
+
+### Fixed
+- Prevent red backgrounds on status icons in light mode for DOWN hosts.
+- Keep **Refresh view** as the only return action after successful commands in the shared dialog, including host and service downtime. This preserves the current filters.
+
+---
+
 ## [0.14.3] - 2026-12-29
 
 ### Changed

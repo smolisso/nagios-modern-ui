@@ -1279,6 +1279,34 @@
         img.replaceWith(icon(statusIcons[kind]));
       });
     }
+    function alignHostShortcuts(content) {
+      var details = content.querySelector('a[data-status-icon="status2"]');
+      if (!details) return;
+      var identity = doc.createElement('div');
+      var indicators = doc.createElement('div');
+      indicators.className = 'status-host-indicators';
+      content.querySelectorAll('a[data-status-icon]').forEach(function (link) {
+        var cell = link.parentElement;
+        if (link !== details) indicators.appendChild(link);
+        else link.remove();
+        if (cell.tagName === 'TD' && !cell.children.length && !cell.textContent.trim()) cell.remove();
+      });
+      while (content.firstChild) identity.appendChild(content.firstChild);
+      content.classList.add('status-host-shortcuts');
+      content.append(identity, details, indicators);
+    }
+    function moveHostLogo(content, line) {
+      var logo = content.querySelector('img[src*="/logos/" i], img[src^="logos/" i]');
+      if (!logo) return;
+      var link = logo.closest('a');
+      var item = link || logo;
+      // Keep native links intact, including any that already wrap the host name.
+      if (link && (link.textContent.trim() || link.children.length !== 1)) return;
+      var cell = item.parentElement;
+      item.classList.add('status-host-logo');
+      line.appendChild(item);
+      if (cell.tagName === 'TD' && !cell.children.length && !cell.textContent.trim()) cell.remove();
+    }
     var changed = false;
     rows.forEach(function (row, index) {
       var cells = Array.from(row.cells);
@@ -1348,6 +1376,31 @@
       targetContent.className = 'status-incident-target-content';
       while (targetCell.firstChild) targetContent.appendChild(targetCell.firstChild);
       targetLine.appendChild(toggle);
+      if (serviceDetail && !cells[0].classList.contains('status-incident-gap')) {
+        var hostLine = doc.createElement('div');
+        var hostContent = doc.createElement('div');
+        hostLine.className = 'status-service-host-line';
+        while (cells[0].firstChild) hostContent.appendChild(cells[0].firstChild);
+        moveHostLogo(hostContent, hostLine);
+        hostLine.appendChild(hostContent);
+        decorateStatusIcons(hostContent);
+        if (host) {
+          var details = hostContent.querySelector('a[data-status-icon="status2"]') || doc.createElement('a');
+          var detailsUrl = new URL('status.cgi', current.href);
+          detailsUrl.searchParams.set('host', host);
+          details.href = detailsUrl.href;
+          details.dataset.statusIcon = 'status2';
+          details.title = 'View Service Details For This Host';
+          details.setAttribute('aria-label', details.title + ' (' + host + ')');
+          if (!details.firstChild) details.appendChild(icon(statusIcons.status2));
+          hostLine.appendChild(details);
+        }
+        cells[0].appendChild(hostLine);
+      }
+      if (!serviceDetail) {
+        targetLine.classList.add('status-host-line');
+        moveHostLogo(targetContent, targetLine);
+      }
       targetLine.appendChild(targetContent);
       targetCell.appendChild(targetLine);
       outputCell.classList.add('status-incident-actions-cell');
@@ -1380,7 +1433,7 @@
       }
       // Read the native ACK marker before replacing its image.
       decorateStatusIcons(targetContent);
-      if (serviceDetail) decorateStatusIcons(cells[0]);
+      if (!serviceDetail) alignHostShortcuts(targetContent);
       changed = true;
     });
     if (!changed) return;
@@ -1414,7 +1467,7 @@
       });
       if (!state) return;
       var hostCell = row.cells.length === 7 ? row.cells[0] : null;
-      var nameLink = hostCell && Array.from(hostCell.querySelectorAll('a[href]')).find(function (link) {
+      var nameLink = hostCell && Array.from(hostCell.querySelectorAll('a[href]:not(.status-host-logo)')).find(function (link) {
         var url = new URL(link.href, current.href);
         return url.searchParams.has('host') && !url.searchParams.has('service');
       });
