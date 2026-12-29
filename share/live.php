@@ -694,16 +694,20 @@ $liveDashboard = [
                                 ?>
                                 <section class="incident-host-group" aria-labelledby="incident-host-<?= $groupIndex ?>"<?= $groupUnhandledCount === 0 ? ' hidden' : '' ?>>
                                     <header class="incident-host-heading" data-host-state="<?= htmlspecialchars($incidentHostState, ENT_QUOTES, 'UTF-8') ?>">
-                                        <h3 id="incident-host-<?= $groupIndex ?>" class="incident-host-title">
-                                            <span class="host-link-wrap">
-                                                <?php $incidentHostIcon = host_icon_url($hostIconMap, $hostIconBaseUrl, $group['host_name']); ?>
-                                                <?php if ($incidentHostIcon !== null): ?>
-                                                    <img class="host-icon" src="<?= htmlspecialchars($incidentHostIcon, ENT_QUOTES, 'UTF-8') ?>" alt="">
-                                                <?php endif; ?>
+                                        <?php $incidentHostIcon = host_icon_url($hostIconMap, $hostIconBaseUrl, $group['host_name']); ?>
+                                        <?php if ($incidentHostIcon !== null): ?>
+                                            <img class="host-icon" src="<?= htmlspecialchars($incidentHostIcon, ENT_QUOTES, 'UTF-8') ?>" alt="">
+                                        <?php endif; ?>
+                                        <div class="incident-host-label">
+                                            <h3 id="incident-host-<?= $groupIndex ?>" class="incident-host-title">
                                                 <a class="host-link" href="<?= htmlspecialchars(host_detail_url($hostDetailBaseUrl, $group['host_name']), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($group['host_name'], ENT_QUOTES, 'UTF-8') ?></a>
-                                            </span>
-                                        </h3>
-                                        <span class="range" data-incident-group-count><?= $groupUnhandledCount ?> <?= $groupUnhandledCount === 1 ? 'problem' : 'problems' ?></span>
+                                            </h3>
+                                            <span class="range" data-incident-group-count><?= $groupUnhandledCount ?> <?= $groupUnhandledCount === 1 ? 'problem' : 'problems' ?></span>
+                                        </div>
+                                        <a class="incident-host-services" href="/nagios/cgi-bin/status.cgi?host=<?= rawurlencode($group['host_name']) ?>"
+                                           title="View Service Details For This Host" aria-label="View Service Details For This Host (<?= htmlspecialchars($group['host_name'], ENT_QUOTES, 'UTF-8') ?>)">
+                                            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M5 10h4l2-4 3 8 2-4h3 M12 17v4 M8 21h8"/></svg>
+                                        </a>
                                     </header>
                                     <?php foreach ($group['incidents'] as $incidentIndex => $incident): ?>
                                         <?php

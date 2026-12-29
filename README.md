@@ -1,6 +1,6 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.14.4-blue)
+![Version](https://img.shields.io/badge/version-0.14.5-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
@@ -44,7 +44,7 @@ deployed web server or actual RRD fetching; graph checks cover host/service list
 - Compact classic CGI layout with consistent typography, panels, tables and spacing across all 14 stylesheets
 - Dark blue UI refresh across the standard Nagios Core pages
 - Dark/light theme that follows the device setting, with a global switch to override it
-- The monitor icon in Hosts, Services and Service Problems opens all services for that host, including healthy ones
+- The monitor icon in Hosts, Services, Service Problems and Live Overview’s Active Incidents opens all services for that host, including healthy ones
 - Host and service status dashboards with linked donut charts, a local clock and a refresh-aware LIVE indicator
 - Compact global availability trend with 24-hour, 7-day and 30-day selectors, using the same snapshot as Live Overview
 - Digital clock, plus a native-refresh countdown beneath LIVE

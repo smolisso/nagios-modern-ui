@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.14.5] - 2026-12-29
+
+### Added
+- Open all services for a host, including healthy ones, from the monitor icon in Active Incidents on Live Overview.
+
+### Changed
+- Increase host logos from 17 to 26 px to match the Status pages. Place the problem count below the host name to make room for the shortcut.
+- Update the light and dark Live Overview screenshots.
+
+---
+
 ## [0.14.4] - 2026-12-29
 
 ### Added

@@ -123,6 +123,9 @@ try {
     file_put_contents($fixture . '/var/status.dat', $mixedStatus);
     [$status, $live] = request('live.php');
     verify($status === 200, 'Live mixed handling fixture renders');
+    verify(substr_count($live, 'class="incident-host-services"') === 3 &&
+        substr_count($live, 'class="incident-host-services" href="/nagios/cgi-bin/status.cgi?host=fixture-host"') === 1,
+        'Live links each incident group to all services for its host exactly once');
     verify(substr_count($live, 'data-unhandled="false" hidden') === 6 && substr_count($live, 'data-unhandled="true"') === 1, 'Live hides own and inherited ACK/downtime problems by default');
     verify(preg_match('/data-incident-count[^>]*>1 host · 1 problem</', $live) === 1, 'Live initial counts match visible unhandled incidents');
     verify(strpos($live, 'Include handled · 6') !== false && strpos($live, '>host maintenance</span>') !== false, 'Live offers handled toggle and parent maintenance reason');
