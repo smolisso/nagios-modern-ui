@@ -7,10 +7,15 @@
     dark: true,
     light: true
   };
+  var deviceQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
   var currentTheme = 'dark';
 
+  function deviceTheme() {
+    return deviceQuery && deviceQuery.matches ? 'light' : 'dark';
+  }
+
   function normalizeTheme(theme) {
-    return VALID_THEMES[theme] ? theme : 'dark';
+    return VALID_THEMES[theme] ? theme : deviceTheme();
   }
 
   function readStoredTheme() {
@@ -18,7 +23,23 @@
       var stored = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_KEY);
       return normalizeTheme(stored);
     } catch (e) {
-      return 'dark';
+      return deviceTheme();
+    }
+  }
+
+  // A choice is only stored while it differs from the device theme, so picking
+  // the device theme again goes back to following the device.
+  function storeTheme(theme) {
+    try {
+      if (theme === deviceTheme()) {
+        window.localStorage.removeItem(STORAGE_KEY);
+        window.localStorage.removeItem(LEGACY_KEY);
+      } else {
+        window.localStorage.setItem(STORAGE_KEY, theme);
+        window.localStorage.setItem(LEGACY_KEY, theme);
+      }
+    } catch (e) {
+      // Storage might be unavailable (privacy mode, policy restrictions).
     }
   }
 
@@ -49,12 +70,7 @@
     applyThemeToRoot(document.documentElement, currentTheme);
 
     if (persist) {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, currentTheme);
-        window.localStorage.setItem(LEGACY_KEY, currentTheme);
-      } catch (e) {
-        // Storage might be unavailable (privacy mode, policy restrictions).
-      }
+      storeTheme(currentTheme);
     }
 
     if (notify) {
@@ -90,4 +106,16 @@
 
     applyTheme(event.newValue, { persist: false, notify: true });
   });
+
+  function onDeviceChange() {
+    applyTheme(readStoredTheme(), { persist: false, notify: true });
+  }
+
+  if (deviceQuery) {
+    if (deviceQuery.addEventListener) {
+      deviceQuery.addEventListener('change', onDeviceChange);
+    } else if (deviceQuery.addListener) {
+      deviceQuery.addListener(onDeviceChange);
+    }
+  }
 })();

@@ -43,7 +43,7 @@ deployed web server or actual RRD fetching; graph checks cover host/service list
 
 - Compact classic CGI layout with consistent typography, panels, tables and spacing across all 14 stylesheets
 - Dark blue UI refresh across the standard Nagios Core pages
-- Global dark/light theme switch with persisted preference
+- Dark/light theme that follows the device setting, with a global switch to override it
 - Host and service status dashboards with linked donut charts, a local clock and a refresh-aware LIVE indicator
 - Compact global availability trend with 24-hour, 7-day and 30-day selectors, using the same snapshot as Live Overview
 - Digital clock, plus a native-refresh countdown beneath LIVE
@@ -505,7 +505,7 @@ Make sure `index.php` loads:
 
 - Tested on Nagios Core `4.5.x`
 - Modifies CSS, images, PHP and JavaScript
-- Theme preference is persisted in browser storage (`localStorage`)
+- The theme follows `prefers-color-scheme`; a manual choice that differs from the device is persisted in browser storage (`localStorage`)
 - Includes optional Nagios configuration changes for `action_url`
 - Includes optional cron configuration for live trend history
 - Fully reversible by restoring the original files
