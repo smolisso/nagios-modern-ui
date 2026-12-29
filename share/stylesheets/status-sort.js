@@ -1109,8 +1109,8 @@
       if (limit) limit.after(filters);
       else if (toolbar) toolbar.appendChild(filters);
       else row.appendChild(filters);
-      toggle.style.marginLeft = 'auto';
     }
+    toggle.style.marginLeft = 'auto';
     row.appendChild(toggle);
     title.appendChild(row);
   }
@@ -1228,14 +1228,18 @@
       return row.cells.length !== headers.length ||
         Array.from(row.cells).some(function (cell) { return cell.rowSpan !== 1; });
     })) return;
+    var removeAck = {
+      type: serviceDetail ? 52 : 51, label: 'Remove problem acknowledgment',
+      icon: 'M9 5 4 10l5 5 M4 10h10a6 6 0 0 1 0 12h-2'
+    };
     var commands = serviceDetail ? [
       { type: 7, label: 'Re-schedule next check of this service', icon: 'M12 3v4m0 5 4 2 M20 12a8 8 0 1 1-3-6' },
-      { type: 34, label: 'Acknowledge this problem', icon: 'M5 12l4 4L19 6' },
+      { type: 34, acknowledge: true, label: 'Acknowledge this problem', icon: 'M5 12l4 4L19 6' },
       { type: 56, label: 'Schedule downtime for this service', icon: 'M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M9 15h6' },
       { type: 17, label: 'Schedule a check of all services of this host', icon: 'M3 5h12v4H3z M3 11h12v4H3z M3 17h12v4H3z M17 6a5 5 0 1 1-1 8 M17 3v3h-3' }
     ] : [
       { type: 96, label: 'Re-schedule next check of this host', icon: 'M12 3v4m0 5 4 2 M20 12a8 8 0 1 1-3-6' },
-      { type: 33, label: 'Acknowledge this problem', icon: 'M5 12l4 4L19 6' },
+      { type: 33, acknowledge: true, label: 'Acknowledge this problem', icon: 'M5 12l4 4L19 6' },
       { type: 55, label: 'Schedule downtime for this host', icon: 'M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M9 15h6' },
       { type: 17, label: 'Schedule a check of all services of this host', icon: 'M3 5h12v4H3z M3 11h12v4H3z M3 17h12v4H3z M17 6a5 5 0 1 1-1 8 M17 3v3h-3' }
     ];
@@ -1247,6 +1251,33 @@
       path.setAttribute('d', pathData);
       svg.appendChild(path);
       return svg;
+    }
+    var statusIcons = {
+      comment: 'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z',
+      ack: 'M12 2 21 6v6q0 6-9 10-9-4-9-10V6Z M8 12l3 3 5-6',
+      action: 'M3 3v18h18 M7 15l4-5 4 3 6-8',
+      downtime: 'M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M9 15h6',
+      ndisabled: 'M3 3l18 18 M6 6q-1 2-1 6l-2 5h14 M10 3q9-2 9 10 M10 20q2 3 4 0',
+      disabled: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M5 5l14 14',
+      passiveonly: 'M12 3v12m-5-5 5 5 5-5 M4 15v6h16v-6',
+      flapping: 'M2 12h5l3-9 4 18 3-9h5',
+      notes: 'M5 3h10l4 4v14H5Z M9 11h6 M9 15h6',
+      status2: 'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M5 10h4l2-4 3 8 2-4h3 M12 17v4 M8 21h8'
+    };
+    function decorateStatusIcons(cell) {
+      cell.querySelectorAll('a > img[src]').forEach(function (img) {
+        var src = img.getAttribute('src').split(/[?#]/)[0];
+        var match = /(?:^|\/)([a-z0-9]+)(?:-dark)?\.(?:gif|svg|png)$/i.exec(src);
+        if (!match || /\/logos\//i.test(src)) return;
+        var kind = match[1].toLowerCase();
+        var link = img.parentElement;
+        var label = img.title || img.alt || link.title;
+        if (!label || typeof statusIcons[kind] !== 'string' || link.textContent.trim()) return;
+        link.dataset.statusIcon = kind;
+        link.title = label;
+        link.setAttribute('aria-label', label);
+        img.replaceWith(icon(statusIcons[kind]));
+      });
     }
     var changed = false;
     rows.forEach(function (row, index) {
@@ -1322,10 +1353,17 @@
       outputCell.classList.add('status-incident-actions-cell');
       var problem = !/^(ok|pending)$/.test(row.dataset.severity || '');
       if (host && (!serviceDetail || service)) {
+        // A service's host can be acknowledged independently of the service.
+        var acknowledged = problem && (cells.slice(serviceDetail ? 1 : 0).some(function (cell) {
+          return /\bstatus(?:BG|HOST)?(?:DOWN|UNREACHABLE|WARNING|CRITICAL|UNKNOWN)ACK\b/.test(cell.className);
+        }) || targetContent.querySelector('img[alt*="problem has been acknowledged" i], img[title*="problem has been acknowledged" i]'));
         var actions = doc.createElement('div');
         actions.className = 'status-incident-actions';
         commands.forEach(function (command) {
-          if (!problem && (command.type === 33 || command.type === 34)) return;
+          if (command.acknowledge) {
+            if (!problem) return;
+            if (acknowledged) command = removeAck;
+          }
           var url = new URL('cmd.cgi', current.href);
           url.searchParams.set('cmd_typ', String(command.type));
           url.searchParams.set('host', host);
@@ -1340,6 +1378,9 @@
         });
         outputCell.appendChild(actions);
       }
+      // Read the native ACK marker before replacing its image.
+      decorateStatusIcons(targetContent);
+      if (serviceDetail) decorateStatusIcons(cells[0]);
       changed = true;
     });
     if (!changed) return;
