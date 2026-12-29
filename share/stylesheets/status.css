@@ -3630,13 +3630,13 @@ html:root body.status table.status.modern-status-list .status-incident-action:fo
     outline:2px solid var(--cgi-link); outline-offset:2px;
 }
 html:root body.status table.status.modern-status-list.status-incident-expandable > tbody > tr.status-incident-row > td.status-incident-actions-cell {
-    min-width:170px; width:170px; text-align:center;
+    min-width:150px; width:150px; text-align:center;
 }
 html:root body.status table.status.modern-status-list .status-incident-actions {
     display:flex; align-items:center; justify-content:center; gap:7px;
 }
 html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row > td.status-incident-actions-cell .status-incident-action {
-    display:inline-grid; place-items:center; flex:none; width:32px; height:32px;
+    display:inline-grid; place-items:center; flex:none; width:28px; height:28px;
     border:1px solid #47709a; border-radius:5px;
     background:#25415f !important; color:#b6d8fa !important;
     text-decoration:none; box-sizing:border-box;
@@ -3651,7 +3651,7 @@ html:root:is(.light, [data-theme="light"]) body.status table.status.modern-statu
     background:#2878c2 !important; color:#fff !important; border-color:#2067a8;
 }
 html:root body.status table.status.modern-status-list .status-incident-action svg {
-    width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8;
+    width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8;
     stroke-linecap:round; stroke-linejoin:round;
 }
 html:root body.status table.status.modern-status-list > tbody > tr.status-incident-detail-row[hidden] { display:none !important; }

@@ -1109,8 +1109,8 @@
       if (limit) limit.after(filters);
       else if (toolbar) toolbar.appendChild(filters);
       else row.appendChild(filters);
-      toggle.style.marginLeft = 'auto';
     }
+    toggle.style.marginLeft = 'auto';
     row.appendChild(toggle);
     title.appendChild(row);
   }
@@ -1228,14 +1228,18 @@
       return row.cells.length !== headers.length ||
         Array.from(row.cells).some(function (cell) { return cell.rowSpan !== 1; });
     })) return;
+    var removeAck = {
+      type: serviceDetail ? 52 : 51, label: 'Remove problem acknowledgment',
+      icon: 'M9 5 4 10l5 5 M4 10h10a6 6 0 0 1 0 12h-2'
+    };
     var commands = serviceDetail ? [
       { type: 7, label: 'Re-schedule next check of this service', icon: 'M12 3v4m0 5 4 2 M20 12a8 8 0 1 1-3-6' },
-      { type: 34, label: 'Acknowledge this problem', icon: 'M5 12l4 4L19 6' },
+      { type: 34, acknowledge: true, label: 'Acknowledge this problem', icon: 'M5 12l4 4L19 6' },
       { type: 56, label: 'Schedule downtime for this service', icon: 'M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M9 15h6' },
       { type: 17, label: 'Schedule a check of all services of this host', icon: 'M3 5h12v4H3z M3 11h12v4H3z M3 17h12v4H3z M17 6a5 5 0 1 1-1 8 M17 3v3h-3' }
     ] : [
       { type: 96, label: 'Re-schedule next check of this host', icon: 'M12 3v4m0 5 4 2 M20 12a8 8 0 1 1-3-6' },
-      { type: 33, label: 'Acknowledge this problem', icon: 'M5 12l4 4L19 6' },
+      { type: 33, acknowledge: true, label: 'Acknowledge this problem', icon: 'M5 12l4 4L19 6' },
       { type: 55, label: 'Schedule downtime for this host', icon: 'M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M9 15h6' },
       { type: 17, label: 'Schedule a check of all services of this host', icon: 'M3 5h12v4H3z M3 11h12v4H3z M3 17h12v4H3z M17 6a5 5 0 1 1-1 8 M17 3v3h-3' }
     ];
@@ -1322,10 +1326,17 @@
       outputCell.classList.add('status-incident-actions-cell');
       var problem = !/^(ok|pending)$/.test(row.dataset.severity || '');
       if (host && (!serviceDetail || service)) {
+        // A service's host can be acknowledged independently of the service.
+        var acknowledged = problem && (cells.slice(serviceDetail ? 1 : 0).some(function (cell) {
+          return /\bstatus(?:BG|HOST)?(?:DOWN|UNREACHABLE|WARNING|CRITICAL|UNKNOWN)ACK\b/.test(cell.className);
+        }) || targetContent.querySelector('img[alt*="problem has been acknowledged" i], img[title*="problem has been acknowledged" i]'));
         var actions = doc.createElement('div');
         actions.className = 'status-incident-actions';
         commands.forEach(function (command) {
-          if (!problem && (command.type === 33 || command.type === 34)) return;
+          if (command.acknowledge) {
+            if (!problem) return;
+            if (acknowledged) command = removeAck;
+          }
           var url = new URL('cmd.cgi', current.href);
           url.searchParams.set('cmd_typ', String(command.type));
           url.searchParams.set('host', host);

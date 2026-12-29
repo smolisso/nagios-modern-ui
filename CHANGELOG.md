@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.14.1] - 2026-12-29
+
+### Changed
+- Show **Remove problem acknowledgment** for acknowledged hosts and services in Status quick actions. A host acknowledgement leaves the service action independent.
+- Compact the quick action buttons and column, align the handled-problems toggle to the right and refresh five Status screenshots.
+
+### Fixed
+- Hide the native Done link after successful Status quick actions so users can refresh the filtered list without navigating back through CGI history.
+
+---
+
 ## [0.14.0] - 2026-12-28
 
 ### Added

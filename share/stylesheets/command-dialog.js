@@ -180,6 +180,12 @@
           return /Your command request was successfully submitted to Nagios for processing\./.test(message.textContent);
         });
         if (submitted && success) {
+          // Native Done follows CGI history instead of refreshing the filtered list.
+          if (trigger.classList.contains('status-incident-action')) {
+            response.querySelectorAll('.infoMessage a').forEach(function (link) {
+              if (link.textContent.trim() === 'Done') link.remove();
+            });
+          }
           status.textContent = 'Command submitted to Nagios for processing. Refresh the view to see the updated status.';
           dialog.classList.add('is-success'); refresh.hidden = false;
         } else if (submitted) {
