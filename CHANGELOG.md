@@ -4,10 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## [Unreleased]
+## [0.14.3] - 2026-12-29
 
 ### Changed
-- The theme now follows the device light/dark setting, including live changes; the theme switch still overrides it, and switching back to the device theme resumes following it
+- Follow the device’s light or dark theme by default and update immediately when it changes. The sidebar switch still lets you override the device setting. Select the current device theme again to resume automatic updates.
+
+Thanks to @Llenas09 for contributing this feature in [PR #6](https://github.com/smolisso/nagios-modern-ui/pull/6).
 
 ---
 

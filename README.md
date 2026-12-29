@@ -1,6 +1,6 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.14.2-blue)
+![Version](https://img.shields.io/badge/version-0.14.3-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
@@ -505,7 +505,7 @@ Make sure `index.php` loads:
 
 - Tested on Nagios Core `4.5.x`
 - Modifies CSS, images, PHP and JavaScript
-- The theme follows `prefers-color-scheme`; a manual choice that differs from the device is persisted in browser storage (`localStorage`)
+- By default, the interface follows the device’s light or dark theme (`prefers-color-scheme`) and updates without a reload. Use the sidebar switch to override it. The browser saves your choice in `localStorage`. Select the current device theme again to clear the override and resume automatic updates.
 - Includes optional Nagios configuration changes for `action_url`
 - Includes optional cron configuration for live trend history
 - Fully reversible by restoring the original files
