@@ -1307,7 +1307,26 @@
       line.appendChild(item);
       if (cell.tagName === 'TD' && !cell.children.length && !cell.textContent.trim()) cell.remove();
     }
-    var changed = false;
+    var detailItems = [];
+    var expandAll;
+    var storageKey = 'nagios.status.expandServiceDetails';
+    var initiallyExpanded = false;
+    if (serviceDetail) {
+      try { initiallyExpanded = doc.defaultView.localStorage.getItem(storageKey) === 'true'; }
+      catch (error) { /* Browser storage is optional. */ }
+    }
+    function setExpanded(item, expanded) {
+      item.row.hidden = !expanded;
+      item.toggle.setAttribute('aria-expanded', String(expanded));
+      item.toggle.title = expanded ? 'Hide status information' : 'Show status information';
+      item.toggle.setAttribute('aria-label', item.toggle.title);
+    }
+    function syncExpandAll() {
+      if (!expandAll) return;
+      var expanded = detailItems.every(function (item) { return !item.row.hidden; });
+      expandAll.setAttribute('aria-expanded', String(expanded));
+      expandAll.lastChild.textContent = expanded ? 'Collapse all details' : 'Expand all details';
+    }
     rows.forEach(function (row, index) {
       var cells = Array.from(row.cells);
       // The native list has a separate output cell even when the host name is blank.
@@ -1324,7 +1343,6 @@
       var detailRow = doc.createElement('tr');
       detailRow.className = 'status-incident-detail-row';
       detailRow.dataset.severity = row.dataset.severity;
-      detailRow.hidden = true;
       detailRow.id = detailId;
       if (serviceDetail) {
         detailRow.classList.add('status-incident-service-detail');
@@ -1357,17 +1375,14 @@
       var toggle = doc.createElement('button');
       toggle.type = 'button';
       toggle.className = 'status-incident-expand';
-      toggle.title = 'Show status information';
-      toggle.setAttribute('aria-label', 'Show status information');
       toggle.setAttribute('aria-controls', detailId);
-      toggle.setAttribute('aria-expanded', 'false');
       toggle.appendChild(icon('m9 6 6 6-6 6'));
+      var item = { row: detailRow, toggle: toggle };
+      detailItems.push(item);
+      setExpanded(item, initiallyExpanded);
       toggle.addEventListener('click', function () {
-        var expanded = toggle.getAttribute('aria-expanded') !== 'true';
-        detailRow.hidden = !expanded;
-        toggle.setAttribute('aria-expanded', String(expanded));
-        toggle.title = expanded ? 'Hide status information' : 'Show status information';
-        toggle.setAttribute('aria-label', toggle.title);
+        setExpanded(item, detailRow.hidden);
+        syncExpandAll();
       });
       targetCell.classList.add('status-incident-target');
       var targetLine = doc.createElement('div');
@@ -1434,9 +1449,28 @@
       // Read the native ACK marker before replacing its image.
       decorateStatusIcons(targetContent);
       if (!serviceDetail) alignHostShortcuts(targetContent);
-      changed = true;
     });
-    if (!changed) return;
+    if (!detailItems.length) return;
+    if (serviceDetail) {
+      expandAll = doc.createElement('button');
+      expandAll.type = 'button';
+      expandAll.className = 'status-expand-all';
+      expandAll.title = 'Toggle Status Information for all services on this page';
+      expandAll.append(icon('M5 5h14 M6 10l6 5 6-5 M6 15l6 5 6-5'), doc.createElement('span'));
+      expandAll.addEventListener('click', function () {
+        var expanded = expandAll.getAttribute('aria-expanded') !== 'true';
+        detailItems.forEach(function (item) { setExpanded(item, expanded); });
+        syncExpandAll();
+        try { doc.defaultView.localStorage.setItem(storageKey, String(expanded)); }
+        catch (error) { /* Keep the current view usable without storage. */ }
+      });
+      syncExpandAll();
+      var toolbar = doc.getElementById('pagelimit');
+      var limit = toolbar && toolbar.querySelector(':scope > #result_limit');
+      if (limit) limit.after(expandAll);
+      else if (toolbar) toolbar.prepend(expandAll);
+      else table.before(expandAll);
+    }
     table.classList.add('status-incident-expandable');
     headers[headers.length - 1].textContent = 'Quick actions';
     function positionDetails() {

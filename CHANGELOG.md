@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.14.6] - 2026-12-29
+
+### Added
+- Expand or collapse Status Information for all services on the current page with one button next to **Limit Results** in Services and Service Problems.
+- Remember the last bulk selection in the browser across automatic refreshes. Individual rows can still be opened or closed independently.
+
+### Changed
+- Update the Service Problems screenshot to show expanded details.
+
+---
+
 ## [0.14.5] - 2026-12-29
 
 ### Added

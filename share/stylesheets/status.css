@@ -3491,13 +3491,34 @@ html:is(.light, [data-theme="light"]) body.status { --status-total-critical: var
 }
 
 /* Native server-side severity filters in Services > All problems. */
-html:root body.status #pagelimit:has(> .status-severity-filters) {
+html:root body.status #pagelimit:has(> .status-severity-filters, > .status-expand-all) {
     display:flex;
     align-items:center;
     justify-content:flex-start;
     flex-wrap:wrap;
-    gap:8px 24px;
+    gap:8px 16px;
 }
+body.status #pagelimit:has(> .status-expand-all) #top_page_numbers {
+    margin-left:auto; max-width:100%; overflow-x:auto;
+}
+html:root body.status button.status-expand-all {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-width:176px; min-height:36px; padding:6px 12px; cursor:pointer;
+    font:500 13px/1.4 system-ui,sans-serif; white-space:nowrap;
+    color:var(--cgi-link); background:var(--cgi-panel-alt);
+    border:1px solid color-mix(in srgb,var(--cgi-link) 48%,var(--cgi-border)); border-radius:4px;
+}
+html:root body.status button.status-expand-all:is([aria-expanded="true"],:hover) {
+    background:color-mix(in srgb,var(--cgi-link) 15%,var(--cgi-panel-alt));
+    border-color:var(--cgi-link);
+}
+body.status .status-expand-all svg {
+    width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8;
+    stroke-linecap:round; stroke-linejoin:round;
+}
+body.status .status-expand-all[aria-expanded="true"] svg { transform:rotate(180deg); }
+body.status .status-expand-all:focus-visible { outline:2px solid var(--cgi-link); outline-offset:3px; }
+body.status > .status-expand-all { margin-bottom:8px; }
 body.status .status-severity-filters {
     display:flex;
     flex-wrap:wrap;
@@ -3527,7 +3548,7 @@ html:root body.status button.status-severity-toggle[aria-pressed="true"] {
 html:root body.status button.status-severity-toggle:focus-visible { outline:2px solid var(--cgi-link); outline-offset:3px; }
 @media (max-width:650px) {
     body.status .status-problem-title-label:has(+ .status-severity-filters) { flex-basis:100%; }
-    html:root body.status button.status-severity-toggle { min-height:44px; }
+    html:root body.status button:is(.status-severity-toggle,.status-expand-all) { min-height:44px; }
 }
 
 /* Host and service states: quiet row tint, strong state badge and leading accent. */
