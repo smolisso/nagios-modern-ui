@@ -1252,6 +1252,33 @@
       svg.appendChild(path);
       return svg;
     }
+    var statusIcons = {
+      comment: 'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z',
+      ack: 'M12 2 21 6v6q0 6-9 10-9-4-9-10V6Z M8 12l3 3 5-6',
+      action: 'M3 3v18h18 M7 15l4-5 4 3 6-8',
+      downtime: 'M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M9 15h6',
+      ndisabled: 'M3 3l18 18 M6 6q-1 2-1 6l-2 5h14 M10 3q9-2 9 10 M10 20q2 3 4 0',
+      disabled: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M5 5l14 14',
+      passiveonly: 'M12 3v12m-5-5 5 5 5-5 M4 15v6h16v-6',
+      flapping: 'M2 12h5l3-9 4 18 3-9h5',
+      notes: 'M5 3h10l4 4v14H5Z M9 11h6 M9 15h6',
+      status2: 'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M5 10h4l2-4 3 8 2-4h3 M12 17v4 M8 21h8'
+    };
+    function decorateStatusIcons(cell) {
+      cell.querySelectorAll('a > img[src]').forEach(function (img) {
+        var src = img.getAttribute('src').split(/[?#]/)[0];
+        var match = /(?:^|\/)([a-z0-9]+)(?:-dark)?\.(?:gif|svg|png)$/i.exec(src);
+        if (!match || /\/logos\//i.test(src)) return;
+        var kind = match[1].toLowerCase();
+        var link = img.parentElement;
+        var label = img.title || img.alt || link.title;
+        if (!label || typeof statusIcons[kind] !== 'string' || link.textContent.trim()) return;
+        link.dataset.statusIcon = kind;
+        link.title = label;
+        link.setAttribute('aria-label', label);
+        img.replaceWith(icon(statusIcons[kind]));
+      });
+    }
     var changed = false;
     rows.forEach(function (row, index) {
       var cells = Array.from(row.cells);
@@ -1351,6 +1378,9 @@
         });
         outputCell.appendChild(actions);
       }
+      // Read the native ACK marker before replacing its image.
+      decorateStatusIcons(targetContent);
+      if (serviceDetail) decorateStatusIcons(cells[0]);
       changed = true;
     });
     if (!changed) return;

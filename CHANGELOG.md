@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.14.2] - 2026-12-29
+
+### Changed
+- Give host and service status links compact SVG icons styled to match Quick Actions, preserving their destinations and tooltips.
+- Replace the service details list icon in Hosts with a monitor and pulse, separated from the host logo by 10 px.
+- Refresh seven screenshots of Hosts, Services and Live Overview.
+
+### Fixed
+- Improve contrast for acknowledgment and comment icons on warning rows in dark mode while retaining distinct colors in light mode.
+
+---
+
 ## [0.14.1] - 2026-12-29
 
 ### Changed

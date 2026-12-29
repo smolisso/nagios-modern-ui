@@ -169,10 +169,7 @@ body.status td.statusHOSTDOWN {
 }
 
 /* Previeni che body.status a.statusDOWN trasformi il link host-name in una pillola */
-td.statusHOSTDOWN a,
-td.statusHOSTUNREACHABLE a,
-td.statusHOSTPENDING a,
-td.statusHOSTUP a {
+td:is(.statusHOSTDOWN, .statusHOSTUNREACHABLE, .statusHOSTPENDING, .statusHOSTUP) a:where(:not([data-status-icon])) {
     display: inline !important;
     background: transparent !important;
     border-radius: 0 !important;
@@ -1588,9 +1585,9 @@ html.light body.status table.status td img,
     box-shadow: none !important;
 }
 
-body.status table.status td:nth-child(1) a,
-html.light body.status table.status td:nth-child(1) a,
-:root[data-theme="light"] body.status table.status td:nth-child(1) a {
+body.status table.status td:nth-child(1) a:where(:not([data-status-icon])),
+html.light body.status table.status td:nth-child(1) a:where(:not([data-status-icon])),
+:root[data-theme="light"] body.status table.status td:nth-child(1) a:where(:not([data-status-icon])) {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -3635,7 +3632,8 @@ html:root body.status table.status.modern-status-list.status-incident-expandable
 html:root body.status table.status.modern-status-list .status-incident-actions {
     display:flex; align-items:center; justify-content:center; gap:7px;
 }
-html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row > td.status-incident-actions-cell .status-incident-action {
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row > td.status-incident-actions-cell .status-incident-action,
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row[data-severity] > td a[data-status-icon] {
     display:inline-grid; place-items:center; flex:none; width:28px; height:28px;
     border:1px solid #47709a; border-radius:5px;
     background:#25415f !important; color:#b6d8fa !important;
@@ -3650,9 +3648,36 @@ html:root:is(.light, [data-theme="light"]) body.status table.status.modern-statu
 html:root:is(.light, [data-theme="light"]) body.status table.status.modern-status-list > tbody > tr.status-incident-row > td.status-incident-actions-cell .status-incident-action:is(:hover, :focus-visible) {
     background:#2878c2 !important; color:#fff !important; border-color:#2067a8;
 }
-html:root body.status table.status.modern-status-list .status-incident-action svg {
-    width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8;
+/* Keep native status links distinct from the command buttons. */
+body.status a[data-status-icon] { --icon-dark:#a8d7ff; --icon-light:#165b9e; }
+body.status a[data-status-icon="ack"] { --icon-dark:#71edb0; --icon-light:#096441; }
+body.status a[data-status-icon="downtime"] { --icon-dark:#ffb673; --icon-light:#984100; }
+body.status a:is([data-status-icon="ndisabled"], [data-status-icon="disabled"], [data-status-icon="flapping"]) {
+    --icon-dark:#ffdf72; --icon-light:#795400;
+}
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row[data-severity] > td a[data-status-icon] {
+    --ink:var(--icon-dark);
+    background:color-mix(in srgb, var(--ink) 13%, var(--cgi-panel)) !important;
+    border-color:color-mix(in srgb, var(--ink) 42%, var(--cgi-panel));
+    vertical-align:middle; margin-inline:2px;
+}
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row[data-severity] > td.status-incident-target a[data-status-icon="status2"] {
+    margin-inline:10px 0;
+}
+html:root:is(.light, [data-theme="light"]) body.status table.status.modern-status-list > tbody > tr.status-incident-row[data-severity] > td a[data-status-icon] {
+    --ink:var(--icon-light);
+}
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-row[data-severity] > td a[data-status-icon]:is(:hover,:focus-visible) {
+    border-color:var(--ink); opacity:1;
+    background:color-mix(in srgb, var(--ink) 22%, var(--cgi-panel)) !important;
+}
+body.status a[data-status-icon]:focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
+html:root body.status table.status.modern-status-list :is(.status-incident-action, a[data-status-icon]) svg {
+    width:15px; height:15px; fill:none; stroke:var(--ink, currentColor); stroke-width:1.8;
     stroke-linecap:round; stroke-linejoin:round;
+}
+html:root body.status table.status.modern-status-list a[data-status-icon="status2"] svg {
+    width:17px; height:17px;
 }
 html:root body.status table.status.modern-status-list > tbody > tr.status-incident-detail-row[hidden] { display:none !important; }
 body.status .status-incident-detail-row[data-severity="ok"] { --incident-row:#25322f; }
