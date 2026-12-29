@@ -3,112 +3,84 @@
 
   var STORAGE_KEY = 'nagios.theme';
   var LEGACY_KEY = 'theme';
-  var VALID_THEMES = {
-    dark: true,
-    light: true
-  };
   var deviceQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
-  var currentTheme = 'dark';
+  var currentMode = readStoredMode();
+  var currentTheme;
 
-  function deviceTheme() {
-    return deviceQuery && deviceQuery.matches ? 'light' : 'dark';
+  function normalizeMode(mode) {
+    return mode === 'dark' || mode === 'light' ? mode : 'system';
   }
 
-  function normalizeTheme(theme) {
-    return VALID_THEMES[theme] ? theme : deviceTheme();
-  }
-
-  function readStoredTheme() {
+  function readStoredMode() {
     try {
-      var stored = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_KEY);
-      return normalizeTheme(stored);
+      return normalizeMode(window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_KEY));
     } catch (e) {
-      return deviceTheme();
+      return 'system';
     }
   }
 
-  // A choice is only stored while it differs from the device theme, so picking
-  // the device theme again goes back to following the device.
-  function storeTheme(theme) {
+  function storeMode(mode) {
     try {
-      if (theme === deviceTheme()) {
+      // An absent preference also means System for older installations.
+      if (mode === 'system') {
         window.localStorage.removeItem(STORAGE_KEY);
         window.localStorage.removeItem(LEGACY_KEY);
       } else {
-        window.localStorage.setItem(STORAGE_KEY, theme);
-        window.localStorage.setItem(LEGACY_KEY, theme);
+        window.localStorage.setItem(STORAGE_KEY, mode);
+        window.localStorage.setItem(LEGACY_KEY, mode);
       }
     } catch (e) {
-      // Storage might be unavailable (privacy mode, policy restrictions).
+      // Keep the selection in memory when storage is unavailable.
     }
   }
 
-  function applyThemeToRoot(root, theme) {
-    if (!root) {
-      return;
+  function applyMode(mode, notify) {
+    mode = normalizeMode(mode);
+    var theme = mode === 'system' ? (deviceQuery && deviceQuery.matches ? 'light' : 'dark') : mode;
+    var changed = mode !== currentMode || theme !== currentTheme;
+    currentMode = mode;
+    if (theme !== currentTheme) {
+      currentTheme = theme;
+      var root = document.documentElement;
+      root.classList.remove('dark', 'light');
+      root.classList.add(theme);
+      root.setAttribute('data-theme', theme);
     }
-
-    root.classList.remove('dark', 'light');
-    root.classList.add(theme);
-    root.setAttribute('data-theme', theme);
+    if (notify && changed) {
+      try {
+        window.dispatchEvent(new CustomEvent('nagios-theme-change', { detail: { theme: theme, mode: mode } }));
+      } catch (e) {
+        // Older browsers may not support CustomEvent.
+      }
+    }
+    return theme;
   }
 
-  function notifyThemeChange(theme) {
-    try {
-      window.dispatchEvent(new CustomEvent('nagios-theme-change', { detail: { theme: theme } }));
-    } catch (e) {
-      // Ignore event dispatch issues on older browsers.
-    }
+  function setTheme(mode) {
+    mode = normalizeMode(mode);
+    storeMode(mode);
+    return applyMode(mode, true);
   }
 
-  function applyTheme(theme, options) {
-    options = options || {};
-    var persist = options.persist !== false;
-    var notify = options.notify !== false;
-    currentTheme = normalizeTheme(theme);
-
-    applyThemeToRoot(document.documentElement, currentTheme);
-
-    if (persist) {
-      storeTheme(currentTheme);
-    }
-
-    if (notify) {
-      notifyThemeChange(currentTheme);
-    }
-
-    return currentTheme;
-  }
-
-  currentTheme = readStoredTheme();
-  applyThemeToRoot(document.documentElement, currentTheme);
-
+  applyMode(currentMode, false);
   window.NagiosTheme = {
-    getTheme: function () {
-      return currentTheme;
-    },
-    setTheme: function (theme) {
-      return applyTheme(theme, { persist: true, notify: true });
-    },
-    applyTheme: function (theme) {
-      return applyTheme(theme, { persist: false, notify: false });
-    },
+    getMode: function () { return currentMode; },
+    getTheme: function () { return currentTheme; },
+    setTheme: setTheme,
+    applyTheme: function (mode) { return applyMode(mode, false); },
     toggleTheme: function () {
-      var nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      return applyTheme(nextTheme, { persist: true, notify: true });
+      return setTheme(currentTheme === 'dark' ? 'light' : 'dark');
     }
   };
 
   window.addEventListener('storage', function (event) {
-    if (event.key !== STORAGE_KEY && event.key !== LEGACY_KEY) {
-      return;
+    if (event.key === STORAGE_KEY || event.key === LEGACY_KEY || event.key === null) {
+      applyMode(readStoredMode(), true);
     }
-
-    applyTheme(event.newValue, { persist: false, notify: true });
   });
 
   function onDeviceChange() {
-    applyTheme(readStoredTheme(), { persist: false, notify: true });
+    if (currentMode === 'system') applyMode('system', true);
   }
 
   if (deviceQuery) {

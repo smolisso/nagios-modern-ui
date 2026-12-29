@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.14.7] - 2026-12-29
+
+### Changed
+- Choose **Light**, **Dark** or **System** with a compact three-button selector in the sidebar. The selected mode stays highlighted when the sidebar is collapsed.
+- Keep Light and Dark fixed even when they match the current device theme. System follows device changes automatically. Existing saved preferences are preserved.
+- Remove the Modern badges next to Live Overview and Nagiosgraph.
+
+---
+
 ## [0.14.6] - 2026-12-29
 
 ### Added

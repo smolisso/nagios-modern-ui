@@ -28,7 +28,7 @@ if ($theme != 'dark' && $theme != 'light') {
 		document.cookie = "NagFormId=" + n.toString(16);
 	</script>
 	<script src="nagiosgraph_modern/popup.js"></script>
-	<script src="stylesheets/theme.js"></script>
+	<script src="stylesheets/theme.js?v=<?= filemtime(__DIR__ . '/stylesheets/theme.js') ?>"></script>
 	<script defer src="stylesheets/shell-navigation.js?v=<?= filemtime(__DIR__ . '/stylesheets/shell-navigation.js') ?>"></script>
 	<script>window.NagiosModernUIConfig = <?= json_encode($modernUiConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
 	<script src="stylesheets/modern-ui-time.js?v=<?= filemtime(__DIR__ . '/stylesheets/modern-ui-time.js') ?>"></script>
@@ -360,7 +360,7 @@ if ($theme != 'dark' && $theme != 'light') {
 			setTimeout(applyScale, 320);
 		}
 
-		function applyThemeToFrame(frame, theme) {
+		function applyThemeToFrame(frame, theme, mode) {
 			try {
 				if (!frame || !frame.contentWindow || !frame.contentWindow.document) {
 					return;
@@ -372,6 +372,12 @@ if ($theme != 'dark' && $theme != 'light') {
 				}
 				root.setAttribute('data-modern-ui-footer', '');
 
+				var api = frame.contentWindow.NagiosTheme;
+				if (mode && api && api.getMode && frame.name === 'main') {
+					api.applyTheme(mode);
+					return;
+				}
+				if (root.getAttribute('data-theme') === theme && root.classList.contains(theme)) return;
 				root.classList.remove('dark', 'light');
 				root.classList.add(theme);
 				root.setAttribute('data-theme', theme);
@@ -380,21 +386,20 @@ if ($theme != 'dark' && $theme != 'light') {
 			}
 		}
 
-		window.applyThemeToFrames = function (theme) {
-			var selectedTheme = theme;
-			if (!selectedTheme && window.NagiosTheme && typeof window.NagiosTheme.getTheme === 'function') {
-				selectedTheme = window.NagiosTheme.getTheme();
+		window.applyThemeToFrames = function (theme, mode) {
+			var api = window.NagiosTheme;
+			// Keep the shell in sync even when the sidebar cannot persist its choice.
+			if (mode && api && api.getMode) api.applyTheme(mode);
+			var selectedTheme = theme || (api && api.getTheme()) || 'dark';
+			var selectedMode = mode || (api && api.getMode && api.getMode());
+			if (document.documentElement.getAttribute('data-theme') !== selectedTheme) {
+				document.documentElement.classList.remove('dark', 'light');
+				document.documentElement.classList.add(selectedTheme);
+				document.documentElement.setAttribute('data-theme', selectedTheme);
 			}
-			if (!selectedTheme) {
-				selectedTheme = 'dark';
-			}
-
-			document.documentElement.classList.remove('dark', 'light');
-			document.documentElement.classList.add(selectedTheme);
-			document.documentElement.setAttribute('data-theme', selectedTheme);
 
 			applyThemeToFrame(document.querySelector('iframe[name="side"]'), selectedTheme);
-			applyThemeToFrame(document.querySelector('iframe[name="main"]'), selectedTheme);
+			applyThemeToFrame(document.querySelector('iframe[name="main"]'), selectedTheme, selectedMode);
 		};
 
 		function setSidebarCompact(compact) {

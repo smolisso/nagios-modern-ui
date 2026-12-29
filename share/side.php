@@ -112,7 +112,7 @@ if (is_readable($modern_ui_version_file)) {
 <head>
 <meta name="ROBOTS" content="NOINDEX, NOFOLLOW">
 <title>Nagios Core</title>
-<script src="stylesheets/theme.js"></script>
+<script src="stylesheets/theme.js?v=<?= filemtime(__DIR__ . '/stylesheets/theme.js') ?>"></script>
 <link href="stylesheets/common.css?<?php echo $this_version; ?>" type="text/css" rel="stylesheet">
 <style>
 html#side {
@@ -295,73 +295,62 @@ body.navbar::after {
 	transform: translateY(-1px);
 }
 
-.theme-switch {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 32px;
-	height: 28px;
-	margin-left: 0;
-	margin-right: 10px;
-	padding: 0;
-	border: 1px solid var(--cgi-border);
-	border-radius: 9px;
+.theme-picker {
+	display: flex;
+	order: 3;
+	flex: 0 0 100%;
+	box-sizing: border-box;
+	padding: 2px;
+	gap: 2px;
 	background: var(--cgi-panel-alt);
-	color: var(--cgi-text);
-	font-size: 14px;
-	font-weight: 700;
-	line-height: 1;
+	border: 1px solid var(--cgi-border);
+	border-radius: 7px;
+}
+
+.theme-picker label {
+	position: relative;
+	flex: 1;
 	cursor: pointer;
-	transition: background-color 0.14s ease, transform 0.14s ease, border-color 0.14s ease;
 }
 
-.theme-switch:hover {
-	background: var(--cgi-hover);
-	border-color: var(--cgi-border);
-	transform: translateY(-1px);
+.theme-picker input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
 }
 
-.theme-switch-icon {
-	line-height: 1;
-}
-
-.theme-switch-row {
-	order: 3;
-	flex: 0 0 100%;
-	display: inline-flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	margin-left: 0;
-	margin-top: 0;
-	padding: 0;
-}
-
-.theme-switch-section {
-	order: 3;
-	flex: 0 0 100%;
-	margin-top: 4px;
-	padding-top: 7px;
-	border-top: 1px solid var(--cgi-border);
-}
-
-.theme-switch-panel {
+.theme-picker span {
 	display: flex;
 	align-items: center;
-	width: 100%;
-	padding: 8px 10px;
-	border-radius: 10px;
-	background: var(--cgi-panel-alt);
-	border: 1px solid var(--cgi-border);
+	justify-content: center;
+	gap: 4px;
+	height: 26px;
+	border-radius: 5px;
+	color: var(--cgi-text);
+	font: 500 11px/1 system-ui, sans-serif;
 }
 
-.theme-switch-title {
-	color: var(--cgi-muted);
-	font-size: 9px;
-	font-weight: 800;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
-	line-height: 1;
+.theme-picker label:hover span { background: var(--cgi-hover); }
+.theme-picker input:checked + span {
+	color: #fff;
+	background: #2065ac;
+	box-shadow: inset 0 0 0 1px #4e90d3;
+}
+
+.theme-picker input:focus-visible + span {
+	outline: 2px solid var(--cgi-link);
+	outline-offset: 1px;
+}
+
+.theme-picker svg {
+	width: 13px;
+	height: 13px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 div.navsection {
@@ -458,13 +447,6 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 	color: var(--cgi-link);
 }
 
-.navlink.is-active .navbadge.modern,
-.navgroup-label.is-active .navbadge.modern {
-	background: rgba(108, 213, 189, 0.20);
-	border-color: rgba(108, 213, 189, 0.16);
-	color: #7be2ae;
-}
-
 .navgroup > ul .navlink.is-active {
 	background: color-mix(in srgb, var(--cgi-link) 12%, var(--cgi-panel));
 	border-color: var(--cgi-link);
@@ -494,53 +476,11 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 	text-overflow: ellipsis;
 }
 
-.navlink-main {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	min-width: 0;
-	flex: 1 1 auto;
-}
-
 .navlink-text {
 	font-size: 8.5pt;
 	font-weight: 600;
 	color: var(--cgi-text);
 	text-align: left;
-}
-
-.navlink-meta {
-	margin-left: auto;
-	flex: 0 0 auto;
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-}
-
-.navbadge {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	padding: 2px 6px;
-	border-radius: 999px;
-	font-size: 7px;
-	font-weight: 800;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	white-space: nowrap;
-	min-width: 18px;
-}
-
-.navbadge.modern {
-	color: #68e1a3;
-	background: rgba(70, 214, 145, 0.12);
-	border: 1px solid rgba(70, 214, 145, 0.16);
-}
-
-.navbadge.classic {
-	color: var(--cgi-muted);
-	background: var(--cgi-border);
-	border: 1px solid var(--cgi-border);
 }
 
 .navgroup > ul {
@@ -701,7 +641,7 @@ body.compact .navbarsearch {
 
 body.compact .navbarlogo {
 	justify-content: center;
-	gap: 0;
+	gap: 8px 0;
 }
 
 body.compact .navbarbrand-full,
@@ -740,39 +680,19 @@ body.compact .navbarbrand {
 	display: none;
 }
 
-body.compact .theme-switch {
-	width: 32px;
-	height: 32px;
-	padding: 0;
-	margin-left: 0;
-	margin-right: 0;
+body.compact .theme-picker {
+	flex-direction: column;
+	flex-basis: 30px;
 }
 
-body.compact .theme-switch-row {
-	margin-left: 0;
-	justify-content: center;
-}
-
-body.compact .theme-switch-title {
-	display: none;
-}
-
-body.compact .theme-switch-section {
-	margin-top: 0;
-	padding-top: 0;
-	border-top: none;
-}
-
-body.compact .theme-switch-panel {
-	padding: 0;
-	background: transparent;
-	border: none;
+body.compact .theme-picker span {
+	height: 24px;
+	font-size: 0;
+	gap: 0;
 }
 
 body.compact .navlink-text,
 body.compact .label-main,
-body.compact .navlink-main,
-body.compact .navlink-meta,
 body.compact .navgroup-caret {
 	display: none !important;
 }
@@ -817,27 +737,21 @@ html#side:is(.light, [data-theme="light"]) {
 html.light .navlink,
 html.light .navgroup-label,
 html.light .navbarsearch,
-html.light .theme-switch-panel,
-html.light .theme-switch,
 html.light .update-check-btn,
 :root[data-theme="light"] .update-check-btn,
 :root[data-theme="light"] .navlink,
 :root[data-theme="light"] .navgroup-label,
-:root[data-theme="light"] .navbarsearch,
-:root[data-theme="light"] .theme-switch-panel,
-:root[data-theme="light"] .theme-switch {
+:root[data-theme="light"] .navbarsearch {
 	background: var(--cgi-panel-alt);
 	border-color: var(--cgi-border);
 }
 
 html.light .navlink:hover,
 html.light .navgroup:hover > .navgroup-label,
-html.light .theme-switch:hover,
 html.light .update-check-btn:hover,
 :root[data-theme="light"] .update-check-btn:hover,
 :root[data-theme="light"] .navlink:hover,
-:root[data-theme="light"] .navgroup:hover > .navgroup-label,
-:root[data-theme="light"] .theme-switch:hover {
+:root[data-theme="light"] .navgroup:hover > .navgroup-label {
 	background: var(--cgi-hover);
 }
 
@@ -868,14 +782,12 @@ html.light .navgroup-label .label-main,
 html.light .modern-ui-version,
 html.light .update-status,
 html.light .update-check-btn,
-html.light .theme-switch,
 html.light .search-title,
 :root[data-theme="light"] .navlink-text,
 :root[data-theme="light"] .navgroup-label .label-main,
 :root[data-theme="light"] .modern-ui-version,
 :root[data-theme="light"] .update-status,
 :root[data-theme="light"] .update-check-btn,
-:root[data-theme="light"] .theme-switch,
 :root[data-theme="light"] .search-title {
 	color: var(--cgi-text);
 }
@@ -916,13 +828,6 @@ html.light .navgroup > ul .navlink.is-active::before,
 	color: var(--cgi-link);
 }
 
-html.light .navbadge.classic,
-:root[data-theme="light"] .navbadge.classic {
-	color: var(--cgi-muted);
-	background: rgba(87, 122, 160, 0.12);
-	border-color: rgba(87, 122, 160, 0.14);
-}
-
 html.light .update-status.is-ok,
 :root[data-theme="light"] .update-status.is-ok {
 	color: #198754;
@@ -957,15 +862,19 @@ html.light .update-status.is-error,
 		<button class="update-check-btn" id="install-update-btn" type="button" hidden>Update now</button>
 		<div class="update-status" id="update-status" aria-live="polite"></div>
 	</div>
-	<div class="theme-switch-section">
-		<div class="theme-switch-panel">
-			<div class="theme-switch-row">
-				<span class="theme-switch-title">Theme</span>
-				<button class="theme-switch" id="theme-toggle" type="button" aria-label="Cambia tema">
-					<span class="theme-switch-icon" id="theme-toggle-icon" aria-hidden="true">&#9728;</span>
-				</button>
-			</div>
-		</div>
+	<div class="theme-picker" role="radiogroup" aria-label="Theme">
+		<label title="Always light">
+			<input type="radio" name="theme-mode" value="light" aria-label="Light">
+			<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Light</span>
+		</label>
+		<label title="Always dark">
+			<input type="radio" name="theme-mode" value="dark" aria-label="Dark">
+			<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>Dark</span>
+		</label>
+		<label title="Follow device theme">
+			<input type="radio" name="theme-mode" value="system" aria-label="System">
+			<span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg>System</span>
+		</label>
 	</div>
 </div>
 
@@ -984,7 +893,7 @@ html.light .update-status.is-error,
 	<div class="navsectionlinks">
 		<ul class="navsectionlinks">
 			<!-- <li><a href="<?php echo $cfg["cgi_base_url"];?>/tac.cgi" target="<?php echo $link_target;?>">Tactical Overview</a></li> -->
-			<li><a class="navlink live-overview-link" data-icon="live" href="live.php" target="<?php echo $link_target;?>" title="Live Overview"><?= modernUiSidebarIcon('live') ?><span class="navlink-main"><span class="navlink-text">Live Overview</span></span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
+			<li><a class="navlink live-overview-link" data-icon="live" href="live.php" target="<?php echo $link_target;?>" title="Live Overview"><?= modernUiSidebarIcon('live') ?><span class="navlink-text">Live Overview</span></a></li>
 			<li><a class="navlink" data-icon="hosts" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?hostgroup=all&amp;style=hostdetail" target="<?php echo $link_target;?>" title="Hosts"><?= modernUiSidebarIcon('hosts') ?><span class="navlink-text">Hosts</span></a></li>
 			<li><a class="navlink" data-icon="services" href="<?php echo $cfg["cgi_base_url"];?>/status.cgi?host=all" target="<?php echo $link_target;?>" title="Services"><?= modernUiSidebarIcon('services') ?><span class="navlink-text">Services</span></a></li>
 			<li class="navgroup is-collapsed">
@@ -1038,7 +947,7 @@ html.light .update-status.is-error,
 	<div class="navsectionlinks">
 		<ul class="navsectionlinks">
 			<li><a class="navlink" data-icon="availability" href="<?php echo $cfg["cgi_base_url"];?>/avail.cgi" target="<?php echo $link_target;?>" title="Availability"><?= modernUiSidebarIcon('availability') ?><span class="navlink-text">Availability</span></a></li>
-			<li><a class="navlink" data-icon="graphs" href="/nagios/nagiosgraph_modern/show.php" target="<?php echo $link_target;?>" title="Nagiosgraph"><?= modernUiSidebarIcon('graphs') ?><span class="navlink-text">Nagiosgraph</span><span class="navlink-meta"><span class="navbadge modern">Modern</span></span></a></li>
+			<li><a class="navlink" data-icon="graphs" href="/nagios/nagiosgraph_modern/show.php" target="<?php echo $link_target;?>" title="Nagiosgraph"><?= modernUiSidebarIcon('graphs') ?><span class="navlink-text">Nagiosgraph</span></a></li>
 			<li><a class="navlink" data-icon="trends" href="<?php echo $cfg["cgi_base_url"];?>/trends.cgi" target="<?php echo $link_target;?>" title="Trends"><?= modernUiSidebarIcon('trends') ?><span class="navlink-text">Trends</span></a></li>
 			<li><a class="navlink" data-icon="notifications" href="<?php echo $cfg["cgi_base_url"];?>/notifications.cgi?contact=all" target="<?php echo $link_target;?>" title="Notifications"><?= modernUiSidebarIcon('notifications') ?><span class="navlink-text">Notifications</span></a></li>
 			<li><a class="navlink" data-icon="log" href="event_log.php" target="<?php echo $link_target;?>" title="Logs &amp; Alerts"><?= modernUiSidebarIcon('log') ?><span class="navlink-text">Logs &amp; Alerts</span></a></li>
@@ -1143,23 +1052,6 @@ html.light .update-status.is-error,
 
 window.setSidebarCompact = function (compact) {
 	document.body.classList.toggle('compact', !!compact);
-};
-
-window.updateThemeToggle = function (theme) {
-	var button = document.getElementById('theme-toggle');
-	var icon = document.getElementById('theme-toggle-icon');
-	if (!button) {
-		return;
-	}
-
-	var isLight = theme === 'light';
-	var mode = isLight ? 'chiaro' : 'scuro';
-	var nextMode = isLight ? 'scuro' : 'chiaro';
-	button.setAttribute('title', 'Tema attivo: ' + mode + ' (clicca per passare a ' + nextMode + ')');
-	button.setAttribute('aria-label', 'Passa al tema ' + nextMode);
-	if (icon) {
-		icon.innerHTML = isLight ? '&#9790;' : '&#9728;';
-	}
 };
 
 window.setUpdateStatus = function (message, statusType, releaseUrl) {
@@ -1341,16 +1233,22 @@ document.addEventListener('click', function (event) {
 });
 
 window.addEventListener('load', function () {
-	var themeToggle = document.getElementById('theme-toggle');
-	if (themeToggle) {
-		themeToggle.addEventListener('click', function () {
-			if (!window.NagiosTheme || typeof window.NagiosTheme.toggleTheme !== 'function') {
-				return;
-			}
-			var theme = window.NagiosTheme.toggleTheme();
-			window.updateThemeToggle(theme);
+	var picker = document.querySelector('.theme-picker');
+	if (picker && window.NagiosTheme) {
+		function syncPicker() {
+			var mode = window.NagiosTheme.getMode();
+			picker.querySelectorAll('input').forEach(function (radio) {
+				radio.checked = radio.value === mode;
+			});
+		}
+		syncPicker();
+		picker.addEventListener('change', function (event) {
+			window.NagiosTheme.setTheme(event.target.value);
+		});
+		window.addEventListener('nagios-theme-change', function (event) {
+			syncPicker();
 			if (window.parent && typeof window.parent.applyThemeToFrames === 'function') {
-				window.parent.applyThemeToFrames(theme);
+				window.parent.applyThemeToFrames(event.detail.theme, event.detail.mode);
 			}
 		});
 	}
@@ -1436,19 +1334,6 @@ window.addEventListener('load', function () {
 				});
 		});
 	}
-
-	var initialTheme = (window.NagiosTheme && typeof window.NagiosTheme.getTheme === 'function')
-		? window.NagiosTheme.getTheme()
-		: 'dark';
-	window.updateThemeToggle(initialTheme);
-
-	window.addEventListener('nagios-theme-change', function (event) {
-		var theme = event && event.detail ? event.detail.theme : 'dark';
-		window.updateThemeToggle(theme);
-		if (window.parent && typeof window.parent.applyThemeToFrames === 'function') {
-			window.parent.applyThemeToFrames(theme);
-		}
-	});
 
 	if (typeof window.syncCompactGroupIcons === 'function') {
 		window.syncCompactGroupIcons();

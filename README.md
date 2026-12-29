@@ -1,6 +1,6 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.14.6-blue)
+![Version](https://img.shields.io/badge/version-0.14.7-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
@@ -43,7 +43,7 @@ deployed web server or actual RRD fetching; graph checks cover host/service list
 
 - Compact classic CGI layout with consistent typography, panels, tables and spacing across all 14 stylesheets
 - Dark blue UI refresh across the standard Nagios Core pages
-- Dark/light theme that follows the device setting, with a global switch to override it
+- Choose **Light**, **Dark** or **System** in the sidebar. The selected mode stays highlighted in compact view.
 - The monitor icon in Hosts, Services, Service Problems and Live Overview’s Active Incidents opens all services for that host, including healthy ones
 - Host and service status dashboards with linked donut charts, a local clock and a refresh-aware LIVE indicator
 - Compact global availability trend with 24-hour, 7-day and 30-day selectors, using the same snapshot as Live Overview
@@ -507,7 +507,7 @@ Make sure `index.php` loads:
 
 - Tested on Nagios Core `4.5.x`
 - Modifies CSS, images, PHP and JavaScript
-- By default, the interface follows the device’s light or dark theme (`prefers-color-scheme`) and updates without a reload. Use the sidebar switch to override it. The browser saves your choice in `localStorage`. Select the current device theme again to clear the override and resume automatic updates.
+- **System** follows the device theme (`prefers-color-scheme`) and updates without a reload. It is the default when there is no saved preference. **Light** and **Dark** stay fixed even when the device theme changes. The browser remembers your selection in `localStorage` and syncs it across tabs. Select **System** to clear a saved override.
 - Includes optional Nagios configuration changes for `action_url`
 - Includes optional cron configuration for live trend history
 - Fully reversible by restoring the original files
