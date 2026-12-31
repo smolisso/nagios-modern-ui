@@ -1,0 +1,2 @@
+noVNC 1.7.0 (unmodified core and vendor sources)
+https://github.com/novnc/noVNC/tree/v1.7.0

@@ -13,7 +13,7 @@ $graphShowBaseUrl = '/nagios/nagiosgraph_modern/show.php';
 $graphActionIconUrl = '/nagios/images/action.svg';
 require_once __DIR__ . '/modern_ui_graphs.inc.php';
 require_once __DIR__ . '/modern_ui_live_widgets.inc.php';
-$modernUiConfig = require __DIR__ . '/modern-ui-config.php';
+$modernUiConfig = modernUiBrowserConfig();
 $refreshSeconds = filter_var($modernUiConfig['live_refresh_seconds'] ?? 30, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 30;
 
 function parse_status_dat(string $path): array

@@ -1,6 +1,7 @@
 <?php
 // Exercise the real updater against the package that will be published.
 require __DIR__ . '/../share/modern_ui_updater.inc.php';
+require __DIR__ . '/../share/modern_ui_sysadmin.inc.php';
 
 if (!class_exists('ZipArchive')) {
     throw new RuntimeException('This check requires the PHP Zip extension.');
@@ -38,6 +39,13 @@ function rejectPackage(string $name, string $entry, bool $symlink = false): void
 }
 
 try {
+    $tools = new ZipArchive();
+    packageCheck($tools->open(dirname(__DIR__) . '/sysadmin-tools.zip') === true, 'Missing tools archive');
+    packageCheck($tools->numFiles === 1 && $tools->getNameIndex(0) === 'scripts/sysadmin-users.php',
+        'Tools archive must contain only the account CLI');
+    packageCheck($tools->getFromIndex(0) === file_get_contents(__DIR__ . '/sysadmin-users.php'), 'CLI source mismatch');
+    $tools->close();
+    packageCheck(modernAdminToolsVersion() === MODERN_ADMIN_TOOLS_VERSION, 'Sidebar and tools versions differ');
     $stage = $temporary . '/stage';
     mkdir($stage, 0700);
     $files = modernUiExtractRelease($archive, $stage, $version);
@@ -75,6 +83,7 @@ try {
         }
     }
     rejectPackage('unrooted', 'index.php');
+    rejectPackage('cli', 'scripts/sysadmin-users.php');
     rejectPackage('traversal', 'share/../outside.php');
     rejectPackage('absolute', '/share/index.php');
     rejectPackage('backslash', 'share/..\\outside.php');

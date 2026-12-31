@@ -1327,6 +1327,7 @@
       expandAll.setAttribute('aria-expanded', String(expanded));
       expandAll.lastChild.textContent = expanded ? 'Collapse all details' : 'Expand all details';
     }
+    var detailAnchor;
     rows.forEach(function (row, index) {
       var cells = Array.from(row.cells);
       // The native list has a separate output cell even when the host name is blank.
@@ -1390,6 +1391,7 @@
       var targetContent = doc.createElement('div');
       targetContent.className = 'status-incident-target-content';
       while (targetCell.firstChild) targetContent.appendChild(targetCell.firstChild);
+      if (!detailAnchor) detailAnchor = serviceDetail ? (targetLink || targetContent) : toggle;
       targetLine.appendChild(toggle);
       if (serviceDetail && !cells[0].classList.contains('status-incident-gap')) {
         var hostLine = doc.createElement('div');
@@ -1474,13 +1476,11 @@
     table.classList.add('status-incident-expandable');
     headers[headers.length - 1].textContent = 'Quick actions';
     function positionDetails() {
-      var first = table.querySelector('.status-incident-row .status-incident-expand');
-      if (!first) return;
-      var bounds = (serviceDetail ? first.closest('td') : table).getBoundingClientRect();
+      if (!detailAnchor) return;
+      var origin = serviceDetail ? detailAnchor.closest('.status-incident-target') : table;
       var scale = table.getBoundingClientRect().width / table.offsetWidth || 1;
-      table.style.setProperty('--status-incident-detail-indent',
-        (serviceDetail ? (first.getBoundingClientRect().left - bounds.left) / scale - 18 :
-          Math.max(0, (first.getBoundingClientRect().left - bounds.left) / scale - 18)) + 'px');
+      var offset = (detailAnchor.getBoundingClientRect().left - origin.getBoundingClientRect().left) / scale;
+      table.style.setProperty('--status-incident-detail-indent', Math.max(0, offset - 18) + 'px');
     }
     positionDetails();
     if (doc.defaultView.ResizeObserver) new doc.defaultView.ResizeObserver(positionDetails).observe(table);

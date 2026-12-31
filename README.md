@@ -1,11 +1,41 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.14.7-blue)
+![Version](https://img.shields.io/badge/version-0.15.0-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
 
 This project keeps the original Nagios CGI backend intact while adding standalone modern pages, a redesigned sidebar shell, a custom live dashboard and a modern graph layer backed by the same Nagiosgraph RRD files.
+
+## Upgrading to 0.15.0
+
+For monitoring only, use **Check updates → Update now** and reload the page.
+The browser downloads only `share.zip` and preserves your local configuration.
+SSH and Remote Desktop are optional and disabled by default.
+
+| Release asset | Contents | Installation |
+| --- | --- | --- |
+| [share.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.0/share.zip) | Web interface, including the browser clients | Browser updater or manual overlay |
+| [sysadmin-tools.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.0/sysadmin-tools.zip) | Sysadmin Tools 1.0.0, just `scripts/sysadmin-users.php` | Manual, outside the web root, for remote access only |
+
+## Optional remote access
+
+Start with the [Sysadmin installation guide](SYSADMIN.md). Keep your existing
+Nagios sign-in. Under **General → Sysadmin mode**, a personal SQLite account
+unlocks the configured protocols on eligible hosts. The amber footer shows
+the operator and offers **Exit**. Access locks after 30 minutes without input
+or 8 hours from sign-in by default.
+
+Open **Host Information** and choose the terminal or desktop icon. Each
+connection starts from the Nagios server and opens in a new browser tab.
+Both protocols require HTTPS and explicit permissions. No persistent bridge
+service is needed.
+
+- [Browser SSH](SSH.md) uses OpenSSH with interactive login or a dedicated
+  key on the server. Keep private keys and trust files outside the web root.
+- [Browser Remote Desktop](RDP.md) uses FreeRDP and TigerVNC. Enter Windows
+  credentials on each connection. The guide covers certificate verification,
+  text clipboard controls and known limitations.
 
 ## Access protection
 
@@ -385,7 +415,8 @@ The footer follows the selected dark/light theme and reduced-motion preference.
 
 Run `python3 scripts/build-release.py` from the checkout, then
 `php scripts/check-release.php` in a PHP environment with the Zip extension.
-The ZIP must contain `share/index.php`, `share/stylesheets/...`, and the other
+Publish both generated ZIPs on the same GitHub release. The tools ZIP must
+contain only `scripts/sysadmin-users.php`. The web ZIP must contain `share/index.php`, `share/stylesheets/...`, and the other
 files under a single `share/` prefix. A ZIP containing `index.php` at its root
 is rejected by the browser updater. The builder checks source/archive parity;
 the PHP check runs the real extractor and overlay installer in a temporary
@@ -428,16 +459,20 @@ can then be installed from the browser.
 ## Modern UI Configuration
 
 Edit `share/modern-ui-config.php` (installed as
-`/usr/local/nagios/share/modern-ui-config.php`) to configure date and time display:
+`/usr/local/nagios/share/modern-ui-config.php`). Keep the direct-access guard at
+the top. Only these display preferences are sent to the browser:
 
 ```php
-<?php
-return [
     'timezone' => '',
     'language' => '',
     'live_refresh_seconds' => 30,
-];
 ```
+
+The browser updater preserves your local file. **Update the PHP pages before
+adding SSH or RDP settings** because older pages sent the entire array to JavaScript.
+For remote access, copy the required `ssh` or `rdp` section and optionally
+`sysadmin` from the [template](share/modern-ui-config.php) into the local
+array. Follow the [setup guide](SYSADMIN.md) before enabling either protocol.
 
 | Timezone | Language | Result |
 | --- | --- | --- |

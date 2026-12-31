@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the share/-rooted ZIP required by the browser updater."""
+"""Build separate browser updates and optional root-operated account tools."""
 from hashlib import sha256
 from pathlib import Path
 import os
@@ -10,7 +10,6 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "share"
-ARCHIVE = ROOT / "share.zip"
 SAFE_PATH = re.compile(r"share/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+")
 
 
@@ -24,7 +23,16 @@ def main():
     required = {"share/" + name for name in ("index.php", "side.php", "modern_ui_update.php", "modern_ui_updater.inc.php", "modern_ui_version.txt")}
     if not required.issubset(expected):
         raise ValueError("Missing required updater files")
-    handle, temporary = tempfile.mkstemp(prefix=".share-release-", suffix=".zip", dir=ROOT)
+    tool = ROOT / "scripts" / "sysadmin-users.php"
+    if tool.is_symlink() or not tool.is_file() or tool.parent.is_symlink():
+        raise ValueError("Missing or unsafe Sysadmin CLI")
+    build_zip(ROOT / "share.zip", files)
+    build_zip(ROOT / "sysadmin-tools.zip", [tool])
+
+
+def build_zip(destination, files):
+    expected = [path.relative_to(ROOT).as_posix() for path in files]
+    handle, temporary = tempfile.mkstemp(prefix=".modern-ui-release-", suffix=".zip", dir=ROOT)
     os.close(handle)
     try:
         with ZipFile(temporary, "w", ZIP_DEFLATED) as archive:
@@ -37,11 +45,11 @@ def main():
                 if archive.read(name) != path.read_bytes():
                     raise ValueError(f"Release/source mismatch: {name}")
         os.chmod(temporary, 0o644)
-        os.replace(temporary, ARCHIVE)
+        os.replace(temporary, destination)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
-    print(f"Built {ARCHIVE.name}: {len(files)} files under share/; SHA-256 {sha256(ARCHIVE.read_bytes()).hexdigest()}")
+    print(f"Built {destination.name} ({len(files)} entries) SHA-256 {sha256(destination.read_bytes()).hexdigest()}")
 
 
 if __name__ == "__main__":

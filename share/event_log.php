@@ -9,7 +9,7 @@ if (!is_string($mainFile) || !is_readable($mainFile)) modernUiSecurityError(503,
 $main = read_main_config_file($mainFile);
 try { $access = modernUiLogAccess($cgi, $main, $_SERVER); } catch (Throwable $error) { modernUiSecurityError(503, 'Object permissions are unavailable.', false); }
 if (!$access['system'] && !in_array(true, $access['hosts'], true) && !array_filter($access['services'], function ($values) { return in_array(true, $values, true); })) modernUiSecurityError(403, 'You are not authorized to view logs or alert history.', false);
-$modernUiConfig = require __DIR__ . '/modern-ui-config.php';
+$modernUiConfig = modernUiBrowserConfig();
 $cgiBase = rtrim((string) ($cfg['cgi_base_url'] ?? 'cgi-bin'), '/') . '/';
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');

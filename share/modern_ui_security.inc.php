@@ -5,6 +5,13 @@ if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
     exit;
 }
 
+// Only display preferences may be serialized into window.NagiosModernUIConfig.
+function modernUiBrowserConfig(?array $settings = null): array
+{
+    if ($settings === null) $settings = require __DIR__ . '/modern-ui-config.php';
+    return array_intersect_key($settings, array_flip(['timezone', 'language', 'live_refresh_seconds']));
+}
+
 /** Use only server-authenticated identities, never client-supplied HTTP headers. */
 function modernUiAuthenticatedUser(array $cgiConfig, array $server): string
 {
@@ -32,7 +39,7 @@ function modernUiSecurityError(int $status, string $message, bool $json): void
  * Object visibility and command authorization remain the responsibility of their
  * existing consumers; this gate establishes authentication only.
  */
-function modernUiRequireAuthentication(bool $json = false): void
+function modernUiRequireAuthentication(bool $json = false): array
 {
     global $cfg;
     $configFile = __DIR__ . '/config.inc.php';
@@ -64,4 +71,5 @@ function modernUiRequireAuthentication(bool $json = false): void
         && modernUiAuthenticatedUser($cgiConfig, $_SERVER) === '') {
         modernUiSecurityError(403, 'Authentication required.', $json);
     }
+    return $cgiConfig;
 }

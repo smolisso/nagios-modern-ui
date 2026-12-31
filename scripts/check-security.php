@@ -24,6 +24,16 @@ function removeFixture(string $path): void
     rmdir($path);
 }
 foreach (glob($source . '/*.php') as $file) copy($file, $fixture . '/share/' . basename($file));
+$adminFile = $fixture . '/share/modern_ui_sysadmin.inc.php';
+file_put_contents($adminFile, str_replace('/var/lib/nagios-modern-ui/sysadmin', "$fixture/storage/sysadmin", file_get_contents($adminFile)));
+$sshFile = $fixture . '/share/modern_ui_ssh.inc.php';
+file_put_contents($sshFile, str_replace('/var/lib/nagios-modern-ui/ssh-known-hosts', "$fixture/trust", file_get_contents($sshFile)));
+$uiFile = $fixture . '/share/modern-ui-config.php';
+file_put_contents($uiFile, str_replace(
+    ['https://nagios.example.org', 'return ['],
+    ['https://ssh-private.invalid', "return [\n    'internal' => 'server-only-setting',"],
+    file_get_contents($uiFile)
+));
 foreach (glob($source . '/nagiosgraph_modern/*.php') as $file) copy($file, $fixture . '/share/nagiosgraph_modern/' . basename($file));
 $nativeUtils = getenv('NAGIOS_TEST_UTILS');
 if ($nativeUtils) {
@@ -62,11 +72,11 @@ $process = proc_open([PHP_BINARY, '-d', 'display_errors=0', '-S', $address, '-t'
     [0 => ['pipe', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']], $pipes);
 if (!is_resource($process)) throw new RuntimeException('Cannot start PHP HTTP fixture.');
 fclose($pipes[0]);
-function request(string $path, string $method = 'GET', array $headers = []): array
+function request(string $path, string $method = 'GET', array $headers = [], string $content = ''): array
 {
     global $address;
     $context = stream_context_create(['http' => ['method' => $method, 'ignore_errors' => true,
-        'timeout' => 5, 'header' => implode("\r\n", $headers)]]);
+        'timeout' => 5, 'content' => $content, 'header' => implode("\r\n", $headers)]]);
     $body = file_get_contents('http://' . $address . '/' . $path, false, $context);
     preg_match('/\s(\d{3})\s/', $http_response_header[0] ?? '', $match);
     return [(int) ($match[1] ?? 0), $body, $http_response_header ?? []];
@@ -90,7 +100,13 @@ try {
     [$status] = request('live.php', 'GET', ['X-Remote-User: admin', 'Remote-User: admin', 'X-Forwarded-User: admin', 'Authorization: Basic ' . base64_encode('admin:fake')]);
     verify($status === 403, 'Untrusted identity headers cannot authenticate');
     verify(request('modern_ui_update.php?action=install', 'POST')[0] === 403, 'Anonymous updater POST denied');
-    $internal = ['modern_ui_logs.inc.php', 'modern_ui_host_url.inc.php', 'modern_ui_security.inc.php', 'modern_ui_graphs.inc.php', 'modern_ui_live_widgets.inc.php',
+    verify(request('ssh.php?host=fixture-host')[0] === 403, 'Anonymous SSH page denied');
+    verify(request('ssh.php?host=fixture-host', 'POST')[0] === 403, 'Anonymous SSH grant denied');
+    verify(request('rdp.php?host=fixture-host')[0] === 403, 'Anonymous RDP page denied');
+    verify(request('rdp.php?host=fixture-host', 'POST')[0] === 403, 'Anonymous RDP connection denied');
+    verify(request('sysadmin.php')[0] === 403, 'Anonymous elevation denied');
+    verify(request('sysadmin.php?check=1')[0] === 403, 'Anonymous SQLite diagnostics denied');
+    $internal = ['modern_ui_sysadmin.inc.php', 'modern_ui_remote.inc.php', 'modern_ui_rdp.inc.php', 'modern_ui_rdp_worker.inc.php', 'modern_ui_rdp_certificate.inc.php', 'modern_ui_ssh.inc.php', 'modern_ui_ssh_worker.inc.php', 'modern_ui_logs.inc.php', 'modern_ui_host_url.inc.php', 'modern_ui_security.inc.php', 'modern_ui_graphs.inc.php', 'modern_ui_live_widgets.inc.php',
         'modern_ui_updater.inc.php', 'modern-ui-config.php', 'nagiosgraph_modern/config.example.php'];
     copy($fixture . '/share/nagiosgraph_modern/config.example.php', $fixture . '/share/nagiosgraph_modern/config.php');
     $internal[] = 'nagiosgraph_modern/config.php';
@@ -138,6 +154,7 @@ try {
         verify(!is_file($source . '/' . $retired) && request($retired)[0] === 404, $retired . ' is retired');
     }
     [$status, $sidebar] = request('side.php');
+    verify(strpos($sidebar, 'sysadmin-tools-notice') === false, 'No tools notice with remote access disabled');
     preg_match('/<button[^>]*title="Host Groups"[^>]*>.*?<\/ul>/s', $sidebar, $groupMenu);
     $menu = $groupMenu[0] ?? '';
     verify(substr_count($menu, '<a ') === 3 && strpos($menu, '>Overview<') !== false && strpos($menu, '>Summary<') !== false && strpos($menu, 'navbadge') === false, 'Host Groups menu contains only Overview, Summary and Grid');
@@ -174,6 +191,154 @@ try {
     verify(request('modern_ui_host_url.php?host[]=fixture-host')[0] === 400, 'Host URL rejects non-scalar host input');
     $originalObjects = file_get_contents($fixture . '/var/objects.cache');
     file_put_contents($fixture . '/var/objects.cache', "define contact {\ncontact_name admin\n}\ndefine host {\nhost_name fixture-host\ncontacts admin\naction_url https://graphs.example/fixture-host\n_associated_url https://192.0.2.1:8007/\n}\ndefine host {\nhost_name private\n_associated_url https://private.example/\n}\ndefine host {\nhost_name no-url\ncontacts admin\naction_url https://graphs.example/no-url\n}\n");
+    verify(request('ssh.php?host=fixture-host')[0] === 403, 'Host visibility alone cannot grant SSH');
+    verify(request('rdp.php?host=fixture-host')[0] === 403, 'Host visibility alone cannot grant RDP');
+    verify(request('sysadmin.php?check=1')[0] === 403, 'Nagios access alone cannot inspect Sysadmin storage');
+    // Exercise real HTTP cookies and read-only account permissions when running unprivileged.
+    if (extension_loaded('pdo_sqlite') && defined('PASSWORD_ARGON2ID') && function_exists('posix_geteuid') && posix_geteuid() !== 0) {
+        $dir = "$fixture/storage/sysadmin";
+        mkdir("$dir/sessions", 0700, true);
+        $db = new PDO("sqlite:$dir/users.sqlite");
+        $db->exec('CREATE TABLE accounts (username TEXT PRIMARY KEY, password_hash TEXT, revision TEXT, enabled INTEGER)');
+        $db->exec("CREATE TABLE metadata (dummy_hash TEXT); INSERT INTO metadata VALUES ('test-only-dummy')");
+        $password = bin2hex(random_bytes(16));
+        $db->prepare("INSERT INTO accounts VALUES ('alice', ?, 'v1', 1)")->execute([password_hash($password, PASSWORD_ARGON2ID)]);
+        chmod("$dir/users.sqlite", 0400);
+        chmod($dir, 0500);
+        chmod(dirname($dir), 0500);
+        try {
+            $settings = require $source . '/modern-ui-config.php';
+            unset($settings['sysadmin']); // Simulate an existing installation.
+            foreach (['ssh', 'rdp'] as $protocol) {
+                $settings[$protocol]['enabled'] = true;
+                $settings[$protocol]['users'] = ['admin', 'other'];
+                $settings[$protocol]['origin'] = 'https://monitor.example';
+            }
+            $originalUi = file_get_contents($uiFile);
+            file_put_contents($uiFile, '<?php return ' . var_export($settings, true) . ';');
+            $identity = ['REMOTE_USER' => 'admin', 'HTTPS' => 'on', 'HTTP_HOST' => 'monitor.example'];
+            file_put_contents("$fixture/identity.json", json_encode($identity));
+            verify(strpos(request('side.php')[1], 'Check Sysadmin Tools installation') !== false, 'Missing CLI notice');
+            mkdir("$fixture/scripts", 0700);
+            $tool = "$fixture/scripts/sysadmin-users.php";
+            file_put_contents($tool, "<?php exit('must never execute');\nconst SYSADMIN_TOOLS_VERSION = '0.0.1';\n");
+            verify(strpos(request('side.php')[1], 'Update Sysadmin Tools to') !== false, 'Outdated CLI notice via text-only version check');
+            copy(__DIR__ . '/sysadmin-users.php', $tool);
+            $sidebar = request('side.php')[1];
+            verify(strpos($sidebar, 'sysadmin-toggle') !== false && strpos($sidebar, 'sysadmin-tools-notice') === false,
+                'Current CLI needs no update');
+            $headers = ['Origin: https://monitor.example', 'X-Nagios-Sysadmin: 1', 'Content-Type: application/x-www-form-urlencoded'];
+            $form = 'action=unlock&username=alice&password=' . $password;
+            [$status, $report] = request('sysadmin.php?check=1');
+            verify($status === 200 && json_decode($report, true)['failed'] === [] && !file_exists("$dir/sessions/state.sqlite"),
+                'Read-only web checks need no existing session database');
+            verify(!preg_match('/alice|test-only-dummy|password_hash|users\.sqlite|\.sqlite|argon2id\$/', $report),
+                'Diagnostics exclude account data and database paths');
+            chmod("$dir/sessions", 0755);
+            verify(json_decode(request('sysadmin.php?check=1')[1], true)['failed'] === ['sessions_private'], 'Unsafe session permissions identified');
+            [$status, $message] = request('sysadmin.php', 'POST', $headers, $form);
+            verify($status === 503 && strpos($message, 'sessions_private') !== false && strpos($message, $password) === false, 'Unlock reports storage issue safely');
+            chmod("$dir/sessions", 0700);
+            chmod("$dir/users.sqlite", 0600);
+            verify(json_decode(request('sysadmin.php?check=1')[1], true)['failed'] === ['accounts_read_only'], 'Writable accounts database identified');
+            chmod("$dir/users.sqlite", 0400);
+            $sessions = new PDO("sqlite:$dir/sessions/state.sqlite");
+            $sessions->exec('CREATE TABLE sessions (digest TEXT PRIMARY KEY, principal TEXT NOT NULL,
+                origin TEXT NOT NULL, username TEXT NOT NULL, revision TEXT NOT NULL, expires INTEGER NOT NULL)');
+            $legacy = bin2hex(random_bytes(32));
+            $sessions->prepare('INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?)')->execute([
+                hash('sha256', $legacy), 'admin', 'https://monitor.example', 'alice', 'v1', time() + 60]);
+            $legacyHeaders = array_merge($headers, ['Cookie: __Host-NagiosSysadmin=' . $legacy]);
+            $legacyState = json_decode(request('sysadmin.php', 'POST', $legacyHeaders, 'action=activity')[1], true);
+            verify($legacyState['active'] && $legacyState['remaining'] <= 60, 'Legacy unlock keeps its fixed deadline');
+            verify(request('sysadmin.php', 'POST', array_slice($headers, 1), $form)[0] === 403, 'Require same origin');
+            verify(request('sysadmin.php', 'POST', [$headers[0], $headers[2]], $form)[0] === 403, 'Require custom header');
+            verify(request('sysadmin.php', 'POST', $headers, $form . 'x')[0] === 403, 'Wrong personal password denied');
+            verify(request('ssh.php?host=fixture-host', 'POST', array_merge($headers, ['X-Nagios-SSH: exchange']))[0] === 403, 'SSH exchange locked');
+            verify(request('rdp.php?host=fixture-host', 'POST', array_merge($headers, ['X-Nagios-RDP: certificate']))[0] === 403, 'RDP certificate request locked');
+            [$status, $body, $response] = request('sysadmin.php', 'POST', $headers, $form);
+            verify($status === 200 && json_decode($body, true)['operator'] === 'alice', 'Personal unlock');
+            $raw = implode("\n", $response);
+            verify(preg_match('/Set-Cookie: (__Host-NagiosSysadmin=[a-f0-9]{64});.*secure; HttpOnly; SameSite=Strict/i', $raw, $matches)
+                && strpos($body, $password) === false, 'Protected cookie');
+            $cookie = ['Cookie: ' . $matches[1]];
+            $isActive = static function () use ($cookie) {
+                return json_decode(request('sysadmin.php', 'GET', $cookie)[1], true)['active'];
+            };
+            verify($isActive() === true, 'Elevation persists');
+            $info = json_decode($body, true);
+            verify($info['idle_seconds'] === 1800 && $info['max_seconds'] === 28800, 'Existing config uses idle and maximum defaults');
+            $legacyState = json_decode(request('sysadmin.php', 'POST', $legacyHeaders, 'action=activity')[1], true);
+            verify($legacyState['active'] && $legacyState['remaining'] <= 60, 'Migration preserves legacy deadline');
+            $sessions->exec('DELETE FROM sessions WHERE hard_expires IS NULL');
+            $deadlines = static function () use ($sessions) {
+                return $sessions->query('SELECT expires, hard_expires FROM sessions')->fetch(PDO::FETCH_NUM);
+            };
+            [$idle, $hard] = $deadlines();
+            verify($hard - $idle === 28800 - 1800, 'Initial idle and maximum deadlines');
+            $short = time() + 30;
+            $sessions->exec("UPDATE sessions SET expires = $short");
+            $authenticated = array_merge($headers, $cookie);
+            request('sysadmin.php?action=activity', 'GET', $cookie);
+            request('modern_ui_host_url.php?host=fixture-host', 'GET', $cookie);
+            verify($isActive() && $deadlines()[0] === $short, 'Read-only polls and host refresh cannot renew');
+            verify(request('sysadmin.php', 'POST', array_slice($authenticated, 1), 'action=activity')[0] === 403
+                && $deadlines()[0] === $short, 'Activity requires the correct origin');
+            file_put_contents("$fixture/identity.json", json_encode(['REMOTE_USER' => 'other'] + $identity));
+            verify($isActive() === false, 'Cannot reuse elevation with another Nagios user');
+            request('sysadmin.php', 'POST', $authenticated, 'action=activity');
+            verify($deadlines()[0] === $short, 'Another Nagios user cannot renew');
+            file_put_contents("$fixture/identity.json", json_encode($identity));
+            $touch = static function () use ($authenticated) {
+                return json_decode(request('sysadmin.php', 'POST', $authenticated, 'action=activity')[1], true);
+            };
+            $renewed = $touch();
+            verify($renewed['active'] && $renewed['remaining'] >= 1795 && $deadlines()[1] === $hard, 'Input renews only idle deadline');
+            $sessions->exec("UPDATE sessions SET expires = $short, hard_expires = $short + 10");
+            verify($touch()['active'] && $deadlines() === [$short + 10, $short + 10], 'Input cannot exceed absolute deadline');
+            verify(request('sysadmin.php', 'POST', array_merge($headers, $cookie), 'action=lock')[0] === 200 && !$isActive(), 'Revoke cookie on lock');
+            verify($touch()['active'] === false, 'Delayed activity cannot undo lock');
+            $settings['sysadmin'] = ['idle_seconds' => 80, 'max_seconds' => 120];
+            file_put_contents($uiFile, '<?php return ' . var_export($settings, true) . ';');
+            [, , $response] = request('sysadmin.php', 'POST', $headers, $form);
+            verify(preg_match('/Set-Cookie: (__Host-NagiosSysadmin=[a-f0-9]{64});/i', implode("\n", $response), $fresh)
+                && $fresh[1] !== $matches[1], 'Rotate elevation cookie');
+            [$idle, $hard] = $deadlines();
+            verify($hard - $idle === 40 && $idle <= time() + 80, 'Custom session limits');
+            $freshHeaders = array_merge($headers, ['Cookie: ' . $fresh[1]]);
+            $sessions->exec('UPDATE sessions SET expires=1');
+            verify(json_decode(request('sysadmin.php', 'POST', $freshHeaders, 'action=activity')[1], true)['active'] === false,
+                'Idle expiry cannot be renewed');
+            $sessions->exec("UPDATE sessions SET expires=$idle, hard_expires=1");
+            verify(json_decode(request('sysadmin.php', 'GET', ['Cookie: ' . $fresh[1]])[1], true)['active'] === false, 'Hard expiry');
+        } finally {
+            chmod($dir, 0700);
+            chmod(dirname($dir), 0700);
+            if (isset($originalUi)) file_put_contents($uiFile, $originalUi);
+            file_put_contents("$fixture/identity.json", '{"REMOTE_USER":"admin"}');
+        }
+    }
+    $rdpDiagnostic = 'modern_ui_host_url.php?host=fixture-host&rdp_check=1';
+    verify(request($rdpDiagnostic)[0] === 403, 'RDP diagnostics restricted to operators');
+    $diagnostic = 'modern_ui_host_url.php?host=fixture-host&ssh_check=1';
+    verify(request($diagnostic)[0] === 403, 'Host visibility alone cannot grant SSH diagnostics');
+    file_put_contents($fixture . '/etc/cgi.cfg', $cgiBase . "use_authentication=1\nauthorized_for_system_commands=admin\n");
+    [$status, $body] = request($rdpDiagnostic);
+    $report = json_decode($body, true);
+    verify($status === 200 && $report['rdp_button'] === false && in_array('config_enabled', $report['failed'], true)
+        && !isset($report['ticket']) && strpos($body, 'ssh-private') === false, 'RDP diagnostics report disabled without credentials');
+    verify(request('modern_ui_host_url.php?host=private&rdp_check=1')[0] === 403, 'RDP diagnostics respect host visibility');
+    [$status, $body] = request($diagnostic);
+    $report = json_decode($body, true);
+    verify($status === 200 && !$report['ssh_button'] && in_array('host_enabled_in_cache', $report['failed'], true)
+        && !isset($report['ticket']), 'SSH diagnostics report disabled host without granting a session');
+    verify(!isset($report['private_key']) && !isset($report['users']) && strpos($body, 'ssh-private') === false, 'SSH diagnostics do not disclose the configuration');
+    verify(in_array('known_hosts_ready', $report['failed'], true), 'diagnostic identifies missing host key directory');
+    mkdir("$fixture/trust", 0700);
+    $report = json_decode(request($diagnostic)[1], true);
+    verify($report['checks']['known_hosts_ready'] && !glob("$fixture/trust/*"), 'empty private directory is sufficient, diagnostic is read-only');
+    verify(request('modern_ui_host_url.php?host=private&ssh_check=1')[0] === 403, 'SSH diagnostics respect host visibility');
+    file_put_contents($fixture . '/etc/cgi.cfg', $cgiBase . "use_authentication=1\n");
     [$status, $body, $headers] = request('modern_ui_host_url.php?host=fixture-host');
     verify($status === 200 && json_decode($body, true) === ['success' => true, 'associated_url' => 'https://192.0.2.1:8007/'], 'Authorized host URL returns only the custom website URL');
     verify(stripos(implode("\n", $headers), 'Cache-Control: no-store') !== false, 'Host URL response is not cached');
@@ -181,6 +346,13 @@ try {
     [$status, $body] = request('modern_ui_host_url.php?host=no-url');
     verify($status === 200 && json_decode($body, true)['associated_url'] === null, 'Absent website variable does not reuse graph action');
     file_put_contents($fixture . '/etc/cgi.cfg', $cgiBase . "use_authentication=1\nauthorized_for_system_information=admin\nauthorized_for_all_services=admin\n");
+    foreach (['index.php', 'live.php', 'event_log.php'] as $page) {
+        [$status, $html] = request($page);
+        verify($status === 200 && preg_match('/window\.NagiosModernUIConfig\s*=\s*(\{[^;]*\});/', $html, $match)
+            && array_keys(json_decode($match[1], true)) === ['timezone', 'language', 'live_refresh_seconds']
+            && strpos($html, 'ssh-private') === false && strpos($html, 'server-only-setting') === false,
+            $page . ' exposes only display preferences');
+    }
     verify(request('modern_ui_host_url.php?host=private')[0] === 403, 'System and service privileges cannot disclose a host website');
     file_put_contents($fixture . '/var/objects.cache', $originalObjects);
     file_put_contents($fixture . '/etc/cgi.cfg', $cgiBase . "use_authentication=1\n");

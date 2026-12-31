@@ -1,0 +1,34 @@
+main {overflow:auto}
+form {align-self:safe center}
+form svg {float:left;width:26px;height:26px;margin-right:10px;stroke:var(--accent);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+form p {margin:10px 0 20px;overflow-wrap:anywhere}
+label small {margin-left:6px}
+input:focus-visible,button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+#error {color:#ff9797}
+:root.light #error {color:#a12730}
+button:disabled {opacity:.65;cursor:wait}
+#desktop {width:100%;height:100%;min-height:0;overflow:hidden;background:#10151c}
+#desktop canvas {outline:none}
+#fullscreen,#copy-remote,#paste-remote {background:var(--panel);color:var(--accent);border:1px solid var(--line)}
+#copy-remote {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:126px}
+#copy-remote svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75}
+#copy-remote,#paste-remote {border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+#copy-remote:hover,#paste-remote:hover {background:#2065ac;color:white}
+#manual-copy {width:min(480px,92%);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px}
+#manual-copy button + button {margin-left:8px}
+#manual-copy::backdrop {background:#0008}
+#manual-copy textarea {display:block;width:100%;height:160px;margin:12px 0;padding:10px;background:var(--page);border:1px solid var(--line);color:inherit}
+@media(max-height:630px){form {align-self:start}}
+#certificate {align-self:safe center;width:min(460px,92%);padding:24px;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow-wrap:anywhere}
+#certificate svg {width:26px;height:26px;float:left;margin-right:10px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#certificate dl {display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:18px 0}
+#certificate dt {color:var(--muted)}
+#certificate dd {margin:0;text-align:right;font-weight:500;unicode-bidi:isolate}
+#cert-pin {display:block;background:var(--page);border:1px solid var(--line);border-radius:5px;margin:5px 0 14px;padding:10px 12px;font:14px/1.65 monospace;white-space:pre-wrap;user-select:all;word-break:normal}
+#cert-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#cancel,#retry {background:transparent;color:var(--text);border:1px solid var(--line)}
+#cancel:hover,#retry:hover {border-color:var(--accent)}
+#trust {flex:1}
+#certificate[data-blocked] h2,#certificate[data-blocked] svg {color:#ff9797;stroke:currentColor}
+:root.light #certificate[data-blocked] h2,:root.light #certificate[data-blocked] svg {color:#a12730}
+@media(max-height:630px){#certificate {align-self:start}}

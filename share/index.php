@@ -3,7 +3,10 @@
 require_once __DIR__ . '/modern_ui_security.inc.php';
 modernUiRequireAuthentication(false);
 require_once(dirname(__FILE__).'/config.inc.php');
-$modernUiConfig = require __DIR__ . '/modern-ui-config.php';
+$settings = require __DIR__ . '/modern-ui-config.php';
+$modernUiConfig = modernUiBrowserConfig($settings);
+$remoteEnabled = ($settings['ssh']['enabled'] ?? false) === true || ($settings['rdp']['enabled'] ?? false) === true;
+unset($settings);
 
 // Allow specifying main window URL for permalinks, etc.
 $url = 'main.php';
@@ -30,6 +33,10 @@ if ($theme != 'dark' && $theme != 'light') {
 	<script src="nagiosgraph_modern/popup.js"></script>
 	<script src="stylesheets/theme.js?v=<?= filemtime(__DIR__ . '/stylesheets/theme.js') ?>"></script>
 	<script defer src="stylesheets/shell-navigation.js?v=<?= filemtime(__DIR__ . '/stylesheets/shell-navigation.js') ?>"></script>
+	<?php if ($remoteEnabled): ?>
+	<link rel="stylesheet" href="stylesheets/sysadmin.css?v=<?= filemtime(__DIR__ . '/stylesheets/sysadmin.css') ?>">
+	<script defer src="stylesheets/sysadmin.js?v=<?= filemtime(__DIR__ . '/stylesheets/sysadmin.js') ?>"></script>
+	<?php endif; ?>
 	<script>window.NagiosModernUIConfig = <?= json_encode($modernUiConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
 	<script src="stylesheets/modern-ui-time.js?v=<?= filemtime(__DIR__ . '/stylesheets/modern-ui-time.js') ?>"></script>
 	<script src="stylesheets/host-copy.js?v=<?= filemtime(__DIR__ . '/stylesheets/host-copy.js') ?>"></script>
@@ -262,8 +269,25 @@ if ($theme != 'dark' && $theme != 'light') {
 	<footer class="modern-ui-footer" aria-label="Nagios Modern UI">
 		<div id="modern-ui-footer-progress" aria-hidden="true" hidden></div>
 		<div class="modern-ui-footer-engine"><span class="modern-ui-footer-light" aria-hidden="true"></span>NAGIOS CORE</div>
+		<div id="sysadmin-indicator" hidden>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 5.5V12c0 4 4 8 8.5 10 4.5-2 8.5-6 8.5-10V5.5z"/><path d="m8 12 3 3 5-6"/></svg>
+			<strong>Sysadmin mode</strong><span id="sysadmin-name"></span>
+			<button type="button" id="sysadmin-exit">Exit</button>
+		</div>
 		<div class="modern-ui-footer-signature"><span class="modern-ui-footer-product">NAGIOS MODERN UI</span><span class="modern-ui-footer-separator" aria-hidden="true"></span><span class="modern-ui-footer-author">smo<span>linux</span></span></div>
 	</footer>
+	<dialog id="sysadmin-dialog" aria-labelledby="sysadmin-title" aria-describedby="sysadmin-description">
+		<form method="dialog">
+			<h2 id="sysadmin-title">Sysadmin mode</h2>
+			<p id="sysadmin-description">Use your personal account to unlock SSH and RDP on permitted hosts.</p>
+			<label for="sysadmin-user">Username</label>
+			<input id="sysadmin-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required autofocus>
+			<label for="sysadmin-pass">Password</label>
+			<input id="sysadmin-pass" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+			<p id="sysadmin-error" role="alert" hidden></p>
+			<div><button type="button" id="sysadmin-cancel">Cancel</button><button type="submit">Unlock</button></div>
+		</form>
+	</dialog>
 
 	<script>
 		// Larghezza di riferimento delle pagine CGI di Nagios (layout fisso anni 2000)

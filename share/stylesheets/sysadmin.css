@@ -1,0 +1,44 @@
+#sysadmin-dialog {
+    box-sizing: border-box;
+    width: min(394px, 92vw);
+    padding: 24px;
+    background: var(--sidebar-bg);
+    color: var(--toggle-color);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 20px 60px #0004;
+    font: 14px/1.45 system-ui, sans-serif;
+}
+#sysadmin-dialog::backdrop { background: rgb(5 11 19 / 60%); }
+#sysadmin-dialog h2 { margin: 0; padding-left: 11px; border-left: 3px solid #efa932; font-size: 20px; font-weight: 600; }
+#sysadmin-dialog p { margin: 10px 0 18px; }
+#sysadmin-dialog label { display: block; font-weight: 550; margin: 14px 0 6px; }
+#sysadmin-dialog input, #sysadmin-dialog button {
+    background: var(--toggle-bg);
+    color: inherit;
+    border: 1px solid var(--border);
+    font: inherit;
+    padding: 9px 13px;
+    border-radius: 6px;
+}
+#sysadmin-dialog input { box-sizing: border-box; width: 100%; background: var(--page-bg); }
+#sysadmin-dialog form > div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+#sysadmin-dialog button { font-weight: 550; cursor: pointer; }
+#sysadmin-dialog button[type=submit] { background: #216ab3; border-color: #216ab3; color: white; }
+#sysadmin-dialog button:disabled { opacity: .65; cursor: wait; }
+#sysadmin-dialog :focus-visible { outline: 2px solid #479def; outline-offset: 1px; }
+#sysadmin-error { color: #ffabae; }
+.light #sysadmin-error { color: #a01c2c; }
+body .modern-ui-footer.sysadmin-on { background: #382c1d; color: #ffcf7c; border-top-color: #cc8f35; }
+.light body .modern-ui-footer.sysadmin-on { background: #fff0cf; color: #764300; border-top-color: #d3a048; }
+.sysadmin-on .modern-ui-footer-engine { display: none; }
+#sysadmin-indicator:not([hidden]) { display: flex; min-width: 0; align-items: center; gap: 9px; font-size: 12px; white-space: nowrap; }
+#sysadmin-indicator svg { flex: 0 0 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+#sysadmin-name { overflow: hidden; text-overflow: ellipsis; }
+#sysadmin-exit { font: inherit; font-weight: 600; padding: 2px 9px; cursor: pointer; border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 4px; }
+#sysadmin-exit:hover { background: #d9972f33; }
+@media (max-width: 600px) {
+    .sysadmin-on .modern-ui-footer-signature { display: none; }
+    #sysadmin-indicator { width: 100%; }
+    #sysadmin-exit { margin-left: auto; }
+}

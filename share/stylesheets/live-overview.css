@@ -323,11 +323,11 @@ body.live-overview .incident-host-services:is(:hover,:focus-visible) { border-co
 body.live-overview .incidents-panel .incident-host-heading { min-width:180px; width:auto; justify-self:stretch; align-self:start; justify-content:space-between; }
 body.live-overview .incidents-panel .incident-host-heading .host-link { color:var(--detail-text); }
 body.live-overview .incidents-panel .incident-host-heading .range { display:block; font-size:10px; white-space:nowrap; }
-body.live-overview .incidents-panel .incident-row { grid-column:2/-1; grid-template-columns:subgrid; align-items:center; gap:10px; margin:0; padding:10px; border:0; border-left:4px solid var(--incident-accent,var(--detail-border)); border-radius:5px; background:var(--incident-row,var(--detail-bg)); }
+body.live-overview .incidents-panel .incident-row { --expand-size:30px; --expand-gap:8px; grid-column:2/-1; grid-template-columns:subgrid; align-items:center; gap:10px; margin:0; padding:10px; border:0; border-left:4px solid var(--incident-accent,var(--detail-border)); border-radius:5px; background:var(--incident-row,var(--detail-bg)); }
 body.live-overview .incidents-panel .incident-row.critical { --incident-row:#332b32; --incident-accent:#ed777b; --incident-badge:#b84248; --incident-badge-text:#fff; }
 body.live-overview .incidents-panel .incident-row.warning { --incident-row:#34332a; --incident-accent:#e9c54a; --incident-badge:#ebc746; --incident-badge-text:#302600; }
 body.live-overview .incidents-panel .incident-row.unknown { --incident-row:#302d3b; --incident-accent:#bb98d4; --incident-badge:#805995; --incident-badge-text:#fff; }
-body.live-overview .incidents-panel .incident-service { grid-column:1; grid-row:1; min-width:260px; width:max-content; display:flex; align-items:center; gap:8px; }
+body.live-overview .incidents-panel .incident-service { grid-column:1; grid-row:1; min-width:260px; width:max-content; display:flex; align-items:center; gap:var(--expand-gap); }
 body.live-overview .incidents-panel .incident-state { grid-column:2; grid-row:1; }
 body.live-overview .incidents-panel .incident-columns { display:grid; grid-column:1/-1; grid-template-columns:subgrid; position:sticky; top:0; z-index:2; padding:8px 0; background:var(--detail-panel); color:var(--detail-muted); font:600 11px/1.3 system-ui,sans-serif; }
 body.live-overview .incidents-panel .incident-columns > span { padding:0 10px; white-space:nowrap; }
@@ -335,10 +335,15 @@ body.live-overview .incidents-panel :is(.incident-last-check,.incident-duration,
 body.live-overview .incidents-panel .incident-last-check { grid-column:3; }
 body.live-overview .incidents-panel .incident-duration { grid-column:4; }
 body.live-overview .incidents-panel .incident-attempt { grid-column:5; text-align:center; }
-body.live-overview .incidents-panel .incident-details { grid-column:1/-1; grid-row:2; min-width:0; max-width:900px; padding:12px 4px 4px; border-top:1px solid var(--detail-border); }
+body.live-overview .incidents-panel .incident-details {
+    grid-column:1/-1; grid-row:2; min-width:0; margin:0 -10px -10px;
+    padding:12px 10px 14px calc(10px + var(--expand-size) + var(--expand-gap));
+    background:var(--detail-panel); border-top:1px solid var(--detail-border); border-bottom-right-radius:5px;
+}
+body.live-overview .incidents-panel .incident-details > * { max-width:900px; }
 body.live-overview .incidents-panel .incident-detail-label { display:block; font-size:11px; margin-bottom:6px; }
 body.live-overview .incidents-panel .incident-details .incident-meta { white-space:normal; overflow-wrap:anywhere; margin:4px 0; }
-body.live-overview .incidents-panel .incident-expand { flex:none; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; padding:0; border:1px solid var(--detail-border); border-radius:5px; background:var(--detail-neutral); color:var(--detail-text); cursor:pointer; }
+body.live-overview .incidents-panel .incident-expand { flex:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:var(--expand-size); height:var(--expand-size); padding:0; border:1px solid var(--detail-border); border-radius:5px; background:var(--detail-neutral); color:var(--detail-text); cursor:pointer; }
 body.live-overview .incidents-panel .incident-expand[aria-expanded="true"] svg { transform:rotate(90deg); }
 body.live-overview .incidents-panel .incident-expand:focus-visible { outline:2px solid var(--detail-link); outline-offset:2px; }
 body.live-overview .incidents-panel .incident-title { font-size:12px; font-weight:600; }

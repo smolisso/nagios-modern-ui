@@ -1,13 +1,26 @@
 <?php
 
 require_once __DIR__ . '/modern_ui_security.inc.php';
-modernUiRequireAuthentication(false);
+$sidebarCgi = modernUiRequireAuthentication(false);
 include_once(dirname(__FILE__).'/includes/utils.inc.php');
+require_once __DIR__ . '/modern_ui_remote.inc.php';
+
+$toolsNotice = '';
+if (modernUiRemoteBasePolicy($sidebarCgi, $_SERVER, false, modernUiRemoteSettings('ssh')) ||
+    modernUiRemoteBasePolicy($sidebarCgi, $_SERVER, false, modernUiRemoteSettings('rdp'))) {
+    $installedTools = modernAdminToolsVersion();
+    if ($installedTools === null) {
+        $toolsNotice = 'Check Sysadmin Tools installation';
+    } elseif (version_compare($installedTools, MODERN_ADMIN_TOOLS_VERSION, '<')) {
+        $toolsNotice = 'Update Sysadmin Tools to ' . MODERN_ADMIN_TOOLS_VERSION;
+    }
+}
 
 // Local SVGs keep navigation icons consistent across fonts and platforms.
 function modernUiSidebarIcon(string $name): string
 {
     static $icons = [
+        'sysadmin' => '<path d="M12 2 3.5 5.5V12c0 4 4 8 8.5 10 4.5-2 8.5-6 8.5-10V5.5z"/><circle cx="12" cy="10" r="1.5"/><path d="M12 12v3"/>',
         'home' => '<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>',
         'docs' => '<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-2H4zM13 7a3 3 0 0 1 3-3h5v15h-4a4 4 0 0 0-4 2"/>',
         'live' => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11M12 16l2-3 2 3 2-4"/>',
@@ -422,6 +435,16 @@ ul.navsectionlinks li:hover:not(:has(li:hover)) {
 .navlink.live-overview-link > .nav-icon {
 	animation: live-overview-icon-blink 1.2s ease-in-out infinite;
 }
+
+#sysadmin-item[hidden] { display:none; }
+button#sysadmin-toggle { width:100%; cursor:pointer; font:inherit; color:var(--cgi-text); }
+body.compact button#sysadmin-toggle { width:40px; }
+#sysadmin-toggle[aria-pressed=true] {
+	background:color-mix(in srgb, #f8ac34 13%, var(--cgi-panel));
+	border-color:#c78829;
+}
+#sysadmin-toggle[aria-pressed=true] .nav-icon { color:#efa932; }
+html.light #sysadmin-toggle[aria-pressed=true] .nav-icon { color:#935600; }
 
 .navlink:hover,
 .navgroup:hover > .navgroup-label {
@@ -861,6 +884,11 @@ html.light .update-status.is-error,
 		<button class="update-check-btn" id="check-updates-btn" type="button">Check updates</button>
 		<button class="update-check-btn" id="install-update-btn" type="button" hidden>Update now</button>
 		<div class="update-status" id="update-status" aria-live="polite"></div>
+		<?php if ($toolsNotice !== ''): ?>
+		<div class="update-status is-update" id="sysadmin-tools-notice">
+			<a href="https://github.com/smolisso/nagios-modern-ui/blob/<?= rawurlencode($modern_ui_version) ?>/SYSADMIN.md#install-or-update-sysadmin-tools" target="_blank" rel="noopener noreferrer"><?= htmlspecialchars($toolsNotice, ENT_QUOTES, 'UTF-8') ?></a>
+		</div>
+		<?php endif; ?>
 	</div>
 	<div class="theme-picker" role="radiogroup" aria-label="Theme">
 		<label title="Always light">
@@ -883,6 +911,7 @@ html.light .update-status.is-error,
 	<div class="navsectionlinks">
 		<ul class="navsectionlinks">
 			<li><a class="navlink" data-icon="home" href="main.php" target="<?php echo $link_target;?>" title="Home"><?= modernUiSidebarIcon('home') ?><span class="navlink-text">Home</span></a></li>
+			<li hidden id="sysadmin-item"><button id="sysadmin-toggle" class="navlink" type="button" aria-pressed="false" title="Sysadmin mode"><?= modernUiSidebarIcon('sysadmin') ?><span class="navlink-text">Sysadmin mode</span></button></li>
 			<li><a class="navlink" data-icon="docs" href="https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/4/en/" target="_blank" title="Documentation"><?= modernUiSidebarIcon('docs') ?><span class="navlink-text">Documentation</span></a></li>
 		</ul>
 	</div>

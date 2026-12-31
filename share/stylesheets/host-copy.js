@@ -134,7 +134,7 @@
     setTarget(target.href);
     field.appendChild(link);
     // action_url belongs to graphs. A separate authenticated endpoint reads
-    // only this host's custom _ASSOCIATED_URL from Nagios' effective cache.
+    // website and remote access settings from Nagios' effective cache.
     try {
       var current = new URL(doc.location.href);
       var host = current.searchParams.get('host');
@@ -147,7 +147,27 @@
           .catch(function () { return null; }));
       }
       associatedRequests.get(doc).then(function (data) {
-        if (!data || !data.success || !data.associated_url) return;
+        if (!data || !data.success) return;
+        var last = link;
+        function remoteButton(protocol, label, icon) {
+          var button = doc.createElement('a');
+          var url = new URL(protocol + '.php', associatedEndpoint);
+          url.searchParams.set('host', host);
+          button.href = url.href;
+          button.target = '_blank';
+          button.rel = 'noopener noreferrer';
+          button.className = 'host-open-button host-' + protocol + '-button';
+          button.title = label + host;
+          button.setAttribute('aria-label', button.title);
+          button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg>';
+          last.after(button);
+          last = button;
+        }
+        if (data.ssh === true) remoteButton('ssh', 'Open SSH terminal for ',
+          '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/>');
+        if (data.rdp === true) remoteButton('rdp', 'Open Remote Desktop (RDP) for ',
+          '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8M8 12l-2-2 2-2m8 0 2 2-2 2M6 10h12"/>');
+        if (!data.associated_url) return;
         try {
           var custom = new URL(data.associated_url);
           if (['https:', 'http:'].includes(custom.protocol) && !custom.username && !custom.password) setTarget(custom.href);

@@ -3760,6 +3760,9 @@ html:root body.status table.status.modern-status-list > tbody > tr.status-incide
     color:var(--cgi-text); text-align:left !important; white-space:normal !important;
     overflow-wrap:anywhere; font:400 12px/1.5 system-ui,sans-serif;
 }
+html:root body.status table.status.modern-status-list > tbody > tr.status-incident-service-detail > td.status-incident-detail-cell {
+    background:var(--cgi-panel) !important;
+}
 html:root body.status table.status.modern-status-list > tbody > tr.status-incident-detail-row .status-incident-detail-content {
     max-width:900px; margin-left:var(--status-incident-detail-indent, 0px);
 }
@@ -3768,7 +3771,7 @@ html:root body.status table.status.modern-status-list .status-incident-detail-me
 html:root body.status table.status.modern-status-list .status-incident-detail-output { font-size:12px; line-height:1.5; }
 html:root body.status table.status.modern-status-list .status-incident-detail-output a { color:var(--cgi-link) !important; }
 @media (max-width:760px) {
-    html:root body.status table.status.modern-status-list > tbody > tr.status-incident-detail-row .status-incident-detail-content {
+    html:root body.status table.status.modern-status-list > tbody > tr.status-incident-detail-row:not(.status-incident-service-detail) .status-incident-detail-content {
         margin-left:0;
     }
 }

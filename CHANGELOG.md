@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.15.0] - 2026-12-31
+
+### Added
+- Open SSH terminals and Windows Remote Desktop sessions from Host Information. Both are opt-in and run through the Nagios server.
+- Unlock remote access with a personal SQLite account under **General → Sysadmin mode**. The amber footer identifies the operator and provides an exit button. Configurable defaults lock access after 30 idle minutes or 8 hours total.
+- Restrict remote connections by Nagios identity, host visibility, host flags, IP or CIDR lists and HTTPS origin. Support trusted TLS proxies and first-use verification of SSH host keys and RDP certificates.
+- Support interactive SSH login or a server-side key, per-connection Windows credentials and optional RDP text clipboard transfers.
+- Distribute Sysadmin Tools 1.0.0 separately in `sysadmin-tools.zip`. Manage personal accounts from the CLI and see a sidebar notice when the tool is missing or outdated.
+
+### Changed
+- Align expanded Status Information with service names and give details a neutral background in Status and Live Overview.
+- Expose only display preferences from `modern-ui-config.php` to browser code.
+
+### Upgrade
+- The browser updater still uses only `share.zip` and preserves local settings. Update the UI first. For optional remote access, follow the [installation guide](SYSADMIN.md).
+
+---
+
 ## [0.14.7] - 2026-12-29
 
 ### Changed

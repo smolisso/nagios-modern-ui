@@ -27,5 +27,10 @@ try {
     }
     file_put_contents($cache, "define host {\nhost_name pbs\n_ASSOCIATED_URL https://[2001:db8::1]:8007/\n}\n");
     checkHostUrl(modernUiAssociatedHostUrl($cache, 'pbs') === 'https://[2001:db8::1]:8007/', 'IPv6 with port');
+    file_put_contents($cache, "define host {\nhost_name box\naddress 192.0.2.1\n_SSH_ENABLED 1\n_ssh_username ops\n_SSH_PORT 2222\n}\n");
+    $box = modernUiHostObject($cache, 'box');
+    checkHostUrl($box['address'] === '192.0.2.1' && $box['_ssh_enabled'] === '1' &&
+        $box['_ssh_username'] === 'ops' && $box['_ssh_port'] === '2222', 'effective SSH host settings');
+    checkHostUrl(modernUiHostWebsite($box) === null, 'SSH does not require an associated URL');
     echo "Host URL checks passed: $count\n";
 } finally { unlink($cache); }
