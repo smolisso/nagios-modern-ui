@@ -18,6 +18,40 @@ SSH and Remote Desktop are optional and disabled by default.
 | [share.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.0/share.zip) | Web interface, including the browser clients | Browser updater or manual overlay |
 | [sysadmin-tools.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.0/sysadmin-tools.zip) | Sysadmin Tools 1.0.0, just `scripts/sysadmin-users.php` | Manual, outside the web root, for remote access only |
 
+## Prerequisites for remote access on Debian 12
+
+**Monitoring only? Skip this section.** The browser updater installs the web
+interface. Install the system packages on the Nagios server only if you want
+SSH or RDP. Both browser clients (xterm.js and noVNC) are bundled in `share.zip`.
+
+| Feature | Debian packages |
+| --- | --- |
+| Shared prerequisites for SSH and RDP | `php-cli` `php8.2-sqlite3` `util-linux` `coreutils` `unzip` |
+| SSH | `openssh-client` |
+| RDP | `freerdp2-x11` `tigervnc-standalone-server` `xauth` |
+
+For a single protocol, install the shared packages and the corresponding row.
+For both protocols on Debian 12 with PHP 8.2, run this command once.
+
+```sh
+sudo apt install php-cli php8.2-sqlite3 util-linux unzip \
+    openssh-client coreutils freerdp2-x11 tigervnc-standalone-server xauth
+```
+
+**After installing SQLite**, restart the service that runs web PHP.
+For Apache with mod_php, run `sudo apache2ctl configtest && sudo systemctl restart apache2`.
+For PHP-FPM, run `sudo systemctl restart php8.2-fpm` instead. If you use another
+PHP version, match the SQLite package and service to that version.
+
+Both CLI and web PHP need PDO SQLite and Argon2id. The account tool also
+requires POSIX. Remote sessions require `proc_open` and Unix sockets.
+SSH needs PTY support and RDP needs PHP OpenSSL.
+
+After installing Sysadmin Tools, creating an account and enabling a protocol
+over HTTPS, sign in to Nagios and open `sysadmin.php?check=1` under your
+Nagios URL. Verify `"pdo_sqlite": true` and `"failed": []`. This checks the
+web PHP environment, which can differ from the one used by `php -m`.
+
 ## Optional remote access
 
 Start with the [Sysadmin installation guide](SYSADMIN.md). Keep your existing
