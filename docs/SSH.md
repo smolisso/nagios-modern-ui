@@ -10,6 +10,9 @@ No permanent service or desktop SSH software is required. Use a test host first.
 
 ## Requirements
 
+Install the [shared and SSH packages for your distribution](../README.md#prerequisites-for-remote-access)
+on the Nagios server. Use the actual PHP worker account in the commands below.
+
 - Linux with /proc, /dev/pts, Unix sockets and a private writable temp area
   shared by the PHP web workers on **one machine**. All requests in a session
   must reach that machine. The PHP worker needs permission to start children.

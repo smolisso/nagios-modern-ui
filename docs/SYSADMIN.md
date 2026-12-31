@@ -24,7 +24,8 @@ root-managed installation under `/usr/local/nagios` with PHP running as
 `www-data`. Keep the script and its parent directories protected from writes
 by the web worker. Only administrators should install or replace the CLI.
 
-1. Download [sysadmin-tools.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.0/sysadmin-tools.zip)
+1. Install the [shared prerequisites](../README.md#prerequisites-for-remote-access), including `unzip`.
+   Download [sysadmin-tools.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.0/sysadmin-tools.zip)
    from the [0.15.0 release](https://github.com/smolisso/nagios-modern-ui/releases/tag/0.15.0)
    to a trusted directory outside the web root. Compare the output of
    `sha256sum sysadmin-tools.zip` with the release digest before installing.
@@ -46,11 +47,9 @@ by the web worker. Only administrators should install or replace the CLI.
    the CLI, repeat this step with the matching release asset and reload.
    Existing accounts and trust files stay in place.
 
-2. Check both PHP CLI and web PHP for PDO SQLite and Argon2id support.
-   The CLI also needs POSIX. On Debian install the SQLite extension for
-   the PHP version used by Apache or PHP-FPM, for example `php8.2-sqlite3`,
-   and restart the appropriate PHP service or Apache module host.
-   No separate database server is needed.
+2. Restart the service running web PHP after enabling SQLite. Both PHP
+   CLI and web PHP need PDO SQLite and Argon2id support. The CLI also needs
+   POSIX. The following CLI check should print three `true` values.
 
    ```sh
    php -r 'var_dump(extension_loaded("pdo_sqlite"), defined("PASSWORD_ARGON2ID"), function_exists("posix_geteuid"));'

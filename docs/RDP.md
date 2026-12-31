@@ -11,15 +11,12 @@ The Nagios server initiates the connection. Test on a non-production host first.
 
 ## Install on Nagios
 
-1. On a Debian 12 server with PHP CLI, install the graphical client and virtual display.
-
-   ```sh
-   apt install freerdp2-x11 tigervnc-standalone-server xauth
-   ```
+1. Install the [shared and RDP packages for your distribution](../README.md#prerequisites-for-remote-access)
+   on the Nagios server. The RDP worker needs FreeRDP with its X11 client,
+   the TigerVNC virtual display and `xauth`.
 
    Use PHP 7.4 or newer with OpenSSL, `proc_open`, Unix sockets, `/proc`, `setsid`
    and a private writable temporary area shared by the web and CLI PHP processes.
-   The tested Debian environment used PHP 8.2 and FreeRDP 2.11.7.
    The worker looks for the binaries under `/usr/bin`. It also recognizes
    `xfreerdp3` and `Xvnc`. Use a dedicated, unprivileged PHP account.
 
@@ -182,5 +179,5 @@ work. Measure load before enabling more operators.
 Local Chrome checks used a FreeRDP test server, including NLA and a verified
 test fingerprint. Native Windows and real reverse-proxy behavior still need
 verification. FreeRDP 3 showed a pointer offset against the lab server.
-The Debian 12 FreeRDP 2 setup delivered the tested clicks at the expected
+The FreeRDP 2 setup on Debian delivered the tested clicks at the expected
 scaled coordinates.

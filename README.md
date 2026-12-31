@@ -18,34 +18,71 @@ SSH and Remote Desktop are optional and disabled by default.
 | [share.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.0/share.zip) | Web interface, including the browser clients | Browser updater or manual overlay |
 | [sysadmin-tools.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.0/sysadmin-tools.zip) | Sysadmin Tools 1.0.0, just `scripts/sysadmin-users.php` | Manual, outside the web root, for remote access only |
 
-## Prerequisites for remote access on Debian 12
+## Prerequisites for remote access
 
-**Monitoring only? Skip this section.** The browser updater installs the web
-interface. Install the system packages on the Nagios server only if you want
-SSH or RDP. Both browser clients (xterm.js and noVNC) are bundled in `share.zip`.
+**Monitoring only? Skip this section.** For remote access, install the packages
+on the Nagios server. The first command in each block is shared. Run the SSH
+and RDP commands only for the protocols you plan to enable. The browser clients
+(xterm.js and noVNC) are bundled in `share.zip`.
 
-| Feature | Debian packages |
-| --- | --- |
-| Shared prerequisites for SSH and RDP | `php-cli` `php8.2-sqlite3` `util-linux` `coreutils` `unzip` |
-| SSH | `openssh-client` |
-| RDP | `freerdp2-x11` `tigervnc-standalone-server` `xauth` |
-
-For a single protocol, install the shared packages and the corresponding row.
-For both protocols on Debian 12 with PHP 8.2, run this command once.
+### Remote access on Debian
 
 ```sh
-sudo apt install php-cli php8.2-sqlite3 util-linux unzip \
-    openssh-client coreutils freerdp2-x11 tigervnc-standalone-server xauth
+sudo apt install php-cli php-sqlite3 util-linux coreutils unzip
+# SSH
+sudo apt install openssh-client
+# RDP
+sudo apt install freerdp3-x11 tigervnc-standalone-server xauth
 ```
 
-**After installing SQLite**, restart the service that runs web PHP.
-For Apache with mod_php, run `sudo apache2ctl configtest && sudo systemctl restart apache2`.
-For PHP-FPM, run `sudo systemctl restart php8.2-fpm` instead. If you use another
-PHP version, match the SQLite package and service to that version.
+If your repositories offer `freerdp2-x11` instead of `freerdp3-x11`, substitute
+it in the RDP command. Use `apt-cache policy freerdp3-x11 freerdp2-x11` to
+check availability. The generic `php-sqlite3` package follows Debian's default
+PHP version. If you run multiple PHP versions, check both CLI and web PHP.
+
+### Remote access on RHEL and compatible distributions (YUM or DNF)
+
+```sh
+sudo yum install php-cli php-pdo php-process util-linux coreutils unzip
+# SSH
+sudo yum install openssh-clients
+# RDP
+sudo yum install freerdp tigervnc-server-minimal xorg-x11-xauth
+```
+
+Use `dnf` in place of `yum` on systems that provide DNF. Package availability
+depends on the enabled repositories. Some distributions, including newer Fedora
+releases, provide `Xvnc` in `tigervnc-x11-server`. Use `dnf provides '*/Xvnc'`
+or `yum provides '*/Xvnc'` to find the appropriate package.
+
+### Remote access on Arch Linux (pacman)
+
+```sh
+sudo pacman -S --needed php php-sqlite util-linux coreutils unzip
+# SSH
+sudo pacman -S --needed openssh
+# RDP
+sudo pacman -S --needed freerdp tigervnc xorg-xauth
+```
+
+Check `/etc/php/php.ini` and enable `extension=pdo_sqlite` if it is commented
+out. Use `php --ini` to locate the configuration used by the CLI.
+
+### Verify PHP and remote access
 
 Both CLI and web PHP need PDO SQLite and Argon2id. The account tool also
 requires POSIX. Remote sessions require `proc_open` and Unix sockets.
-SSH needs PTY support and RDP needs PHP OpenSSL.
+SSH needs PTY support and RDP needs PHP OpenSSL. In the setup guides,
+replace `www-data` with the account running web PHP on your server.
+Set `NAGIOS_PHP_USER` to that account when creating the first Sysadmin user
+if it differs from `www-data`.
+
+Restart the service that runs web PHP after installing or enabling SQLite.
+For Apache with mod_php on Debian, run
+`sudo apache2ctl configtest && sudo systemctl restart apache2`. On systems
+using `httpd` with mod_php, run `sudo httpd -t && sudo systemctl restart httpd`.
+For PHP-FPM, restart the active FPM service. Find its exact name with
+`systemctl list-units --type=service 'php*fpm*.service'`.
 
 After installing Sysadmin Tools, creating an account and enabling a protocol
 over HTTPS, sign in to Nagios and open `sysadmin.php?check=1` under your
