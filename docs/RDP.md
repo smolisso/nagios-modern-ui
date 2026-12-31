@@ -27,7 +27,7 @@ The Nagios server initiates the connection. Test on a non-production host first.
    `share/` files before adding any remote settings. Older pages exported the
    complete configuration to JavaScript. Keep the local `modern-ui-config.php`
    and its direct-access guard. The browser updater preserves this file.
-   Use the `rdp` section from the [repository template](share/modern-ui-config.php).
+   Use the `rdp` section from the [repository template](../share/modern-ui-config.php).
 
 3. Insert the following section **inside the existing return array** in
    `/usr/local/nagios/share/modern-ui-config.php`. Replace the examples.
@@ -163,7 +163,7 @@ FreeRDP process per tab. VNC is confined to a private Unix socket, with
 X authority and no TCP display listener. The included noVNC 1.7.0 client
 exchanges binary screen updates and input through same-origin POSTs. There
 is no additional persistent service or WebSocket proxy. See the bundled
-[noVNC license](share/vendor/novnc/LICENSE.txt).
+[noVNC license](../share/vendor/novnc/LICENSE.txt).
 
 Credentials travel through the HTTPS proxy and PHP. They are passed through
 a pipe to FreeRDP. The application does not persist them or put passwords

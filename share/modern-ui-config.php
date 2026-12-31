@@ -51,7 +51,7 @@ return [
     // Credentials are requested at every connection. Do not store them here.
     'rdp' => [
         'enabled' => false,
-        // First use requires a private rdp-known-hosts directory. See RDP.md.
+        // First use requires a private rdp-known-hosts directory. See docs/RDP.md.
         // Set false for CA validation only. Explicit host fingerprints take precedence.
         'trust_on_first_use' => true,
         // Ctrl+C copies text to this PC. Ctrl+V sends pasted text to RDP.

@@ -18,7 +18,7 @@ All notable changes to this project will be documented in this file.
 - Expose only display preferences from `modern-ui-config.php` to browser code.
 
 ### Upgrade
-- The browser updater still uses only `share.zip` and preserves local settings. Update the UI first. For optional remote access, follow the [installation guide](SYSADMIN.md).
+- The browser updater still uses only `share.zip` and preserves local settings. Update the UI first. For optional remote access, follow the [installation guide](docs/SYSADMIN.md).
 
 ---
 

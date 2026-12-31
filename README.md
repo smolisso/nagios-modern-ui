@@ -54,7 +54,7 @@ web PHP environment, which can differ from the one used by `php -m`.
 
 ## Optional remote access
 
-Start with the [Sysadmin installation guide](SYSADMIN.md). Keep your existing
+Start with the [Sysadmin installation guide](docs/SYSADMIN.md). Keep your existing
 Nagios sign-in. Under **General → Sysadmin mode**, a personal SQLite account
 unlocks the configured protocols on eligible hosts. The amber footer shows
 the operator and offers **Exit**. Access locks after 30 minutes without input
@@ -65,9 +65,9 @@ connection starts from the Nagios server and opens in a new browser tab.
 Both protocols require HTTPS and explicit permissions. No persistent bridge
 service is needed.
 
-- [Browser SSH](SSH.md) uses OpenSSH with interactive login or a dedicated
+- [Browser SSH](docs/SSH.md) uses OpenSSH with interactive login or a dedicated
   key on the server. Keep private keys and trust files outside the web root.
-- [Browser Remote Desktop](RDP.md) uses FreeRDP and TigerVNC. Enter Windows
+- [Browser Remote Desktop](docs/RDP.md) uses FreeRDP and TigerVNC. Enter Windows
   credentials on each connection. The guide covers certificate verification,
   text clipboard controls and known limitations.
 
@@ -449,7 +449,8 @@ The footer follows the selected dark/light theme and reduced-motion preference.
 
 Run `python3 scripts/build-release.py` from the checkout, then
 `php scripts/check-release.php` in a PHP environment with the Zip extension.
-Publish both generated ZIPs on the same GitHub release. The tools ZIP must
+The generated ZIPs stay local until you attach them to a GitHub release.
+Publish both assets on the same release. The tools ZIP must
 contain only `scripts/sysadmin-users.php`. The web ZIP must contain `share/index.php`, `share/stylesheets/...`, and the other
 files under a single `share/` prefix. A ZIP containing `index.php` at its root
 is rejected by the browser updater. The builder checks source/archive parity;
@@ -506,7 +507,7 @@ The browser updater preserves your local file. **Update the PHP pages before
 adding SSH or RDP settings** because older pages sent the entire array to JavaScript.
 For remote access, copy the required `ssh` or `rdp` section and optionally
 `sysadmin` from the [template](share/modern-ui-config.php) into the local
-array. Follow the [setup guide](SYSADMIN.md) before enabling either protocol.
+array. Follow the [setup guide](docs/SYSADMIN.md) before enabling either protocol.
 
 | Timezone | Language | Result |
 | --- | --- | --- |

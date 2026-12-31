@@ -32,7 +32,7 @@ No permanent service or desktop SSH software is required. Use a test host first.
    direct-access guard. The browser updater preserves this file.
 2. Edit the `'ssh' => [...]` section of `share/modern-ui-config.php`. If it
    is missing, copy that section into the existing return array from the
-   [template](share/modern-ui-config.php). SSH stays disabled if the section is absent.
+   [template](../share/modern-ui-config.php). SSH stays disabled if the section is absent.
    Keep backups outside the web root and restrict configuration changes to
    administrators. [Prepare the host key directory](#host-key-verification)
    before connecting.

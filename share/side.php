@@ -886,7 +886,7 @@ html.light .update-status.is-error,
 		<div class="update-status" id="update-status" aria-live="polite"></div>
 		<?php if ($toolsNotice !== ''): ?>
 		<div class="update-status is-update" id="sysadmin-tools-notice">
-			<a href="https://github.com/smolisso/nagios-modern-ui/blob/<?= rawurlencode($modern_ui_version) ?>/SYSADMIN.md#install-or-update-sysadmin-tools" target="_blank" rel="noopener noreferrer"><?= htmlspecialchars($toolsNotice, ENT_QUOTES, 'UTF-8') ?></a>
+			<a href="https://github.com/smolisso/nagios-modern-ui/blob/main/docs/SYSADMIN.md#install-or-update-sysadmin-tools" target="_blank" rel="noopener noreferrer"><?= htmlspecialchars($toolsNotice, ENT_QUOTES, 'UTF-8') ?></a>
 		</div>
 		<?php endif; ?>
 	</div>

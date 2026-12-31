@@ -76,7 +76,7 @@ by the web worker. Only administrators should install or replace the CLI.
 
 ## Enable and verify remote access
 
-1. Copy the desired sections from the [configuration template](share/modern-ui-config.php)
+1. Copy the desired sections from the [configuration template](../share/modern-ui-config.php)
    into the existing return array. Keep the original Nagios identities
    (for example `['nagiosadmin']`) in `ssh.users` and `rdp.users`. The personal
    account is used only for the second sign-in. Set the public HTTPS origin,
