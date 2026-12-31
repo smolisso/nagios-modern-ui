@@ -3,18 +3,24 @@
 require_once __DIR__ . '/modern_ui_security.inc.php';
 $sidebarCgi = modernUiRequireAuthentication(false);
 include_once(dirname(__FILE__).'/includes/utils.inc.php');
-require_once __DIR__ . '/modern_ui_remote.inc.php';
 
-$toolsNotice = '';
-if (modernUiRemoteBasePolicy($sidebarCgi, $_SERVER, false, modernUiRemoteSettings('ssh')) ||
-    modernUiRemoteBasePolicy($sidebarCgi, $_SERVER, false, modernUiRemoteSettings('rdp'))) {
+// A partial UI update or the early Sysadmin preview can lack the version
+// reader. Only the optional tools notice depends on it.
+function modernUiSidebarToolsNotice(?array $cgi): string
+{
+    if ($cgi === null || !is_readable(__DIR__ . '/modern_ui_remote.inc.php') ||
+        !is_readable(__DIR__ . '/modern_ui_sysadmin.inc.php')) return '';
+    require_once __DIR__ . '/modern_ui_remote.inc.php';
+    if (!function_exists('modernAdminToolsVersion') || !defined('MODERN_ADMIN_TOOLS_VERSION')) return '';
+    if (!modernUiRemoteBasePolicy($cgi, $_SERVER, false, modernUiRemoteSettings('ssh')) &&
+        !modernUiRemoteBasePolicy($cgi, $_SERVER, false, modernUiRemoteSettings('rdp'))) return '';
+
     $installedTools = modernAdminToolsVersion();
-    if ($installedTools === null) {
-        $toolsNotice = 'Check Sysadmin Tools installation';
-    } elseif (version_compare($installedTools, MODERN_ADMIN_TOOLS_VERSION, '<')) {
-        $toolsNotice = 'Update Sysadmin Tools to ' . MODERN_ADMIN_TOOLS_VERSION;
-    }
+    if ($installedTools === null) return 'Check Sysadmin Tools installation';
+    return version_compare($installedTools, MODERN_ADMIN_TOOLS_VERSION, '<')
+        ? 'Update Sysadmin Tools to ' . MODERN_ADMIN_TOOLS_VERSION : '';
 }
+$toolsNotice = modernUiSidebarToolsNotice($sidebarCgi);
 
 // Local SVGs keep navigation icons consistent across fonts and platforms.
 function modernUiSidebarIcon(string $name): string
@@ -1114,7 +1120,7 @@ window.syncCompactGroupIcons = function () {
     });
 };
 
-window.syncActiveNav = function () {
+window.syncActiveNav = function (requestedUrl) {
 	var links = Array.prototype.slice.call(document.querySelectorAll('.navlink[href]'));
 	var groupLabels = Array.prototype.slice.call(document.querySelectorAll('.navgroup-label'));
 
@@ -1128,7 +1134,7 @@ window.syncActiveNav = function () {
 
 	var currentUrl = '';
 	try {
-		currentUrl = window.parent.frames.main.location.href || '';
+		currentUrl = requestedUrl || window.parent.frames.main.location.href || '';
 	} catch (e) {
 		return;
 	}
@@ -1238,13 +1244,12 @@ window.syncActiveNav = function () {
 document.addEventListener('click', function (event) {
 	var toggle = event.target.closest('.navgroup-label');
 	if (!toggle) {
-		var link = event.target.closest('.navlink');
-		if (link) {
-			setTimeout(function () {
-				if (typeof window.syncActiveNav === 'function') {
-					window.syncActiveNav();
-				}
-			}, 50);
+		var link = event.target.closest('a.navlink[target="main"]');
+		if (link && !event.defaultPrevented && event.button === 0 &&
+			!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+			// The frame can still point at the old page while the CGI responds.
+			// The shell reconciles the selection with the final URL on arrival.
+			window.syncActiveNav(link.href);
 		}
 		return;
 	}

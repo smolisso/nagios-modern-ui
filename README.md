@@ -1,22 +1,24 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.15.0-blue)
+![Version](https://img.shields.io/badge/version-0.15.1-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
 
 This project keeps the original Nagios CGI backend intact while adding standalone modern pages, a redesigned sidebar shell, a custom live dashboard and a modern graph layer backed by the same Nagiosgraph RRD files.
 
-## Upgrading to 0.15.0
+## Upgrading to 0.15.1
 
-For monitoring only, use **Check updates → Update now** and reload the page.
+Version 0.15.1 speeds up the Hosts and Services pages in Firefox and fixes the Live Overview refresh timer. If you already have Sysadmin Tools 1.0.0, you can keep your current installation.
+
+Use **Check updates → Update now** and reload the page.
 The browser downloads only `share.zip` and preserves your local configuration.
 SSH and Remote Desktop are optional and disabled by default.
 
 | Release asset | Contents | Installation |
 | --- | --- | --- |
-| [share.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.0/share.zip) | Web interface, including the browser clients | Browser updater or manual overlay |
-| [sysadmin-tools.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.0/sysadmin-tools.zip) | Sysadmin Tools 1.0.0, just `scripts/sysadmin-users.php` | Manual, outside the web root, for remote access only |
+| [share.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.1/share.zip) | Web interface, including the browser clients | Browser updater or manual overlay |
+| [sysadmin-tools.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.1/sysadmin-tools.zip) | Sysadmin Tools 1.0.0, just `scripts/sysadmin-users.php` | Manual, outside the web root, for remote access only |
 
 ## Prerequisites for remote access
 
@@ -203,6 +205,10 @@ Desktop and mobile are both supported:
 |---|---|
 | ![Host Information](screenshots/extinfo.png) | ![Nagiosgraph](screenshots/graph.png) |
 
+| Sysadmin mode — SSH | Sysadmin mode — Remote Desktop (RDP) |
+|---|---|
+| ![Host Information and a browser SSH terminal](screenshots/sysadmin_mode_ssh.png) | ![Host Information and a Windows Remote Desktop session](screenshots/sysadmin_mode_rdp.png) |
+
 | Host status | Host status — light |
 |---|---|
 | ![Host status](screenshots/hostdetail.png) | ![Host status — light](screenshots/hostdetail_light.png) |
@@ -227,13 +233,29 @@ Desktop and mobile are both supported:
 |---|
 | ![Logs & Alerts — Analytics](screenshots/logs_and_alerts_analytics.png) |
 
-| Performance Information | Process Information |
-|---|---|
-| ![Performance Information](screenshots/performance_info.png) | ![Process Information](screenshots/process_info.png) |
+[Browse all screenshots](screenshots/)
 
 ## Installation
 
 Replace the relevant files in your Nagios Core installation.
+
+**Page Tour and YouTube.** In Firefox the Modern UI shell intercepts the
+standard Nagios Page Tour before its deferred video player starts. The
+status pages keep their pagination with the tour enabled or disabled.
+
+**For installations that must prevent all Page Tour requests to YouTube**,
+disable the tour in Nagios Core itself. This also covers direct CGI links,
+other browsers and Core versions that start the player before the shell
+can intervene. On Nagios Core 4.4.0 or later, set
+[`enable_page_tour`](https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/4/en/configcgi.html)
+in the active `cgi.cfg` (usually `/usr/local/nagios/etc/cgi.cfg` on source
+installations). Edit the existing setting or add it once if absent.
+
+```ini
+enable_page_tour=0
+```
+
+The browser updater leaves `cgi.cfg` untouched.
 
 Core shell and modern pages:
 

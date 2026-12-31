@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.15.1] - 2026-12-31
+
+### Fixed
+- Speed up Hosts and Services in Firefox by identifying the page layout once instead of repeatedly checking the entire table as rows load.
+- Apply the modern layout as soon as the status table is ready and keep the sidebar selection in sync during navigation.
+- Prevent Live Overview from reloading in a loop when the system clock changes. Use the same clock for Last refresh and Local time.
+- Skip the standard Page Tour video when Firefox loads status pages inside Modern UI. Keep pagination visible when the tour is disabled.
+- Keep the sidebar available on installations that lack the Sysadmin Tools version check.
+
+### Documentation
+- Show SSH and Remote Desktop sessions in the README gallery. The full [screenshots directory](screenshots/) still includes Performance Information and Process Information.
+
+### Upgrade
+- Update `share.zip` through the browser or manually. Sysadmin Tools 1.0.0 is unchanged.
+
+---
+
 ## [0.15.0] - 2026-12-31
 
 ### Added

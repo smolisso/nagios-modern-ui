@@ -25,8 +25,8 @@ root-managed installation under `/usr/local/nagios` with PHP running as
 by the web worker. Only administrators should install or replace the CLI.
 
 1. Install the [shared prerequisites](../README.md#prerequisites-for-remote-access), including `unzip`.
-   Download [sysadmin-tools.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.0/sysadmin-tools.zip)
-   from the [0.15.0 release](https://github.com/smolisso/nagios-modern-ui/releases/tag/0.15.0)
+   Download [sysadmin-tools.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.1/sysadmin-tools.zip)
+   from the [0.15.1 release](https://github.com/smolisso/nagios-modern-ui/releases/tag/0.15.1)
    to a trusted directory outside the web root. Compare the output of
    `sha256sum sysadmin-tools.zip` with the release digest before installing.
    The only entry should be `scripts/sysadmin-users.php`.

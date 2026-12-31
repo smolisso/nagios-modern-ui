@@ -4,8 +4,14 @@ require_once __DIR__ . '/modern_ui_security.inc.php';
 modernUiRequireAuthentication(false);
 require_once(dirname(__FILE__).'/config.inc.php');
 $settings = require __DIR__ . '/modern-ui-config.php';
-$modernUiConfig = modernUiBrowserConfig($settings);
-$remoteEnabled = ($settings['ssh']['enabled'] ?? false) === true || ($settings['rdp']['enabled'] ?? false) === true;
+if (function_exists('modernUiBrowserConfig')) {
+    $modernUiConfig = modernUiBrowserConfig($settings);
+    $remoteEnabled = ($settings['ssh']['enabled'] ?? false) === true || ($settings['rdp']['enabled'] ?? false) === true;
+} else {
+    // The 0.14.x authentication helper predates the browser settings filter.
+    $modernUiConfig = array_intersect_key($settings, array_flip(['timezone', 'language', 'live_refresh_seconds']));
+    $remoteEnabled = false;
+}
 unset($settings);
 
 // Allow specifying main window URL for permalinks, etc.
@@ -108,12 +114,7 @@ if ($theme != 'dark' && $theme != 'light') {
 			height: calc(var(--shell-height) - var(--shell-footer-height));
 			width: calc(100% - var(--sidebar-width-compact));
 			border: none;
-			opacity: 1;
-			transition: left 0.22s ease, width 0.22s ease, opacity 0.06s ease;
-		}
-
-		body.main-loading iframe[name="main"] {
-			opacity: 0;
+			transition: left 0.22s ease, width 0.22s ease;
 		}
 
 		.modern-ui-footer {
@@ -292,33 +293,10 @@ if ($theme != 'dark' && $theme != 'light') {
 	<script>
 		// Larghezza di riferimento delle pagine CGI di Nagios (layout fisso anni 2000)
 		var NATIVE_WIDTH = 1024;
-		var mainBeforeUnloadBound = false;
 
 		function setMainLoading(isLoading) {
 			document.body.classList.toggle('main-loading', !!isLoading);
 			if (isLoading) document.getElementById('modern-ui-footer-progress').hidden = true;
-		}
-
-		function bindMainBeforeUnload() {
-			var main = document.querySelector('iframe[name="main"]');
-			if (!main) {
-				return;
-			}
-
-			try {
-				var mainWindow = main.contentWindow;
-				if (!mainWindow || mainBeforeUnloadBound) {
-					return;
-				}
-
-				mainWindow.addEventListener('beforeunload', function () {
-					setMainLoading(true);
-				}, { once: true });
-
-				mainBeforeUnloadBound = true;
-			} catch (e) {
-				// Cross-origin or timing issue.
-			}
 		}
 
 		// Mobile browser controls and keyboards change the visible viewport
@@ -474,22 +452,53 @@ if ($theme != 'dark' && $theme != 'light') {
 			applyScale();
 		});
 
-		document.querySelector('iframe[name="main"]').addEventListener('load', function () {
-			window.applyThemeToFrames();
-			window.addNagiosHostCopyButtons(this);
-			if (window.enhanceNagiosHostDetail) window.enhanceNagiosHostDetail(this);
-			if (window.enhanceNagiosTrends) window.enhanceNagiosTrends(this);
-			if (window.enhanceNagiosStatusSorting) window.enhanceNagiosStatusSorting(this);
-			if (window.enhanceNagiosCommands) window.enhanceNagiosCommands(this);
-			if (window.enhanceNagiosPerformanceInfo) window.enhanceNagiosPerformanceInfo(this);
-			if (window.enhanceNagiosProcessInfo) window.enhanceNagiosProcessInfo(this);
-			if (window.enhanceNagiosEventLog) window.enhanceNagiosEventLog(this);
-			applyScale();
-			mainBeforeUnloadBound = false;
-			bindMainBeforeUnload();
-			requestAnimationFrame(function () {
-				setMainLoading(false);
+		var mainFrame = document.querySelector('iframe[name="main"]');
+		var preparedFrames = new WeakSet();
+		var guardedTours = new WeakSet();
+
+		// Core creates the Page Tour in a jQuery ready callback that can also
+		// populate pagination. Skip just its YouTube player, not the callback.
+		function suppressPageTour(doc) {
+			var view = doc && doc.defaultView;
+			if (!view || guardedTours.has(doc) || typeof view.vBoxId !== 'string' || typeof view.vidbox !== 'function') return;
+			guardedTours.add(doc);
+			view.vidbox = new Proxy(view.vidbox, {
+				construct: function (target, args, newTarget) {
+					var options = args[0];
+					if (options && options.vidid === view.vBoxId &&
+						/^https?:\/\/(?:www\.)?youtube(?:-nocookie)?\.com\/embed\//i.test(options.vidurl)) {
+						return {};
+					}
+					return Reflect.construct(target, args, newTarget);
+				}
 			});
+		}
+
+		function prepareMainFrame() {
+			var doc = mainFrame.contentDocument;
+			setMainLoading(false);
+			if (!doc || preparedFrames.has(doc)) return;
+			preparedFrames.add(doc);
+			doc.defaultView.addEventListener('pagehide', function () {
+				// Reset only the footer. The browser can paint the next page
+				// while scripts, stylesheets or images are still loading.
+				setMainLoading(true);
+				window.setTimeout(watchStatusDocument, 0);
+			});
+			doc.defaultView.addEventListener('pageshow', function (event) {
+				if (event.persisted) setMainLoading(false);
+			});
+			window.applyThemeToFrames();
+			[
+				'addNagiosHostCopyButtons', 'enhanceNagiosHostDetail', 'enhanceNagiosTrends',
+				'enhanceNagiosStatusSorting', 'enhanceNagiosCommands', 'enhanceNagiosPerformanceInfo',
+				'enhanceNagiosProcessInfo', 'enhanceNagiosEventLog'
+			].forEach(function (name) {
+				if (typeof window[name] !== 'function') return;
+				try { window[name](mainFrame); }
+				catch (error) { console.warn('Nagios Modern UI: ' + name, error); }
+			});
+			applyScale();
 			if (window.hideModernGraphPopup) {
 				window.hideModernGraphPopup();
 			}
@@ -501,24 +510,43 @@ if ($theme != 'dark' && $theme != 'light') {
 			} catch (e) {
 				// ignore iframe timing issues
 			}
+		}
+
+		// A menu navigation replaces the document inside the existing frame.
+		// Attach to the new document as soon as the old one has left. A parsed
+		// status table can be enhanced without waiting for the frame load event.
+		function watchStatusDocument() {
+			var doc = mainFrame.contentDocument;
+			if (!doc || preparedFrames.has(doc) || !/\/status\.cgi$/.test(doc.location.pathname)) return;
+			function parsed() {
+				if (doc !== mainFrame.contentDocument || !doc.body) return;
+				suppressPageTour(doc);
+				prepareMainFrame();
+			}
+			if (doc.readyState === 'loading') {
+				doc.addEventListener('readystatechange', parsed, { once: true });
+			} else {
+				parsed();
+			}
+		}
+
+		// Also cover initial navigation and documents that became ready
+		// before the shell could attach a listener.
+		document.addEventListener('DOMFrameContentLoaded', function (event) {
+			if (event.target !== mainFrame) return;
+			var doc = mainFrame.contentDocument;
+			suppressPageTour(doc);
+			if (doc && doc.body && /\/(?:status\.cgi|live\.php)$/.test(doc.location.pathname)) {
+				prepareMainFrame();
+			}
+		}, true);
+		mainFrame.addEventListener('load', function () {
+			suppressPageTour(mainFrame.contentDocument);
+			prepareMainFrame();
 		});
 
 		document.querySelector('iframe[name="side"]').addEventListener('load', function () {
 			window.applyThemeToFrames();
-			try {
-				var sideFrame = document.querySelector('iframe[name="side"]');
-				var sideDoc = sideFrame && sideFrame.contentDocument;
-				if (sideDoc) {
-					sideDoc.addEventListener('click', function (event) {
-						var link = event.target && event.target.closest ? event.target.closest('a[target="main"]') : null;
-						if (link) {
-							setMainLoading(true);
-						}
-					});
-				}
-			} catch (e) {
-				// Cross-origin or timing issue.
-			}
 			if (window.innerWidth > 768) {
 				setDesktopSidebarExpanded(true);
 			}
@@ -529,16 +557,7 @@ if ($theme != 'dark' && $theme != 'light') {
 			window.applyThemeToFrames(theme);
 		});
 
-		window.applyThemeToFrames();
-		window.addNagiosHostCopyButtons(document.querySelector('iframe[name="main"]'));
-		if (window.enhanceNagiosHostDetail) window.enhanceNagiosHostDetail(document.querySelector('iframe[name="main"]'));
-		if (window.enhanceNagiosTrends) window.enhanceNagiosTrends(document.querySelector('iframe[name="main"]'));
-		if (window.enhanceNagiosStatusSorting) window.enhanceNagiosStatusSorting(document.querySelector('iframe[name="main"]'));
-		if (window.enhanceNagiosCommands) window.enhanceNagiosCommands(document.querySelector('iframe[name="main"]'));
-		if (window.enhanceNagiosPerformanceInfo) window.enhanceNagiosPerformanceInfo(document.querySelector('iframe[name="main"]'));
-		if (window.enhanceNagiosProcessInfo) window.enhanceNagiosProcessInfo(document.querySelector('iframe[name="main"]'));
-		if (window.enhanceNagiosEventLog) window.enhanceNagiosEventLog(document.querySelector('iframe[name="main"]'));
-		bindMainBeforeUnload();
+		prepareMainFrame();
 
 		if (window.innerWidth > 768) {
 			setDesktopSidebarExpanded(true);

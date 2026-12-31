@@ -61,21 +61,25 @@
     refreshButton.className = 'status-refresh-button';
     refreshButton.textContent = '↻ Refresh now';
     refreshButton.title = 'Reload this view and restart the refresh countdown';
-    refreshButton.addEventListener('click', function () {
+    function reload() {
+      if (refreshButton.disabled || view.document !== doc) return;
       refreshButton.disabled = true;
       view.clearInterval(timer);
       view.location.reload();
-    });
+    }
+    refreshButton.addEventListener('click', reload);
     countdown.appendChild(refreshButton);
     (doc.querySelector('.status-cockpit-refresh') || title).appendChild(countdown);
     var view = doc.defaultView;
-    var started = view.performance.timeOrigin || Date.now();
-    var deadline = started + seconds * 1000;
+    // Measure elapsed time on one clock. Comparing timeOrigin with Date.now()
+    // can expire a fresh Live page immediately after a wall-clock change.
+    // CGI owns its HTTP refresh, measured from the start of navigation.
+    var deadline = (manageRefresh ? view.performance.now() : 0) + seconds * 1000;
     var paused = false;
     if (manageRefresh) doc.addEventListener('nagios:refresh-pause', function (event) {
       paused = event.detail === true;
       countdown.classList.toggle('is-paused', paused);
-      if (!paused) deadline = Date.now() + seconds * 1000;
+      if (!paused) deadline = view.performance.now() + seconds * 1000;
       updateCountdown();
     });
     function updateCountdown() {
@@ -85,7 +89,7 @@
         updateFooterRefresh(doc, null);
         return;
       }
-      var milliseconds = Math.max(0, deadline - Date.now());
+      var milliseconds = Math.max(0, deadline - view.performance.now());
       var value = Math.ceil(milliseconds / 1000);
       setStatusText(remaining, value > 0
         ? String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0')
@@ -93,11 +97,11 @@
       var progress = Math.min(1, milliseconds / (seconds * 1000));
       fill.style.transform = 'scaleX(' + progress + ')';
       updateFooterRefresh(doc, progress);
-      if (manageRefresh && milliseconds === 0) view.location.reload();
+      if (manageRefresh && milliseconds === 0) reload();
     }
-    updateCountdown();
     var timer = view.setInterval(updateCountdown, 1000);
     refreshCountdowns.set(doc, { node: countdown, seconds: seconds, timer: timer });
+    updateCountdown();
   }
 
   function addLiveIndicator(doc) {
@@ -776,8 +780,8 @@
     });
     if (countdown) {
       var refreshMetrics = element('dl', 'status-refresh-metrics');
-      var origin = view.performance.timeOrigin;
-      var lastRefresh = element('dd', '', Number.isFinite(origin) ? timeFormatter.format(origin) : '—');
+      // Record when the dashboard was rendered, on the same clock as Local time.
+      var lastRefresh = element('dd', '', timeFormatter.format(new Date()));
       var loadTime = element('dd', '', '—');
       refreshMetrics.append(element('dt', '', 'Last refresh'), lastRefresh,
         element('dt', '', 'Page load time'), loadTime);
@@ -1304,6 +1308,7 @@
       if (link && (link.textContent.trim() || link.children.length !== 1)) return;
       var cell = item.parentElement;
       item.classList.add('status-host-logo');
+      table.classList.add('has-host-logo');
       line.appendChild(item);
       if (cell.tagName === 'TD' && !cell.children.length && !cell.textContent.trim()) cell.remove();
     }
@@ -1543,11 +1548,25 @@
       enhanceTableSorting(doc, current);
       removeNativeNotificationNotice(doc);
       if (!doc.body.classList.contains('status') || !/\/status\.cgi$/.test(current.pathname)) return;
+      // Classify once. Body-wide CSS :has() checks otherwise run repeatedly
+      // while Firefox is parsing the nested tables in each CGI row.
+      var table = doc.querySelector('body.status > table.status:has(> tbody > tr > th:nth-child(7)), body.status > div > table.status:has(> tbody > tr > th:nth-child(5)):not(:has(> tbody > tr > th:nth-child(6)))');
+      if (table) {
+        doc.body.classList.add('status-detail', table.parentNode === doc.body ? 'status-service-detail' : 'status-host-detail');
+      }
+      // Some Core versions copy pagination inside the Page Tour callback.
+      // Leave it to Core when that callback is present but still pending.
+      var topPages = doc.getElementById('top_page_numbers');
+      var bottomPages = doc.getElementById('bottom_page_numbers');
+      if (topPages && bottomPages && !topPages.firstElementChild && typeof doc.defaultView.vBoxId === 'undefined') {
+        bottomPages.querySelectorAll(':scope > :is(.inner_numbers, br, .itemTotalsTitle)').forEach(function (child) {
+          topPages.appendChild(child.cloneNode(true));
+        });
+      }
       enhanceStatusGroups(doc, current);
       addLiveIndicator(doc);
       addStatusDashboard(doc);
       addProblemHandlingFilter(doc, current);
-      var table = doc.querySelector('body.status > table.status:has(> tbody > tr > th:nth-child(7)), body.status > div > table.status:has(> tbody > tr > th:nth-child(5)):not(:has(> tbody > tr > th:nth-child(6)))');
       if (!table) return;
       modernizeStatusRows(doc, table);
       addHostProblemCounts(doc, table, current);

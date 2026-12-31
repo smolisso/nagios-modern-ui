@@ -218,6 +218,16 @@ try {
             file_put_contents($uiFile, '<?php return ' . var_export($settings, true) . ';');
             $identity = ['REMOTE_USER' => 'admin', 'HTTPS' => 'on', 'HTTP_HOST' => 'monitor.example'];
             file_put_contents("$fixture/identity.json", json_encode($identity));
+            // A sidebar copied onto the Sysadmin preview has no CLI version reader.
+            $adminSource = file_get_contents($adminFile);
+            try {
+                file_put_contents($adminFile, '<?php // Preview without version checks');
+                [$status, $sidebar] = request('side.php');
+                verify($status === 200 && strpos($sidebar, 'data-icon="hosts"') !== false &&
+                    strpos($sidebar, 'sysadmin-tools-notice') === false, 'Sidebar works without the CLI version reader');
+            } finally {
+                file_put_contents($adminFile, $adminSource);
+            }
             verify(strpos(request('side.php')[1], 'Check Sysadmin Tools installation') !== false, 'Missing CLI notice');
             mkdir("$fixture/scripts", 0700);
             $tool = "$fixture/scripts/sysadmin-users.php";

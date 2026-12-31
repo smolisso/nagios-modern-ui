@@ -1483,7 +1483,7 @@ html:is(.light, [data-theme="light"]) {
   --cgi-unknown-text: var(--state-unknown-fg);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) {
   zoom: 0.85;
   margin: 0;
   padding: 16px 20px;
@@ -1492,35 +1492,35 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   font: var(--cgi-font)/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) a {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) a {
   color: var(--cgi-link);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) a:hover {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) a:hover {
   text-decoration: underline;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(a, button, input, select, textarea):focus-visible {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(a, button, input, select, textarea):focus-visible {
   outline: 2px solid var(--cgi-link);
   outline-offset: 2px;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) table {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) table {
   font-size: inherit;
   line-height: inherit;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(td, th) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(td, th) {
   font-size: inherit;
   line-height: inherit;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) td :is(table, a, span) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) td :is(table, a, span) {
   font-size: inherit;
   line-height: inherit;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) table.infoBox {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) table.infoBox {
   width: 100%;
   max-width: 640px;
   box-sizing: border-box;
@@ -1531,7 +1531,7 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   background: var(--cgi-panel) !important;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) td.infoBox {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) td.infoBox {
   padding: 0;
   border: 0;
   background: transparent !important;
@@ -1540,16 +1540,16 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   line-height: 1.4;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) table.infoBox :is(div, span, small, i, font) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) table.infoBox :is(div, span, small, i, font) {
   font-size: inherit;
   line-height: inherit;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) table.infoBox a {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) table.infoBox a {
   color: var(--cgi-link);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) .infoBoxTitle {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) .infoBoxTitle {
   margin: 0 0 7px;
   padding: 0;
   border: 0 !important;
@@ -1560,14 +1560,14 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   text-align: left;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) [class*="badprocstatus" i] {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) [class*="badprocstatus" i] {
   margin-top: 5px;
   padding: 1px 6px;
   border-radius: 5px;
   font-size: var(--cgi-meta-font);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) table.linkBox {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) table.linkBox {
   margin-top: 7px;
   padding: 6px 0 0;
   border: 0;
@@ -1575,13 +1575,13 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   font-size: var(--cgi-meta-font);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) td.linkBox {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) td.linkBox {
   padding: 0;
   font-size: inherit;
   line-height: 1.4;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(table.optBox, table.optionBox, table.navBox) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(table.optBox, table.optionBox, table.navBox) {
   padding: 10px 12px;
   border: 1px solid var(--cgi-border);
   border-radius: 9px;
@@ -1590,7 +1590,7 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   white-space: normal;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.optBoxTitle, .optionBoxTitle, .navBoxTitle) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.optBoxTitle, .optionBoxTitle, .navBoxTitle) {
   padding: 0 0 5px;
   border: 0 !important;
   background: transparent !important;
@@ -1599,13 +1599,13 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   font-weight: 650;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.optBoxItem, .optBoxValue, .optBoxRequiredItem, .navBoxItem, .navBoxDate, .navBoxFile) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.optBoxItem, .optBoxValue, .optBoxRequiredItem, .navBoxItem, .navBoxDate, .navBoxFile) {
   font-size: var(--cgi-meta-font);
   line-height: 1.4;
   padding: 2px 4px;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.dataTitle, .reportSelectTitle, .dateSelectTitle) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.dataTitle, .reportSelectTitle, .dateSelectTitle) {
   margin: 14px 0 10px;
   padding: 0;
   border: 0 !important;
@@ -1616,18 +1616,18 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   line-height: 1.3;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.dataSubTitle, .reportRange, .reportDuration, .reportTime, .reportSelectSubTitle, .reportSelectItem, .dateSelectSubTitle, .dateSelectItem) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.dataSubTitle, .reportRange, .reportDuration, .reportTime, .reportSelectSubTitle, .reportSelectItem, .dateSelectSubTitle, .dateSelectItem) {
   font-size: var(--cgi-font);
   line-height: 1.4;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.reportSelectTip, .helpfulHint, .helpfulHints) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.reportSelectTip, .helpfulHint, .helpfulHints) {
   color: var(--cgi-muted);
   font-size: var(--cgi-meta-font);
   line-height: 1.4;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(select, textarea, button, input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="time"], input[type="submit"], input[type="reset"]) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(select, textarea, button, input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="time"], input[type="submit"], input[type="reset"]) {
   box-sizing: border-box;
   max-width: 100%;
   padding: 5px 8px;
@@ -1638,16 +1638,16 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   font: inherit;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(button, input[type="submit"], input[type="reset"]) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(button, input[type="submit"], input[type="reset"]) {
   cursor: pointer;
   font-weight: 600;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(button, input[type="submit"], input[type="reset"]):hover {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(button, input[type="submit"], input[type="reset"]):hover {
   background-color: var(--cgi-hover);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) table:is(.data, .notifications, .logEntries, .comment, .downtime, .queue) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) table:is(.data, .notifications, .logEntries, .comment, .downtime, .queue) {
   margin-top: var(--cgi-content-gap);
   padding: 0;
   border: 1px solid var(--cgi-border);
@@ -1658,7 +1658,7 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   font-size: var(--cgi-font);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) table:is(.data, .notifications, .logEntries, .comment, .downtime, .queue) > tbody > tr > th {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) table:is(.data, .notifications, .logEntries, .comment, .downtime, .queue) > tbody > tr > th {
   padding: 6px;
   border: 0;
   background: transparent !important;
@@ -1667,67 +1667,67 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   font-weight: 600;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) table:is(.data, .notifications, .logEntries, .comment, .downtime, .queue) > tbody > tr > td:not([colspan]) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) table:is(.data, .notifications, .logEntries, .comment, .downtime, .queue) > tbody > tr > td:not([colspan]) {
   padding: 6px;
   border-radius: 4px;
   font-size: var(--cgi-font);
   line-height: 1.4;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) table:is(.data, .notifications, .logEntries, .comment, .downtime, .queue) td :is(table, td) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) table:is(.data, .notifications, .logEntries, .comment, .downtime, .queue) td :is(table, td) {
   padding: 0 1px;
   border: 0;
   font-size: inherit;
   line-height: inherit;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.dataOdd, .reportDataOdd, .notificationsOdd, .commentOdd, .downtimeOdd, .queueOdd, .logEntriesOdd) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.dataOdd, .reportDataOdd, .notificationsOdd, .commentOdd, .downtimeOdd, .queueOdd, .logEntriesOdd) {
   background-color: var(--cgi-panel-alt);
   color: var(--cgi-text);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.dataEven, .reportDataEven, .notificationsEven, .commentEven, .downtimeEven, .queueEven, .logEntriesEven) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.dataEven, .reportDataEven, .notificationsEven, .commentEven, .downtimeEven, .queueEven, .logEntriesEven) {
   background-color: var(--cgi-panel);
   color: var(--cgi-text);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.hostUP, .serviceOK, .logEntriesOK, .logEntriesUP, .notificationsOK, .notificationsHOSTUP, .processOK) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.hostUP, .serviceOK, .logEntriesOK, .logEntriesUP, .notificationsOK, .notificationsHOSTUP, .processOK) {
   background-color: var(--cgi-ok);
   color: var(--cgi-ok-text);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.hostUP, .serviceOK, .logEntriesOK, .logEntriesUP, .notificationsOK, .notificationsHOSTUP, .processOK) a {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.hostUP, .serviceOK, .logEntriesOK, .logEntriesUP, .notificationsOK, .notificationsHOSTUP, .processOK) a {
   color: inherit;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.serviceWARNING, .logEntriesWARNING, .notificationsWARNING, .processWARNING, .modeSTANDBY) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.serviceWARNING, .logEntriesWARNING, .notificationsWARNING, .processWARNING, .modeSTANDBY) {
   background-color: var(--cgi-warning);
   color: var(--cgi-warning-text);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.serviceWARNING, .logEntriesWARNING, .notificationsWARNING, .processWARNING, .modeSTANDBY) a {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.serviceWARNING, .logEntriesWARNING, .notificationsWARNING, .processWARNING, .modeSTANDBY) a {
   color: inherit;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.hostDOWN, .serviceCRITICAL, .logEntriesCRITICAL, .logEntriesDOWN, .notificationsCRITICAL, .notificationsHOSTDOWN, .processCRITICAL) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.hostDOWN, .serviceCRITICAL, .logEntriesCRITICAL, .logEntriesDOWN, .notificationsCRITICAL, .notificationsHOSTDOWN, .processCRITICAL) {
   background-color: var(--cgi-critical);
   color: var(--cgi-critical-text);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.hostDOWN, .serviceCRITICAL, .logEntriesCRITICAL, .logEntriesDOWN, .notificationsCRITICAL, .notificationsHOSTDOWN, .processCRITICAL) a {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.hostDOWN, .serviceCRITICAL, .logEntriesCRITICAL, .logEntriesDOWN, .notificationsCRITICAL, .notificationsHOSTDOWN, .processCRITICAL) a {
   color: inherit;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.hostUNREACHABLE, .serviceUNKNOWN, .logEntriesUNKNOWN, .logEntriesUNREACHABLE, .notificationsUNKNOWN, .notificationsHOSTUNREACHABLE, .processUNKNOWN) {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.hostUNREACHABLE, .serviceUNKNOWN, .logEntriesUNKNOWN, .logEntriesUNREACHABLE, .notificationsUNKNOWN, .notificationsHOSTUNREACHABLE, .processUNKNOWN) {
   background-color: var(--cgi-unknown);
   color: var(--cgi-unknown-text);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) :is(.hostUNREACHABLE, .serviceUNKNOWN, .logEntriesUNKNOWN, .logEntriesUNREACHABLE, .notificationsUNKNOWN, .notificationsHOSTUNREACHABLE, .processUNKNOWN) a {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) :is(.hostUNREACHABLE, .serviceUNKNOWN, .logEntriesUNKNOWN, .logEntriesUNREACHABLE, .notificationsUNKNOWN, .notificationsHOSTUNREACHABLE, .processUNKNOWN) a {
   color: inherit;
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) .itemTotalsTitle {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) .itemTotalsTitle {
   margin: 13px 0 0;
   padding: 0;
   font-size: 14px;
@@ -1736,14 +1736,14 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
   color: var(--cgi-muted);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) #pagelimit {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) #pagelimit {
   margin: var(--cgi-content-gap) 0 7px;
   padding: 0;
   font-size: var(--cgi-meta-font);
   color: var(--cgi-muted);
 }
 
-html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) .pagenumber {
+html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) .pagenumber {
   padding: 3px 7px;
   border-color: var(--cgi-border);
   border-radius: 4px;
@@ -1752,8 +1752,8 @@ html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifi
 }
 
 @media (max-width: 768px) {
-  html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) { padding: 12px 14px; }
-  html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(:has(> table.status > tbody > tr > th:nth-child(7))))) table.infoBox { max-width: 100%; }
+  html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) { padding: 12px 14px; }
+  html:root body:is(.avail, .cmd, .config, .extinfo, .histogram, .history, .notifications, .outages, .showlog, .summary, .tac, .trends, .status:where(:not(.status-service-detail))) table.infoBox { max-width: 100%; }
 }
 
 /* Match action/status icons to the selected theme, including legacy CGI GIFs.
