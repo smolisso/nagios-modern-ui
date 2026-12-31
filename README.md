@@ -1,15 +1,15 @@
 ![GitHub stars](https://img.shields.io/github/stars/smolisso/nagios-modern-ui)
 ![License](https://img.shields.io/github/license/smolisso/nagios-modern-ui?v=1)
-![Version](https://img.shields.io/badge/version-0.15.1-blue)
+![Version](https://img.shields.io/badge/version-0.15.2-blue)
 
 # Nagios Core Modern UI
 A modern Nagios Core frontend refresh built with CSS, PHP and light JavaScript.
 
 This project keeps the original Nagios CGI backend intact while adding standalone modern pages, a redesigned sidebar shell, a custom live dashboard and a modern graph layer backed by the same Nagiosgraph RRD files.
 
-## Upgrading to 0.15.1
+## Upgrading to 0.15.2
 
-Version 0.15.1 speeds up the Hosts and Services pages in Firefox and fixes the Live Overview refresh timer. If you already have Sysadmin Tools 1.0.0, you can keep your current installation.
+Version 0.15.2 keeps service status badges centered when a problem is acknowledged or a service is in scheduled downtime. If you already have Sysadmin Tools 1.0.0, you can keep your current installation.
 
 Use **Check updates → Update now** and reload the page.
 The browser downloads only `share.zip` and preserves your local configuration.
@@ -17,8 +17,8 @@ SSH and Remote Desktop are optional and disabled by default.
 
 | Release asset | Contents | Installation |
 | --- | --- | --- |
-| [share.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.1/share.zip) | Web interface, including the browser clients | Browser updater or manual overlay |
-| [sysadmin-tools.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.1/sysadmin-tools.zip) | Sysadmin Tools 1.0.0, just `scripts/sysadmin-users.php` | Manual, outside the web root, for remote access only |
+| [share.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.2/share.zip) | Web interface, including the browser clients | Browser updater or manual overlay |
+| [sysadmin-tools.zip](https://github.com/smolisso/nagios-modern-ui/releases/download/0.15.2/sysadmin-tools.zip) | Sysadmin Tools 1.0.0, just `scripts/sysadmin-users.php` | Manual, outside the web root, for remote access only |
 
 ## Prerequisites for remote access
 

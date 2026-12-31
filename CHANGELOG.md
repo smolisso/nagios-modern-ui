@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.15.2] - 2026-12-31
+
+### Fixed
+- Keep CRITICAL, WARNING and UNKNOWN badges centered in the Status column for acknowledged service problems and services in scheduled downtime.
+
+### Upgrade
+- Update `share.zip` through the browser or manually. Sysadmin Tools 1.0.0 is unchanged.
+
+---
+
 ## [0.15.1] - 2026-12-31
 
 ### Fixed
